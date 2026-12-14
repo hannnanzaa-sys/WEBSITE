@@ -303,78 +303,104 @@ button { cursor: pointer; }
 .overlay {
     position: fixed;
     inset: 0;
-    background: rgba(2, 1, 8, 0.7);
-    backdrop-filter: blur(6px);
+    background: radial-gradient(120% 120% at 100% 0%, rgba(22, 9, 48, 0.86), rgba(3, 1, 10, 0.92));
     z-index: 39;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.26s var(--ease-out);
+    will-change: opacity;
+    transition: opacity 0.2s linear;
 }
 .overlay.show { opacity: 1; pointer-events: auto; }
 
 .drawer {
     position: fixed;
-    top: 10px; right: 10px; bottom: 10px;
-    width: min(344px, 88vw);
+    top: 12px; right: 12px; bottom: 12px;
+    width: min(338px, 87vw);
     z-index: 40;
-    border-radius: 24px;
+    border-radius: 26px;
     border: 1px solid var(--line-strong);
-    background: linear-gradient(175deg, rgba(20, 9, 44, 0.98), rgba(7, 3, 17, 0.99));
-    box-shadow: -22px 0 60px rgba(0, 0, 0, 0.8);
-    padding: calc(20px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom));
-    transform: translate3d(112%, 0, 0);
-    transition: transform 0.34s var(--ease-out);
+    background: linear-gradient(168deg, #1a0b3a 0%, #0b0420 56%, #06020f 100%);
+    box-shadow: -24px 0 60px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    padding: 14px 0 calc(14px + env(safe-area-inset-bottom));
+    transform: translate3d(calc(100% + 26px), 0, 0);
+    transition: transform 0.26s var(--ease-out), visibility 0s linear 0.26s;
     visibility: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    will-change: transform;
+    backface-visibility: hidden;
     display: flex;
     flex-direction: column;
 }
-.drawer.show { transform: translate3d(0, 0, 0); visibility: visible; }
+.drawer.show {
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0s;
+}
+
+/* keep the page cheap to paint while a panel is open */
+body.ui-busy .aura-orb { animation-play-state: paused; }
+body.ui-busy .grid-mesh { opacity: 0.04; }
 
 .d-top {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    padding: 4px 20px 14px;
-    font: 500 10px 'JetBrains Mono', monospace;
-    letter-spacing: 2.6px;
-    color: var(--muted);
+    gap: 10px;
+    padding: 4px 16px 12px;
 }
-.drawer nav { border-top: 1px solid var(--line); padding-top: 3px; }
+.d-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.d-logo { width: 36px; height: 36px; border-radius: 12px; }
+.d-brand-txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.d-brand-txt b {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.07em;
+}
+.d-brand-txt span {
+    font: 700 9px 'JetBrains Mono', monospace;
+    letter-spacing: 0.16em;
+    color: var(--purple-bright);
+}
+.drawer nav { display: flex; flex-direction: column; gap: 2px; padding: 4px 10px 0; }
 .drawer nav button.menu-link {
     position: relative;
     width: 100%;
-    min-height: 54px;
+    min-height: 48px;
     background: transparent;
-    border: 0;
+    border: 1px solid transparent;
+    border-radius: 14px;
     text-align: left;
     display: grid;
-    grid-template-columns: 34px 1fr auto;
+    grid-template-columns: 26px 1fr auto;
     align-items: center;
-    gap: 8px;
-    padding: 14px 20px;
-    border-bottom: 1px solid rgba(192, 132, 252, 0.1);
-    font-size: 15px;
-    transition: background-color 0.2s, padding-left 0.24s var(--ease-out);
+    gap: 10px;
+    padding: 11px 13px;
+    font-size: 14.5px;
+    color: #e7dcff;
+    transition: background-color 0.14s linear, border-color 0.14s linear, color 0.14s linear;
 }
 .drawer nav button.menu-link em {
-    font: 600 10.5px 'JetBrains Mono', monospace;
+    font: 600 10px 'JetBrains Mono', monospace;
     color: var(--purple-bright);
     font-style: normal;
+    opacity: 0.85;
 }
 .drawer nav button.menu-link b { font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
-.drawer nav button.menu-link:hover,
+.drawer nav button.menu-link .arrow-right { font-size: 13px; color: var(--muted); transition: transform 0.18s var(--ease-out); }
+.drawer nav button.menu-link:hover {
+    background: rgba(168, 85, 247, 0.13);
+    border-color: var(--line);
+}
+.drawer nav button.menu-link:hover .arrow-right { transform: translateX(3px); }
 .drawer nav button.menu-link.active {
-    background: linear-gradient(90deg, rgba(168, 85, 247, 0.2), transparent);
-    padding-left: 24px;
+    background: linear-gradient(100deg, rgba(168, 85, 247, 0.32), rgba(109, 40, 217, 0.12));
+    border-color: rgba(216, 180, 254, 0.36);
+    color: #fff;
 }
-.drawer nav button.menu-link.active::before {
-    content: "";
-    position: absolute;
-    left: 0; top: 14px; bottom: 14px;
-    width: 3px;
-    border-radius: 0 3px 3px 0;
-    background: linear-gradient(180deg, #fff, var(--purple));
-}
+.drawer nav button.menu-link.active em { opacity: 1; color: #fff; }
+.drawer nav button.menu-link.active .arrow-right { color: #fff; }
 .d-top-right { display: inline-flex; align-items: center; gap: 9px; }
 .d-close {
     width: 30px;
@@ -1092,20 +1118,35 @@ button { cursor: pointer; }
     box-shadow: 0 0 0 4px rgba(251, 113, 133, 0.2);
 }
 
+@keyframes modalIn {
+    from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+    to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
 /* MODAL */
 .tx-modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 45;
-    background: rgba(2, 1, 8, 0.82);
-    backdrop-filter: blur(10px);
-    display: none;
+    background: rgba(3, 1, 10, 0.87);
+    display: flex;
     align-items: center;
     justify-content: center;
     padding: 14px;
     overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    will-change: opacity;
+    transition: opacity 0.18s linear, visibility 0s linear 0.18s;
 }
-.tx-modal-backdrop.open { display: flex; }
+.tx-modal-backdrop.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.18s linear, visibility 0s linear 0s;
+}
+.tx-modal-backdrop.open .tx-modal { animation: modalIn 0.26s var(--ease-out) both; }
 
 .tx-modal {
     width: min(472px, 100%);
@@ -1510,15 +1551,32 @@ button { cursor: pointer; }
 }
 .tx-brand { display: flex; align-items: center; gap: 10px; }
 .tx-brand-mark {
-    width: 38px; height: 38px;
-    border-radius: 12px;
+    position: relative;
+    width: 42px; height: 42px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    border: 1px solid var(--line-strong);
+    overflow: hidden;
     display: grid;
     place-items: center;
     font: 700 13px 'Space Grotesk', sans-serif;
     letter-spacing: 0.5px;
     color: #fff;
-    background: linear-gradient(140deg, #a855f7, #6d28d9);
-    box-shadow: 0 8px 22px -8px rgba(168, 85, 247, 0.9);
+    background: linear-gradient(150deg, #5b21b6, #0d0620 78%);
+    box-shadow: 0 8px 22px -8px rgba(168, 85, 247, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.tx-brand-mark .tx-mark-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+}
+.tx-brand-mark img {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 .tx-brand-text { display: flex; flex-direction: column; line-height: 1.25; }
 .tx-brand-text b { font-size: 13px; letter-spacing: 0.06em; }
@@ -1794,7 +1852,21 @@ button { cursor: pointer; }
 
 <aside class="drawer" id="drawer">
     <div class="d-top">
-        <span id="drawerTitle">MENU</span>
+        <div class="d-brand">
+            <div class="hx-logo d-logo">
+                <span class="hx-fallback">HX</span>
+                <img
+                    src="assets/logo.png"
+                    alt=""
+                    data-alt="deploy/assets/logo.png"
+                    onerror="if(!this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.alt;}else{this.style.display='none';}"
+                />
+            </div>
+            <div class="d-brand-txt">
+                <b>HANX HUB</b>
+                <span id="drawerTitle">MENU</span>
+            </div>
+        </div>
         <span class="d-top-right">
             <span id="drawerCountLabel">01 / 06</span>
             <button type="button" class="d-close" id="drawerCloseBtn" aria-label="Tutup menu">✕</button>
@@ -2151,7 +2223,16 @@ button { cursor: pointer; }
     <div class="tx-modal">
         <div class="tx-head">
             <div class="tx-brand">
-                <span class="tx-brand-mark">HX</span>
+                <span class="tx-brand-mark">
+                    <span class="tx-mark-fallback">HX</span>
+                    <img
+                        id="txBrandImg"
+                        src="assets/logo.png"
+                        alt="HANX HUB"
+                        data-alt="deploy/assets/logo.png"
+                        onerror="if(!this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.alt;}else{this.style.display='none';}"
+                    />
+                </span>
                 <div class="tx-brand-text">
                     <b>HANX HUB</b>
                     <small id="txBrandSub">Checkout Aman • Saweria</small>
@@ -2789,14 +2870,32 @@ const musicBtn = document.getElementById('musicBtn');
 const views = Array.from(document.querySelectorAll('.view-page'));
 const navButtons = Array.from(document.querySelectorAll('.drawer nav .menu-link, .desktop-nav button, .mobile-bottom-nav button'));
 
+function setUIBusy(on) {
+    const modalOpen = document.getElementById('txModalBackdrop')?.classList.contains('open');
+    const busy = !!on || !!modalOpen;
+    document.body.classList.toggle('ui-busy', busy);
+    document.body.classList.toggle('menu-lock', drawer.classList.contains('show'));
+    if (!bgv) return;
+    if (busy) {
+        if (!bgv.paused) {
+            bgv.dataset.resume = '1';
+            bgv.pause();
+        }
+    } else if (bgv.dataset.resume === '1') {
+        delete bgv.dataset.resume;
+        const p = bgv.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+}
+
 function toggleMenu(force) {
     const open = typeof force === 'boolean' ? force : !drawer.classList.contains('show');
     drawer.classList.toggle('show', open);
     overlay.classList.toggle('show', open);
     menuBtn.classList.toggle('open', open);
-    if (open) {
-        drawer.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    setUIBusy(open);
+    if (open) drawer.scrollTop = 0;
 }
 
 function setActiveView(viewName) {
@@ -3539,13 +3638,15 @@ function openTransactionModal(days) {
     }
     setTxStep(1);
     txModalBackdrop?.classList.add('open');
+    setUIBusy(true);
     const modalScroll = document.querySelector('.tx-modal');
-    if (modalScroll) modalScroll.scrollTo({ top: 0, behavior: 'smooth' });
+    if (modalScroll) modalScroll.scrollTop = 0;
 }
 
 function closeTransactionModal() {
     stopPolling();
     txModalBackdrop?.classList.remove('open');
+    setUIBusy(false);
 }
 
 function setTxStep(step) {
@@ -4061,6 +4162,7 @@ async function resumePendingOrder() {
         qrisDanaBox?.classList.add('show');
         setTxStep(2);
         txModalBackdrop?.classList.add('open');
+        setUIBusy(true);
     }
     handleOrderPaidConfirmed(result.row, pending);
 }
