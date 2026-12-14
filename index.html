@@ -546,30 +546,43 @@ body.ui-busy .grid-mesh { opacity: 0.04; }
     padding: 18px;
     border-radius: 20px;
     border: 1px solid var(--line);
-    background: rgba(14, 7, 30, 0.62);
+    background: linear-gradient(160deg, rgba(24, 11, 52, 0.7), rgba(8, 3, 20, 0.85));
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    box-shadow: 0 20px 46px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    box-shadow: 0 20px 46px -30px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     display: flex;
     flex-direction: column;
     gap: 5px;
-    transition: transform 0.24s var(--ease-out), border-color 0.24s, background-color 0.24s;
+    transition: transform 0.28s var(--ease-out), border-color 0.28s, box-shadow 0.28s, background 0.28s;
+    position: relative;
+    overflow: hidden;
+}
+.home-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 100% 0%, rgba(168,85,247,0.18), transparent 55%);
+    opacity: 0;
+    transition: opacity 0.28s;
+    pointer-events: none;
 }
 .home-card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(192, 132, 252, 0.5);
-    background: rgba(26, 12, 58, 0.78);
+    transform: translateY(-5px);
+    border-color: rgba(192, 132, 252, 0.6);
+    box-shadow: 0 26px 52px -28px rgba(168, 85, 247, 0.6), inset 0 1px 0 rgba(255,255,255,0.1);
 }
+.home-card:hover::before { opacity: 1; }
 .home-ico {
-    font-size: 17px;
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
+    font-size: 18px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
     display: grid;
     place-items: center;
-    background: rgba(168, 85, 247, 0.16);
-    border: 1px solid rgba(192, 132, 252, 0.32);
+    background: linear-gradient(140deg, rgba(168,85,247,0.28), rgba(109,40,217,0.18));
+    border: 1px solid rgba(192, 132, 252, 0.4);
     margin-bottom: 6px;
+    box-shadow: 0 6px 16px -8px rgba(168,85,247,0.5);
 }
 .home-card b {
     font-family: 'Space Grotesk', sans-serif;
@@ -724,6 +737,50 @@ body.ui-busy .grid-mesh { opacity: 0.04; }
 .card.featured {
     border-color: rgba(192, 132, 252, 0.45);
     background: linear-gradient(158deg, rgba(61, 22, 128, 0.55), rgba(14, 7, 32, 0.9));
+}
+
+.card-banner {
+    position: relative;
+    margin: -22px -22px 4px;
+    height: 132px;
+    overflow: hidden;
+    border-radius: 22px 22px 0 0;
+    border-bottom: 1px solid var(--line);
+}
+.card-banner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.78) saturate(1.15);
+    transition: transform 0.4s var(--ease-out), filter 0.4s;
+}
+.card:hover .card-banner img {
+    transform: scale(1.06);
+    filter: brightness(0.9) saturate(1.25);
+}
+.card-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(5,2,13,0) 40%, rgba(5,2,13,0.85) 100%);
+    pointer-events: none;
+}
+.card-banner-tag {
+    position: absolute;
+    top: 10px; right: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #04160f;
+    background: var(--ok);
+    box-shadow: 0 0 12px rgba(52,211,153,0.5);
+    z-index: 2;
+}
+@media (max-width: 640px) {
+    .card-banner { margin: -18px -18px 4px; height: 118px; border-radius: 20px 20px 0 0; }
 }
 
 .card-top-badges {
@@ -943,10 +1000,21 @@ body.ui-busy .grid-mesh { opacity: 0.04; }
     padding: 22px;
     border-radius: 24px;
     border: 1px solid var(--line);
-    background: var(--bg-card);
+    background: linear-gradient(160deg, rgba(26, 12, 58, 0.75), rgba(8, 3, 20, 0.92));
     backdrop-filter: blur(18px);
     box-shadow: var(--shadow-card);
 }
+.about-card { gap: 18px; }
+.about-point {
+    background: linear-gradient(140deg, rgba(168,85,247,0.08), rgba(5,2,13,0.6));
+    transition: transform 0.2s, border-color 0.2s;
+}
+.about-point:hover { transform: translateY(-2px); border-color: rgba(192,132,252,0.5); }
+.about-step {
+    background: linear-gradient(140deg, rgba(12,5,28,0.8), rgba(5,2,13,0.9));
+    transition: transform 0.2s, border-color 0.2s;
+}
+.about-step:hover { transform: translateX(4px); border-color: rgba(192,132,252,0.5); }
 .about-card p, .contact-box p { color: var(--muted); line-height: 1.72; margin: 10px 0 0; font-size: 13.8px; }
 
 .cs-grid {
@@ -1797,6 +1865,22 @@ body.ui-busy .grid-mesh { opacity: 0.04; }
 }
 .card.card-soon { opacity: 0.82; }
 .card.card-soon:hover { opacity: 1; }
+.card-thumb {
+    margin: -18px -18px 4px;
+    height: 96px;
+    overflow: hidden;
+    border-radius: 20px 20px 0 0;
+    border-bottom: 1px solid var(--line);
+    filter: grayscale(0.4) brightness(0.6);
+}
+.card-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+@media (max-width: 640px) {
+    .card-thumb { margin: -18px -18px 4px; height: 84px; }
+}
 .btn.is-locked {
     opacity: 0.55;
     cursor: not-allowed;
@@ -1983,6 +2067,10 @@ body.ui-busy .grid-mesh { opacity: 0.04; }
     </div>
     <div class="grid">
         <div class="card featured">
+            <div class="card-banner">
+                <img src="assets/vd.png" alt="Violence District" loading="lazy" onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='assets/vd.jpg';}else{this.style.display='none';}" />
+                <span class="card-banner-tag">LIVE</span>
+            </div>
             <div class="card-top-badges">
                 <span class="status live"><span class="dot-live"></span>ACTIVE</span>
                 <span class="status">ALL VIP</span>
@@ -1995,6 +2083,9 @@ body.ui-busy .grid-mesh { opacity: 0.04; }
             </div>
         </div>
         <div class="card card-soon">
+            <div class="card-thumb">
+                <img src="assets/coming-soon.png" alt="Coming Soon" loading="lazy" onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='assets/coming-soon.jpg';}else{this.style.display='none';}" />
+            </div>
             <div class="card-top-badges">
                 <span class="status soon">COMING SOON</span>
                 <span class="status">ALL VIP</span>
@@ -2006,6 +2097,9 @@ body.ui-busy .grid-mesh { opacity: 0.04; }
             </div>
         </div>
         <div class="card card-soon">
+            <div class="card-thumb">
+                <img src="assets/coming-soon.png" alt="Coming Soon" loading="lazy" onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='assets/coming-soon.jpg';}else{this.style.display='none';}" />
+            </div>
             <div class="card-top-badges">
                 <span class="status soon">COMING SOON</span>
                 <span class="status">ALL VIP</span>
@@ -2017,12 +2111,15 @@ body.ui-busy .grid-mesh { opacity: 0.04; }
             </div>
         </div>
         <div class="card card-soon">
+            <div class="card-thumb">
+                <img src="assets/coming-soon.png" alt="Coming Soon" loading="lazy" onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='assets/coming-soon.jpg';}else{this.style.display='none';}" />
+            </div>
             <div class="card-top-badges">
                 <span class="status soon">COMING SOON</span>
                 <span class="status">ALL VIP</span>
             </div>
-            <h3>Auto Skillcheck</h3>
-            <p id="p4Desc">Modul skillcheck otomatis HANX HUB (normal, perfect, instant). Masih dikembangkan.</p>
+            <h3>Script Games</h3>
+            <p id="p4Desc">Kumpulan script game Roblox lainnya. Masih dikembangkan.</p>
             <div class="row">
                 <button type="button" class="btn ghost is-locked" id="soonBtn3" disabled>Segera Hadir</button>
             </div>
@@ -2476,7 +2573,7 @@ const SCRIPT_LOADERS = {
     'Violence District': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/violence-district/raw/"))()',
     'HANX Hub V5': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()',
     'Auto Parry Pro': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()',
-    'Auto Skillcheck': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/skillcheck/raw/"))()'
+    'Script Games': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/scriptgames/raw/"))()'
 };
 
 function calculatePricing(days) {
@@ -2529,7 +2626,7 @@ const I18N = {
         p1Desc: 'Script HANX HUB untuk Violence District — auto parry, auto skillcheck, ESP player, dan speed stabil di mobile & PC.',
         p2Desc: 'Loader utama HANX HUB generasi baru. Masih dikembangkan.',
         p3Desc: 'Modul auto parry HANX HUB dengan deteksi serangan cepat. Masih dikembangkan.',
-        p4Desc: 'Modul skillcheck otomatis HANX HUB (normal, perfect, instant). Masih dikembangkan.',
+        p4Desc: 'Kumpulan script game Roblox lainnya. Masih dikembangkan.',
         soonLabel: 'Segera Hadir',
         buyKicker: 'Buy Key',
         buyHeading: 'Beli Key HANX HUB',
@@ -2578,7 +2675,7 @@ const I18N = {
         robotText: 'Saya bukan robot',
         homeCard1Desc: 'Violence District aktif • lainnya segera hadir.',
         aboutBody2: 'Satu key VIP membuka semua script dan fitur VIP selama masa aktif. Key dibuat otomatis oleh server saat pembayaran Saweria masuk (PAID), langsung terikat ke Username Roblox yang kamu isi, dan hanya bisa di-redeem satu kali.',
-        aboutPoint1: 'Auto parry & skillcheck responsif',
+        aboutPoint1: 'Auto parry responsif',
         aboutPoint2: 'Key otomatis setelah PAID',
         aboutPoint3: 'Mobile (Delta, Arceus, Fluxus) & PC',
         aboutPoint4: 'Bantuan CS + AI chat 24 jam',
@@ -2628,7 +2725,7 @@ const I18N = {
         p1Desc: 'HANX HUB script for Violence District — auto parry, auto skillcheck, player ESP, and stable speed on mobile & PC.',
         p2Desc: 'Next generation HANX HUB main loader. Still in development.',
         p3Desc: 'HANX HUB auto parry module with fast attack detection. Still in development.',
-        p4Desc: 'HANX HUB auto skillcheck module (normal, perfect, instant). Still in development.',
+        p4Desc: 'Collection of other Roblox game scripts. Still in development.',
         soonLabel: 'Coming Soon',
         buyKicker: 'Buy Key',
         buyHeading: 'Buy HANX HUB Key',
@@ -2677,7 +2774,7 @@ const I18N = {
         robotText: "I'm not a robot",
         homeCard1Desc: 'Violence District live • more coming soon.',
         aboutBody2: 'One VIP key unlocks all scripts and VIP features for its active period. The server creates the key automatically when a Saweria payment arrives (PAID), binds it to the Roblox Username you enter, and it can only be redeemed once.',
-        aboutPoint1: 'Responsive auto parry & skillcheck',
+        aboutPoint1: 'Responsive auto parry',
         aboutPoint2: 'Key created automatically after PAID',
         aboutPoint3: 'Mobile (Delta, Arceus, Fluxus) & PC',
         aboutPoint4: 'CS help + AI chat any time',
