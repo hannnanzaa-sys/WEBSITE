@@ -1351,6 +1351,60 @@ body.ui-busy .grid-mesh { opacity: 0.04; }
 .paid-meta-item b { font-size: 11.5px; }
 .paid-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
 
+/* ===== NOTA SUKSES (RECEIPT) ===== */
+.paid-receipt {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    border-radius: 20px;
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    background: linear-gradient(160deg, rgba(16, 185, 129, 0.12), rgba(12, 5, 26, 0.98));
+    overflow: hidden;
+    animation: fadeUp 0.28s var(--ease-out) both;
+}
+.paid-receipt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 14px 16px;
+    background: rgba(16, 185, 129, 0.18);
+    border-bottom: 1px dashed rgba(52, 211, 153, 0.4);
+}
+.paid-receipt-head b {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    color: #ecfdf5;
+}
+.paid-receipt-head .paid-badge-ok { animation: pulseRing 2.6s infinite ease-in-out; }
+.paid-receipt-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.paid-receipt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(192, 132, 252, 0.18);
+}
+.paid-receipt-row:last-child { border-bottom: 0; }
+.paid-receipt-row span { color: var(--muted); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; }
+.paid-receipt-row b { color: #fff; text-align: right; word-break: break-all; }
+.paid-receipt-row.total b { font-size: 16px; color: var(--purple-bright); }
+.paid-receipt-key {
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px dashed rgba(192, 132, 252, 0.5);
+    background: rgba(4, 2, 11, 0.92);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+}
+.paid-receipt-key .cap { display: block; font-size: 9.5px; color: var(--muted); margin-bottom: 6px; }
+.paid-receipt-key .val { font-size: 16px; font-weight: 700; word-break: break-all; user-select: all; }
+
 /* TOAST */
 .report-toast {
     position: fixed;
@@ -3783,31 +3837,44 @@ function showPaidCard(orderRow, draft, keyCode) {
                     </div>
                 </div>`;
 
+    const L = (idTxt, enTxt) => (currentLang === 'en' ? enTxt : idTxt);
+    const receiptDate = formatDateTimeIndo(new Date().toISOString());
+
     txResultBox.className = 'tx-result show';
     txResultBox.innerHTML = `
-            <div class="paid-success-card">
-                <div class="paid-top-row">
-                    <span class="paid-badge-ok">✓ STATUS: PAID (TERKONFIRMASI)</span>
-                    <span class="paid-all-vip-tag">HANX HUB VIP READY</span>
+            <div class="paid-receipt">
+                <div class="paid-receipt-head">
+                    <b>🧾 ${L('NOTA PEMBAYARAN', 'PAYMENT RECEIPT')}</b>
+                    <span class="paid-badge-ok">✓ ${L('PAID (TERKONFIRMASI)', 'PAID (CONFIRMED)')}</span>
                 </div>
-                ${keyBlock}
-                <div class="paid-meta-grid">
-                    <div class="paid-meta-item">
-                        <span>ORDER ID</span>
-                        <b>${escapeHtml(draft.order_id)}</b>
+                <div class="paid-receipt-body">
+                    ${keyCode ? `<div class="paid-receipt-key">
+                        <span class="cap">${L('SALIN KEY INI KE HANX HUB DI ROBLOX', 'COPY THIS KEY INTO HANX HUB ON ROBLOX')}</span>
+                        <div class="val" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
                     </div>
-                    <div class="paid-meta-item">
-                        <span>USERNAME ROBLOX</span>
-                        <b>${escapeHtml(robloxUsername)}</b>
+                    <div class="paid-actions-row">
+                        <button type="button" class="btn primary" id="paidModalCopyKeyBtn">📋 ${L('Salin Key VIP', 'Copy VIP Key')}</button>
+                        <button type="button" class="btn ghost" id="paidModalDoneBtn">${L('Selesai', 'Done')}</button>
+                    </div>` : `<div class="paid-receipt-key">
+                        <span class="cap">${L('KEY SEDANG DISIAPKAN', 'KEY BEING PREPARED')}</span>
+                        <div class="val">PAID ✓</div>
                     </div>
-                    <div class="paid-meta-item">
-                        <span>DURASI AKTIF</span>
-                        <b>${days} Hari (${escapeHtml(planLabel)})</b>
-                    </div>
-                    <div class="paid-meta-item full">
-                        <span>BERLAKU SAMPAI</span>
-                        <b>${escapeHtml(formatDateTimeIndo(expiresAt))}</b>
-                    </div>
+                    <div class="modal-cs-note" style="display:flex;">
+                        <div>${L('Pembayaran sudah PAID, tapi key belum masuk ke order ini. Kirim Order ID ke Customer Service supaya Owner aktifkan key-nya.', 'Payment is PAID but the key is not yet on this order. Send the Order ID to Customer Service so the Owner can activate the key.')}</div>
+                        <div class="modal-cs-actions">
+                            <button type="button" class="btn ghost" id="paidModalDoneBtn">${L('Tutup', 'Close')}</button>
+                            <button type="button" class="btn primary" id="paidModalReportBtn">${L('Kirim ke CS', 'Send to CS')}</button>
+                        </div>
+                    </div>`}
+                    <div class="paid-receipt-row"><span>${L('ORDER ID', 'ORDER ID')}</span><b>${escapeHtml(draft.order_id)}</b></div>
+                    <div class="paid-receipt-row"><span>${L('TANGGAL', 'DATE')}</span><b>${escapeHtml(receiptDate)}</b></div>
+                    <div class="paid-receipt-row"><span>${L('PAKET', 'PLAN')}</span><b>${escapeHtml(planLabel)} (${days} ${L('Hari', 'Days')})</b></div>
+                    <div class="paid-receipt-row"><span>${L('HARGA NORMAL', 'NORMAL PRICE')}</span><b>${escapeHtml(formatRp(draft.normalTotal || (days * 3000)))}</b></div>
+                    <div class="paid-receipt-row"><span>${L('DISKON', 'DISCOUNT')}</span><b>${draft.discountPercent || 0}%</b></div>
+                    <div class="paid-receipt-row total"><span>${L('TOTAL BAYAR', 'TOTAL PAID')}</span><b>${escapeHtml(formatRp(draft.finalTotal))}</b></div>
+                    <div class="paid-receipt-row"><span>${L('METODE', 'METHOD')}</span><b>SAWERIA</b></div>
+                    <div class="paid-receipt-row"><span>${L('USERNAME ROBLOX', 'ROBLOX USERNAME')}</span><b>${escapeHtml(robloxUsername)}</b></div>
+                    <div class="paid-receipt-row"><span>${L('BERLAKU SAMPAI', 'VALID UNTIL')}</span><b>${escapeHtml(formatDateTimeIndo(expiresAt))}</b></div>
                 </div>
             </div>
         `;
