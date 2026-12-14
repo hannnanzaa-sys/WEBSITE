@@ -3,2994 +3,1175 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#04010a" />
-<meta property="og:title" content="HANX HUB — VIP Script & Instant Key Hub" />
-<meta property="og:description" content="HANX HUB script loader, VIP key via Saweria & PayPal, auto-sync Roblox Username." />
-<meta property="og:image" content="assets/thumb-v5.png" />
+<meta name="theme-color" content="#05020c" />
 <title>HANX HUB — VIP Script & Instant Key Hub</title>
 <link rel="icon" type="image/png" href="assets/logo.png" />
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 
 :root {
-    --bg: #04010a;
-    --bg-card: rgba(14, 7, 32, 0.72);
-    --bg-card-hover: rgba(28, 12, 64, 0.92);
-    --purple: #a855f7;
-    --purple-bright: #c084fc;
-    --purple-soft: #f3e8ff;
-    --purple-deep: #4c1d95;
+    --bg: #05020c;
+    --surface: rgba(15, 8, 33, 0.62);
+    --surface-2: rgba(24, 12, 52, 0.78);
+    --accent: #a855f7;
+    --accent-2: #d8b4fe;
     --paypal: #38bdf8;
-    --gold: #fbbf24;
-    --text: #faf7ff;
-    --muted: #b3a7d1;
-    --line: rgba(192, 132, 252, 0.2);
-    --line-strong: rgba(216, 180, 254, 0.48);
-    --danger: #fb7185;
     --ok: #34d399;
-    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-    --shadow-card: 0 28px 70px -30px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    --nav-h: 64px;
+    --danger: #fb7185;
+    --text: #f8f5ff;
+    --muted: #b5a8d6;
+    --line: rgba(216, 180, 254, 0.16);
+    --line-hi: rgba(216, 180, 254, 0.42);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --nav-h: 62px;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-
-html {
-    -webkit-text-size-adjust: 100%;
-    scroll-behavior: smooth;
-}
-
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 html, body {
-    margin: 0;
-    padding: 0;
+    margin: 0; padding: 0;
+    width: 100%; height: 100dvh;
+    overflow: hidden;
     background: var(--bg);
     color: var(--text);
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    width: 100%;
-    height: 100dvh;
-    overflow: hidden;
-    overscroll-behavior: none;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
 }
-
 a { color: inherit; text-decoration: none; }
-button, input, select, textarea { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+button, input, textarea { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
-::selection { background: rgba(168, 85, 247, 0.45); color: #fff; }
 
-@keyframes fadeUp {
-    0% { opacity: 0; transform: translate3d(0, 22px, 0) scale(0.985); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+@keyframes riseIn {
+    from { opacity: 0; transform: translate3d(0, 18px, 0); }
+    to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
-@keyframes floatOrb {
+@keyframes auraDrift {
     0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(24px, -22px, 0) scale(1.08); }
+    50% { transform: translate3d(-22px, 18px, 0) scale(1.07); }
 }
-@keyframes shimmerSweep {
-    0% { transform: translateX(-140%) skewX(-18deg); }
-    100% { transform: translateX(240%) skewX(-18deg); }
+@keyframes sheen {
+    0% { transform: translateX(-140%) skewX(-20deg); }
+    100% { transform: translateX(240%) skewX(-20deg); }
 }
-@keyframes pulseRing {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.48); }
-    50% { box-shadow: 0 0 24px 5px rgba(52, 211, 153, 0.25); }
-}
-@keyframes eqBounce {
-    0%, 100% { transform: scaleY(0.32); }
+@keyframes eq {
+    0%, 100% { transform: scaleY(0.35); }
     50% { transform: scaleY(1); }
 }
-@keyframes checkPop {
-    0% { transform: scale(0.5); opacity: 0; }
-    70% { transform: scale(1.12); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
-}
 
-/* ==================== BACKGROUND BERGERAK ==================== */
+/* BACKGROUND */
 .bgvid {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    object-fit: cover;
-    z-index: 0;
-    pointer-events: none;
-    background: #04010a;
-    filter: brightness(0.46) contrast(1.14) saturate(1.28);
-    transform: translateZ(0);
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    object-fit: cover; z-index: 0; pointer-events: none;
+    filter: brightness(0.42) contrast(1.15) saturate(1.25);
 }
-
-.bgshade {
-    position: fixed;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
+.bgveil {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
     background:
-        radial-gradient(ellipse 68% 48% at 84% 10%, rgba(168, 85, 247, 0.38), transparent 64%),
-        radial-gradient(ellipse 58% 48% at 8% 92%, rgba(76, 29, 149, 0.48), transparent 64%),
-        linear-gradient(180deg, rgba(4, 1, 10, 0.72) 0%, rgba(4, 1, 10, 0.52) 45%, rgba(4, 1, 10, 0.95) 90%, #04010a 100%);
+        radial-gradient(ellipse 65% 45% at 50% 24%, rgba(168, 85, 247, 0.22), transparent 68%),
+        radial-gradient(ellipse 55% 45% at 15% 88%, rgba(88, 28, 135, 0.34), transparent 65%),
+        linear-gradient(180deg, rgba(5, 2, 12, 0.66) 0%, rgba(5, 2, 12, 0.44) 50%, rgba(5, 2, 12, 0.92) 100%);
+}
+.aura {
+    position: fixed; width: 46vmax; height: 46vmax;
+    top: -14vmax; right: -12vmax;
+    border-radius: 50%; filter: blur(110px);
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.36), transparent 70%);
+    pointer-events: none; z-index: 2;
+    animation: auraDrift 14s ease-in-out infinite;
 }
 
-.aura-orb {
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(95px);
-    pointer-events: none;
-    z-index: 2;
-    animation: floatOrb 13s ease-in-out infinite;
-}
-.aura-orb.one {
-    width: 48vmax; height: 48vmax;
-    top: -18vmax; right: -14vmax;
-    background: radial-gradient(circle, rgba(168, 85, 247, 0.55), transparent 68%);
-}
-.aura-orb.two {
-    width: 40vmax; height: 40vmax;
-    bottom: -14vmax; left: -12vmax;
-    background: radial-gradient(circle, rgba(56, 189, 248, 0.35), transparent 68%);
-    animation-delay: -6.5s;
-}
-
-.grid-mesh {
-    position: fixed;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    opacity: 0.12;
-    background-image:
-        linear-gradient(to right, rgba(192, 132, 252, 0.32) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(192, 132, 252, 0.32) 1px, transparent 1px);
-    background-size: 52px 52px;
-    mask-image: radial-gradient(circle at 50% 42%, black 22%, transparent 80%);
-}
-
-/* ==================== TOPBAR ==================== */
+/* TOPBAR */
 .topbar {
     position: fixed;
-    top: calc(10px + env(safe-area-inset-top));
-    left: clamp(10px, 3vw, 28px);
-    right: clamp(10px, 3vw, 28px);
-    z-index: 35;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    top: calc(12px + env(safe-area-inset-top));
+    left: 50%; transform: translateX(-50%);
+    width: min(1080px, calc(100% - 24px));
     height: var(--nav-h);
+    z-index: 35;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 0 12px 0 14px;
-    border-radius: 22px;
-    border: 1px solid var(--line-strong);
-    background: rgba(11, 5, 27, 0.78);
-    backdrop-filter: blur(22px) saturate(150%);
-    -webkit-backdrop-filter: blur(22px) saturate(150%);
-    box-shadow: 0 20px 44px -26px rgba(0, 0, 0, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-    max-width: 1120px;
-    margin: 0 auto;
-}
-
-.brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-
-.hx-logo {
-    position: relative;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    border: 1px solid var(--line-strong);
-    background: linear-gradient(145deg, #6d28d9, #090318 82%);
-    box-shadow: 0 0 22px rgba(168, 85, 247, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-    overflow: hidden;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-}
-.hx-logo .hx-fallback {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-family: 'Space Grotesk', sans-serif;
-    font-weight: 700;
-    font-size: 13px;
-}
-.hx-logo img {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.brand .bt b {
-    display: block;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 15px;
-    letter-spacing: 0.7px;
-}
-.brand .bt small {
-    display: block;
-    margin-top: 2px;
-    font: 600 8.5px/1 'JetBrains Mono', monospace;
-    letter-spacing: 2px;
-    color: var(--purple-bright);
-}
-
-.top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-
-.lang-btn {
+    border-radius: 18px;
     border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 12px;
-    padding: 8px 12px;
-    min-height: 38px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    font-weight: 700;
-    color: var(--purple-soft);
-    white-space: nowrap;
-    transition: transform 0.18s var(--ease-out), border-color 0.2s, background-color 0.2s;
+    background: rgba(10, 5, 24, 0.68);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
 }
-.lang-btn:hover {
-    border-color: var(--purple-bright);
-    background: rgba(168, 85, 247, 0.22);
-    transform: translateY(-1px);
+.brand { display: flex; align-items: center; gap: 11px; }
+.brand-logo {
+    position: relative; width: 34px; height: 34px;
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid var(--line-hi);
+    background: linear-gradient(145deg, #5b21b6, #090416);
+    display: grid; place-items: center; flex-shrink: 0;
 }
+.brand-logo span { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; }
+.brand-logo img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; }
+.brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.5px; }
+.brand-sub { display: block; font: 600 8.5px/1.1 'JetBrains Mono', monospace; letter-spacing: 1.8px; color: var(--accent-2); }
 
-/* TOMBOL GARIS 3 (SATU-SATUNYA AKSES MENU NAVIGASI) */
-.menu-btn {
-    position: relative;
-    height: 40px;
-    padding: 0 13px;
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    border-radius: 13px;
-    border: 1px solid var(--line-strong);
-    background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(20, 9, 44, 0.9));
-    box-shadow: 0 0 20px rgba(168, 85, 247, 0.28);
-    transition: border-color 0.2s, transform 0.18s var(--ease-out), box-shadow 0.2s;
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.pill-btn {
+    height: 36px; padding: 0 12px; border-radius: 11px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, 0.04);
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+    color: var(--text);
+    transition: border-color 0.2s, background 0.2s, transform 0.18s var(--ease);
 }
-.menu-btn:hover {
-    border-color: #fff;
-    transform: translateY(-1px);
-    box-shadow: 0 0 26px rgba(168, 85, 247, 0.55);
-}
-.menu-btn-lines {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 4.5px;
-}
-.menu-btn-lines i {
-    display: block;
-    width: 18px; height: 2px;
-    border-radius: 2px;
-    background: #fff;
-    transition: transform 0.26s var(--ease-out), width 0.2s, opacity 0.2s;
-}
-.menu-btn-lines i:nth-child(2) { width: 12px; }
-.menu-btn.open .menu-btn-lines i:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
-.menu-btn.open .menu-btn-lines i:nth-child(2) { opacity: 0; width: 0; }
-.menu-btn.open .menu-btn-lines i:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
-.menu-btn-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 1px;
-    color: var(--purple-soft);
-}
+.pill-btn:hover { border-color: var(--line-hi); background: rgba(168, 85, 247, 0.16); transform: translateY(-1px); }
 
-/* ==================== DRAWER GARIS 3 ==================== */
-.overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 1, 8, 0.74);
-    backdrop-filter: blur(8px);
-    z-index: 39;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.26s var(--ease-out);
+.burger-btn {
+    height: 36px; padding: 0 12px; border-radius: 11px;
+    border: 1px solid var(--line-hi);
+    background: rgba(168, 85, 247, 0.16);
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: border-color 0.2s, background 0.2s, transform 0.18s var(--ease);
 }
-.overlay.show { opacity: 1; pointer-events: auto; }
+.burger-btn:hover { border-color: #fff; background: rgba(168, 85, 247, 0.28); transform: translateY(-1px); }
+.burger-lines { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.burger-lines i { display: block; width: 16px; height: 1.8px; border-radius: 2px; background: #fff; transition: 0.25s var(--ease); }
+.burger-lines i:nth-child(2) { width: 11px; }
+.burger-btn.open .burger-lines i:nth-child(1) { transform: translateY(5.8px) rotate(45deg); }
+.burger-btn.open .burger-lines i:nth-child(2) { opacity: 0; width: 0; }
+.burger-btn.open .burger-lines i:nth-child(3) { transform: translateY(-5.8px) rotate(-45deg); }
+.burger-text { font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+
+/* DRAWER MENU (GARIS 3) */
+.backdrop {
+    position: fixed; inset: 0; z-index: 39;
+    background: rgba(3, 1, 9, 0.72); backdrop-filter: blur(6px);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s var(--ease);
+}
+.backdrop.show { opacity: 1; pointer-events: auto; }
 
 .drawer {
-    position: fixed;
-    top: 10px; right: 10px; bottom: 10px;
-    width: min(356px, 90vw);
-    z-index: 40;
-    border-radius: 26px;
-    border: 1px solid var(--line-strong);
-    background: linear-gradient(175deg, rgba(22, 10, 48, 0.98), rgba(6, 2, 16, 0.99));
-    box-shadow: -24px 0 64px rgba(0, 0, 0, 0.88);
-    padding: calc(20px + env(safe-area-inset-top)) 0 calc(18px + env(safe-area-inset-bottom));
-    transform: translate3d(112%, 0, 0);
-    transition: transform 0.34s var(--ease-out);
-    visibility: hidden;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
+    position: fixed; top: 10px; right: 10px; bottom: 10px;
+    width: min(340px, 88vw); z-index: 40;
+    border-radius: 22px; border: 1px solid var(--line-hi);
+    background: linear-gradient(180deg, rgba(19, 9, 44, 0.97), rgba(7, 3, 17, 0.99));
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.85);
+    padding: 18px 0;
+    transform: translate3d(110%, 0, 0);
+    transition: transform 0.32s var(--ease);
+    display: flex; flex-direction: column; overflow-y: auto;
 }
-.drawer.show { transform: translate3d(0, 0, 0); visibility: visible; }
+.drawer.show { transform: translate3d(0, 0, 0); }
+.drawer-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px 14px; border-bottom: 1px solid var(--line);
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--muted);
+}
+.drawer-close {
+    width: 30px; height: 30px; border-radius: 9px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05); font-size: 12px;
+}
+.drawer nav { display: flex; flex-direction: column; }
+.nav-item {
+    width: 100%; min-height: 50px; padding: 13px 18px;
+    border: 0; border-bottom: 1px solid rgba(216, 180, 254, 0.08);
+    background: transparent; text-align: left;
+    display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 8px;
+    transition: background 0.2s, padding-left 0.22s var(--ease);
+}
+.nav-item em { font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent-2); }
+.nav-item b { font-family: 'Space Grotesk', sans-serif; font-size: 14.5px; font-weight: 600; }
+.nav-item:hover, .nav-item.active { background: rgba(168, 85, 247, 0.18); padding-left: 22px; }
+.drawer-foot { margin-top: auto; padding: 16px 18px 0; font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted); letter-spacing: 1.5px; }
 
-.d-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 4px 20px 14px;
-    font: 600 10px 'JetBrains Mono', monospace;
-    letter-spacing: 2.4px;
-    color: var(--muted);
+/* PAGES */
+.page {
+    display: none; position: relative; z-index: 5;
+    width: 100%; height: 100dvh; max-width: 1080px; margin: 0 auto;
+    padding: calc(var(--nav-h) + 28px + env(safe-area-inset-top)) clamp(14px, 4vw, 32px) calc(82px + env(safe-area-inset-bottom));
+    overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; scrollbar-color: rgba(216, 180, 254, 0.35) transparent;
 }
-.drawer nav { border-top: 1px solid var(--line); padding-top: 4px; }
-.drawer nav button.menu-link {
-    position: relative;
-    width: 100%;
-    min-height: 54px;
-    background: transparent;
-    border: 0;
-    text-align: left;
-    display: grid;
-    grid-template-columns: 34px 1fr auto;
-    align-items: center;
-    gap: 8px;
-    padding: 14px 20px;
-    border-bottom: 1px solid rgba(192, 132, 252, 0.1);
-    font-size: 15px;
-    transition: background-color 0.2s, padding-left 0.24s var(--ease-out);
-}
-.drawer nav button.menu-link em {
-    font: 600 10.5px 'JetBrains Mono', monospace;
-    color: var(--purple-bright);
-    font-style: normal;
-}
-.drawer nav button.menu-link b { font-family: 'Space Grotesk', sans-serif; font-weight: 600; }
-.drawer nav button.menu-link:hover,
-.drawer nav button.menu-link.active {
-    background: linear-gradient(90deg, rgba(168, 85, 247, 0.24), transparent);
-    padding-left: 25px;
-}
-.drawer nav button.menu-link.active::before {
-    content: "";
-    position: absolute;
-    left: 0; top: 14px; bottom: 14px;
-    width: 3.5px;
-    border-radius: 0 4px 4px 0;
-    background: linear-gradient(180deg, #fff, var(--purple));
-}
-.d-top-right { display: inline-flex; align-items: center; gap: 9px; }
-.d-close {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--purple-soft);
-    font-size: 13px;
-    display: grid;
-    place-items: center;
-}
-.d-close:hover { background: rgba(168, 85, 247, 0.25); border-color: var(--purple-bright); }
-.d-foot {
-    margin-top: auto;
-    padding: 20px 20px 0;
-    font: 400 9.5px 'JetBrains Mono', monospace;
-    letter-spacing: 1.8px;
-    color: var(--muted);
-}
+.page.active { display: flex; flex-direction: column; animation: riseIn 0.35s var(--ease) both; }
 
-/* ==================== PAGES ==================== */
-.view-page {
-    display: none;
-    position: relative;
-    z-index: 5;
-    width: 100%;
-    height: 100dvh;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: calc(var(--nav-h) + 24px + env(safe-area-inset-top)) clamp(14px, 4vw, 36px) calc(84px + env(safe-area-inset-bottom));
-    overflow-y: auto;
-    overflow-x: hidden;
-    overscroll-behavior-y: contain;
-    touch-action: pan-y;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(192, 132, 252, 0.45) transparent;
-    scroll-behavior: smooth;
-}
-.view-page::-webkit-scrollbar { width: 5px; }
-.view-page::-webkit-scrollbar-thumb {
-    background: linear-gradient(180deg, rgba(216, 180, 254, 0.65), rgba(168, 85, 247, 0.35));
-    border-radius: 999px;
-}
-.view-page.active {
-    display: flex;
-    flex-direction: column;
-    animation: fadeUp 0.38s var(--ease-out) both;
-}
-.view-page.active .card,
-.view-page.active .auth-panel,
-.view-page.active .about-card,
-.view-page.active .contact-box { animation: fadeUp 0.42s var(--ease-out) both; }
-.view-page.active .grid .card:nth-child(1) { animation-delay: 0.04s; }
-.view-page.active .grid .card:nth-child(2) { animation-delay: 0.09s; }
-.view-page.active .grid .card:nth-child(3) { animation-delay: 0.14s; }
-.view-page.active .grid .card:nth-child(4) { animation-delay: 0.19s; }
+/* HOME CLEAN & PREMIUM (TANPA KOTAK TEBAL) */
+.page#page-home { justify-content: center; align-items: center; text-align: center; }
+.hero { max-width: 640px; width: 100%; display: flex; flex-direction: column; align-items: center; }
 
-/* ==================== HOME (TERKUNCI DI MENU AWAL PREMIUM) ==================== */
-.view-page#view-home {
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-}
-
-.home-lock-shell {
-    max-width: 680px;
-    width: 100%;
-    padding: clamp(24px, 5vw, 42px);
-    border-radius: 32px;
-    border: 1px solid var(--line-strong);
-    background: linear-gradient(165deg, rgba(22, 10, 48, 0.72), rgba(7, 3, 18, 0.88));
-    backdrop-filter: blur(24px) saturate(145%);
-    -webkit-backdrop-filter: blur(24px) saturate(145%);
-    box-shadow: 0 36px 90px -28px rgba(168, 85, 247, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    padding: 7px 14px;
+.tag-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 13px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(16, 8, 36, 0.65);
+    backdrop-filter: blur(12px);
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1.2px; color: var(--accent-2);
     margin-bottom: 18px;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    background: rgba(24, 11, 52, 0.7);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 0.8px;
-    color: var(--purple-soft);
 }
-.hero-badge .pulse-dot {
-    width: 7px; height: 7px;
-    border-radius: 50%;
-    background: var(--ok);
-    box-shadow: 0 0 12px var(--ok);
-}
+.tag-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
 
-.logo {
+.hero-title {
+    margin: 0 0 14px;
     font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(44px, 9.5vw, 88px);
-    line-height: 0.94;
-    letter-spacing: -0.055em;
-    margin: 0 0 16px;
-    font-weight: 700;
+    font-size: clamp(48px, 10vw, 92px);
+    line-height: 0.95; letter-spacing: -0.05em; font-weight: 700;
 }
-.logo span {
-    background: linear-gradient(104deg, #ffffff 4%, #e9d5ff 44%, #a855f7 92%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    filter: drop-shadow(0 0 32px rgba(168, 85, 247, 0.5));
+.hero-title span {
+    background: linear-gradient(110deg, #ffffff 8%, #e9d5ff 50%, #a855f7 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 28px rgba(168, 85, 247, 0.38));
 }
-
-.home-lock-shell p {
-    max-width: 520px;
-    font-size: clamp(14px, 1.85vw, 16px);
-    line-height: 1.72;
-    color: #e4dbfa;
-    margin: 0 0 24px;
-}
-
-.hero-stats {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 9px;
-    margin-top: 22px;
-}
-.stat-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 9px 14px;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-    background: rgba(15, 8, 34, 0.68);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    color: var(--muted);
-}
-.stat-chip b { color: #fff; font-weight: 700; }
-
-.lock-hint-pill {
-    margin-top: 20px;
-    padding: 10px 15px;
-    border-radius: 14px;
-    border: 1px dashed rgba(216, 180, 254, 0.42);
-    background: rgba(168, 85, 247, 0.12);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    color: var(--purple-soft);
-}
-
-/* ==================== HEADINGS & BUTTONS ==================== */
-.page-head { margin-bottom: 22px; }
-.kicker {
-    display: inline-block;
-    font-family: 'JetBrains Mono', monospace;
-    color: var(--purple-bright);
-    font-size: 10px;
-    letter-spacing: 2.6px;
-    text-transform: uppercase;
-}
-.page-head h2 {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(26px, 4.6vw, 42px);
-    letter-spacing: -0.04em;
-    margin: 8px 0 0;
-    line-height: 1.08;
-}
-.page-head p {
-    max-width: 640px;
-    color: var(--muted);
-    line-height: 1.68;
-    margin: 10px 0 0;
-    font-size: 13.6px;
+.hero-desc {
+    margin: 0 0 24px; max-width: 500px;
+    font-size: clamp(14px, 1.8vw, 15.5px); line-height: 1.72; color: #e6defa;
 }
 
 .btn {
-    position: relative;
-    overflow: hidden;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 46px;
-    padding: 11px 18px;
-    border-radius: 14px;
-    font-weight: 700;
-    font-size: 12.5px;
-    border: 1px solid var(--line);
-    background: rgba(24, 11, 52, 0.85);
-    transition: transform 0.2s var(--ease-out), border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 10px 18px; border-radius: 13px;
+    font-size: 12.5px; font-weight: 700;
+    border: 1px solid var(--line); background: var(--surface-2);
+    transition: transform 0.2s var(--ease), border-color 0.2s, box-shadow 0.2s;
 }
-.btn:hover {
-    transform: translateY(-2px);
-    border-color: var(--purple-bright);
-    box-shadow: 0 12px 26px -14px rgba(168, 85, 247, 0.9);
-}
-.btn:active { transform: scale(0.975); }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+.btn:hover { transform: translateY(-2px); border-color: var(--line-hi); }
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
 .btn.primary {
-    background: linear-gradient(128deg, #fdf9ff 0%, #c084fc 52%, #9333ea 100%);
-    color: #150821;
-    border: 0;
+    border: 0; color: #140722;
     font-family: 'Space Grotesk', sans-serif;
-    letter-spacing: 0.2px;
-    box-shadow: 0 14px 34px -16px rgba(168, 85, 247, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.58);
+    background: linear-gradient(130deg, #ffffff 0%, #d8b4fe 52%, #9333ea 100%);
+    box-shadow: 0 12px 30px -12px rgba(168, 85, 247, 0.85);
 }
 .btn.primary::after {
-    content: "";
-    position: absolute;
-    top: 0; left: 0;
-    width: 42%; height: 100%;
+    content: ""; position: absolute; top: 0; left: 0; width: 40%; height: 100%;
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
-    transform: translateX(-140%) skewX(-18deg);
+    transform: translateX(-140%) skewX(-20deg);
 }
-.btn.primary:hover::after { animation: shimmerSweep 0.8s var(--ease-out); }
+.btn.primary:hover::after { animation: sheen 0.75s var(--ease); }
 
-.btn.paypal-btn {
-    background: linear-gradient(135deg, #e0f2fe 0%, #38bdf8 55%, #0284c7 100%);
-    color: #041524;
-    border: 0;
+.btn.paypal {
+    border: 0; color: #051624;
     font-family: 'Space Grotesk', sans-serif;
-    box-shadow: 0 14px 34px -16px rgba(56, 189, 248, 0.85);
+    background: linear-gradient(130deg, #e0f2fe 0%, #38bdf8 55%, #0284c7 100%);
 }
-
 .btn.ghost {
-    background: rgba(14, 7, 30, 0.82);
-    border: 1px solid var(--line);
-    color: var(--purple-soft);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-}
-.btn.ghost:hover { background: rgba(168, 85, 247, 0.2); border-color: var(--purple-bright); }
-
-/* ==================== CARDS & THUMBNAILS ==================== */
-.discount-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-.disc-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    padding: 7px 13px;
-    border-radius: 999px;
-    border: 1px solid rgba(52, 211, 153, 0.38);
-    background: rgba(16, 185, 129, 0.1);
-    color: #a7f3d0;
+    background: rgba(10, 5, 23, 0.72);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-2);
 }
 
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 16px;
-}
-
-.card {
-    position: relative;
-    padding: 20px;
-    border-radius: 24px;
-    border: 1px solid var(--line);
-    background: var(--bg-card);
-    backdrop-filter: blur(20px) saturate(135%);
-    -webkit-backdrop-filter: blur(20px) saturate(135%);
-    box-shadow: var(--shadow-card);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    transition: transform 0.26s var(--ease-out), border-color 0.26s, background-color 0.26s, box-shadow 0.26s;
-}
-.card:hover {
-    transform: translateY(-4px);
-    border-color: rgba(192, 132, 252, 0.55);
-    background: var(--bg-card-hover);
-    box-shadow: 0 30px 70px -34px rgba(168, 85, 247, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-}
-.card.featured {
-    border-color: rgba(192, 132, 252, 0.5);
-    background: linear-gradient(158deg, rgba(61, 22, 128, 0.58), rgba(14, 7, 32, 0.92));
-}
-
-.card-thumb-box {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border-radius: 16px;
-    overflow: hidden;
-    border: 1px solid rgba(192, 132, 252, 0.28);
-    background: linear-gradient(135deg, rgba(76, 29, 149, 0.45), rgba(10, 4, 24, 0.95));
-}
-.card-thumb-box img {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform 0.45s var(--ease-out);
-}
-.card:hover .card-thumb-box img { transform: scale(1.05); }
-.card-thumb-placeholder {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    color: var(--purple-soft);
-    opacity: 0.8;
-}
-
-.card-top-badges {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-.card h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 19px; letter-spacing: -0.02em; }
-.card p { margin: 0; color: var(--muted); font-size: 13.4px; line-height: 1.62; }
-
-.price-block { display: flex; flex-direction: column; gap: 3px; }
-.price-old {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    color: var(--muted);
-    text-decoration: line-through;
-    opacity: 0.75;
-}
-.price-tag {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 24px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    color: #fff;
-}
-.price-usd {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    color: var(--paypal);
-}
-
-.status {
-    width: fit-content;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    letter-spacing: 0.5px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    background: rgba(168, 85, 247, 0.16);
-    color: var(--purple-soft);
-}
-.disc-badge {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(52, 211, 153, 0.42);
-    background: rgba(16, 185, 129, 0.14);
-    color: #a7f3d0;
-}
-
-.card .row { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
-.card .row .btn { flex: 1; padding: 11px 12px; }
-
-/* ==================== FORMS, TIMER & DELIVERED ==================== */
-.auth-panel {
-    max-width: 580px;
-    width: 100%;
-    padding: 24px;
-    border-radius: 26px;
-    border: 1px solid var(--line-strong);
-    background: var(--bg-card);
-    backdrop-filter: blur(18px);
-    box-shadow: var(--shadow-card);
-}
-.auth-form { display: flex; flex-direction: column; gap: 14px; }
-.auth-form h3 { margin: 0 0 2px; font-family: 'Space Grotesk', sans-serif; font-size: 20px; letter-spacing: -0.02em; }
-
-.vip-perk-note {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 11px 13px;
-    border-radius: 14px;
-    border: 1px solid rgba(52, 211, 153, 0.32);
-    background: rgba(16, 185, 129, 0.1);
-    color: #a7f3d0;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    line-height: 1.5;
-}
-
-.field { display: flex; flex-direction: column; gap: 7px; }
-.field label {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    letter-spacing: 1.2px;
-    color: var(--purple-soft);
-}
-.field input, .field select, .field textarea {
-    width: 100%;
-    padding: 12px 15px;
-    border-radius: 14px;
-    border: 1px solid rgba(192, 132, 252, 0.28);
-    background: rgba(5, 2, 13, 0.88);
-    color: var(--text);
-    font-size: 16px;
-    min-height: 48px;
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-.field input:focus {
-    border-color: var(--purple-bright);
-    box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.18);
-}
-
-/* COUNTDOWN CARD CEK WAKTU KEY */
-.timer-result-card {
-    margin-top: 16px;
-    padding: 18px;
-    border-radius: 20px;
-    border: 1px solid var(--line-strong);
-    background: rgba(6, 2, 16, 0.92);
-    display: none;
-    flex-direction: column;
-    gap: 12px;
-}
-.timer-result-card.show { display: flex; animation: fadeUp 0.28s var(--ease-out) both; }
-.timer-result-card.expired {
-    border-color: rgba(251, 113, 133, 0.65);
-    background: linear-gradient(160deg, rgba(136, 19, 55, 0.28), rgba(8, 3, 18, 0.96));
-}
-.timer-clock {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: clamp(22px, 5vw, 30px);
-    font-weight: 700;
-    letter-spacing: 1px;
-    text-align: center;
-    padding: 14px;
-    border-radius: 16px;
-    border: 1px solid var(--line);
-    background: rgba(168, 85, 247, 0.12);
-    color: #a7f3d0;
-}
-.timer-result-card.expired .timer-clock {
-    background: rgba(251, 113, 133, 0.14);
-    color: #fda4af;
-}
-
-.robot-captcha-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: 16px;
-    border: 1px solid rgba(192, 132, 252, 0.3);
-    background: rgba(8, 4, 20, 0.9);
-    user-select: none;
-}
-.robot-captcha-box.verified { border-color: rgba(52, 211, 153, 0.6); background: rgba(16, 185, 129, 0.1); }
-.robot-captcha-box.error { border-color: rgba(251, 113, 133, 0.7); }
-.robot-check-label { display: flex; align-items: center; gap: 11px; cursor: pointer; font-family: 'Space Grotesk', sans-serif; font-size: 13.5px; font-weight: 600; }
-.robot-checkbox {
-    position: relative;
-    width: 24px; height: 24px;
-    appearance: none;
-    -webkit-appearance: none;
-    border-radius: 8px;
-    border: 2px solid rgba(216, 180, 254, 0.55);
-    background: rgba(20, 9, 44, 0.9);
-    flex-shrink: 0;
-}
-.robot-checkbox:checked { border-color: var(--ok); background: #10b981; }
-.robot-checkbox:checked::after {
-    content: "✓";
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    color: #04160f;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 14px;
-    font-weight: 700;
-}
-.robot-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); text-align: right; line-height: 1.35; }
-
-.auth-msg {
-    min-height: 20px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    line-height: 1.6;
-    color: var(--purple-soft);
-    word-break: break-word;
-}
-
-.delivered-box {
+.hero-meta {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
     margin-top: 22px;
-    padding: 22px;
-    border-radius: 26px;
+}
+.meta-chip {
+    padding: 7px 13px; border-radius: 11px;
+    border: 1px solid var(--line); background: rgba(12, 6, 28, 0.62);
+    backdrop-filter: blur(10px);
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted);
+}
+.meta-chip b { color: var(--text); }
+
+.home-note {
+    margin-top: 16px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--accent-2); opacity: 0.9;
+}
+
+/* SECTION HEADERS & GRIDS */
+.sec-head { margin-bottom: 20px; }
+.sec-kicker { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--accent-2); }
+.sec-head h2 { margin: 6px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 4.2vw, 38px); letter-spacing: -0.03em; }
+.sec-head p { margin: 8px 0 0; max-width: 600px; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 15px; }
+.card {
+    padding: 18px; border-radius: 20px;
+    border: 1px solid var(--line); background: var(--surface);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    display: flex; flex-direction: column; gap: 11px;
+    transition: transform 0.24s var(--ease), border-color 0.24s, background 0.24s;
+}
+.card:hover { transform: translateY(-3px); border-color: var(--line-hi); background: var(--surface-2); }
+.card.featured { border-color: rgba(216, 180, 254, 0.36); }
+
+.thumb {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border-radius: 13px; overflow: hidden;
+    border: 1px solid var(--line); background: rgba(12, 6, 28, 0.85);
+}
+.thumb span { position: absolute; inset: 0; display: grid; place-items: center; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted); }
+.thumb img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.badge-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+.badge {
+    font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(168, 85, 247, 0.14); color: var(--accent-2);
+}
+.badge.ok { border-color: rgba(52, 211, 153, 0.4); background: rgba(16, 185, 129, 0.14); color: #a7f3d0; }
+
+.card h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; }
+.card p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.price-now { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; }
+.price-sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--paypal); }
+.price-strike { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted); text-decoration: line-through; }
+.card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; }
+.card-actions .btn { flex: 1; }
+
+/* FORMS & PANELS */
+.panel {
+    max-width: 560px; width: 100%; padding: 22px; border-radius: 22px;
+    border: 1px solid var(--line); background: var(--surface); backdrop-filter: blur(18px);
+}
+.form { display: flex; flex-direction: column; gap: 13px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--accent-2); }
+.field input, .field textarea {
+    width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(6, 3, 15, 0.85);
+    color: var(--text); font-size: 15px; outline: none;
+}
+.field input:focus, .field textarea:focus { border-color: var(--line-hi); }
+
+.msg-line { min-height: 18px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent-2); line-height: 1.55; }
+
+.timer-box {
+    margin-top: 14px; padding: 16px; border-radius: 16px;
+    border: 1px solid var(--line-hi); background: rgba(6, 3, 15, 0.9);
+    display: none; flex-direction: column; gap: 10px;
+}
+.timer-box.show { display: flex; }
+.timer-box.expired { border-color: rgba(251, 113, 133, 0.65); }
+.clock {
+    font-family: 'JetBrains Mono', monospace; font-size: clamp(20px, 4.5vw, 28px); font-weight: 700;
+    text-align: center; padding: 12px; border-radius: 12px;
+    background: rgba(168, 85, 247, 0.12); color: #a7f3d0;
+}
+.timer-box.expired .clock { color: #fda4af; background: rgba(251, 113, 133, 0.14); }
+
+.receipt-banner {
+    margin-top: 18px; padding: 18px; border-radius: 20px;
     border: 1px solid rgba(52, 211, 153, 0.45);
-    background: linear-gradient(150deg, rgba(6, 78, 59, 0.4), rgba(12, 5, 26, 0.96));
-    display: none;
-    flex-direction: column;
-    gap: 13px;
-    box-shadow: var(--shadow-card);
+    background: rgba(8, 36, 30, 0.65); backdrop-filter: blur(16px);
+    display: none; flex-direction: column; gap: 10px;
 }
-.delivered-box.show { display: flex; animation: fadeUp 0.3s var(--ease-out) both; }
-.delivered-box.expired {
-    border-color: rgba(251, 113, 133, 0.55);
-    background: linear-gradient(150deg, rgba(136, 19, 55, 0.35), rgba(12, 5, 26, 0.96));
-}
-.delivered-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.delivered-box h4 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 16.5px; color: #ecfdf5; }
-.delivered-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    font-weight: 700;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: rgba(16, 185, 129, 0.2);
-    border: 1px solid rgba(52, 211, 153, 0.5);
-    color: #6ee7b7;
-}
-.delivered-key-line {
-    padding: 15px;
-    border-radius: 16px;
-    border: 1px solid rgba(192, 132, 252, 0.4);
-    background: rgba(4, 2, 11, 0.92);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 14.5px;
-    font-weight: 700;
-    text-align: center;
-    word-break: break-all;
-    user-select: all;
-}
-.delivered-meta-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.7; color: #b7f7dc; }
-
-/* ==================== ABOUT & CUSTOMER SERVICE ==================== */
-.about-card, .contact-box {
-    padding: 22px;
-    border-radius: 24px;
-    border: 1px solid var(--line);
-    background: var(--bg-card);
-    backdrop-filter: blur(18px);
-    box-shadow: var(--shadow-card);
-}
-.about-card p, .contact-box p { color: var(--muted); line-height: 1.72; margin: 10px 0 0; font-size: 13.8px; }
-
-.cs-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(212px, 1fr));
-    gap: 12px;
-    margin-top: 16px;
-}
-.cs-item {
-    padding: 15px;
-    border-radius: 18px;
-    border: 1px solid var(--line);
-    background: rgba(6, 2, 15, 0.8);
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-.cs-item span { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 1.3px; color: var(--purple-bright); }
-.cs-item b { font-family: 'Space Grotesk', sans-serif; font-size: 15px; }
-.cs-item small { color: var(--muted); font-size: 12.2px; line-height: 1.5; }
-
-.cs-chat-panel {
-    margin-top: 16px;
-    border-radius: 24px;
-    border: 1px solid var(--line-strong);
-    background: rgba(6, 2, 15, 0.92);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-.cs-chat-head {
-    padding: 13px 15px;
-    border-bottom: 1px solid rgba(192, 132, 252, 0.2);
-    background: rgba(22, 9, 50, 0.9);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-.cs-bot-status { display: inline-flex; align-items: center; gap: 9px; font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; }
-.cs-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); }
-.cs-unread-pill {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    font-weight: 700;
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(52, 211, 153, 0.5);
-    background: rgba(16, 185, 129, 0.16);
-    color: #6ee7b7;
-}
-.cs-messages {
-    padding: 14px;
-    min-height: 190px;
-    max-height: 300px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    -webkit-overflow-scrolling: touch;
-}
-.chat-msg {
-    max-width: min(86%, 560px);
-    padding: 12px 14px;
-    border-radius: 18px;
-    font-size: 13.4px;
-    line-height: 1.6;
-    white-space: pre-line;
-    word-break: break-word;
-}
-.chat-msg.bot {
-    align-self: flex-start;
-    background: rgba(30, 12, 62, 0.9);
-    border: 1px solid rgba(192, 132, 252, 0.28);
-    color: var(--purple-soft);
-    border-bottom-left-radius: 6px;
-}
-.chat-msg.user {
-    align-self: flex-end;
-    background: linear-gradient(128deg, #fbf5ff, #a855f7);
-    color: #140821;
-    font-weight: 600;
-    border-bottom-right-radius: 6px;
-}
-.chat-meta { display: block; margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 9px; opacity: 0.7; }
-
-.cs-quick-chips { padding: 0 14px 12px; display: flex; gap: 7px; flex-wrap: wrap; }
-.cs-chip-btn {
-    min-height: 36px;
-    border: 1px solid rgba(192, 132, 252, 0.28);
-    background: rgba(22, 9, 50, 0.8);
-    color: var(--purple-soft);
-    border-radius: 999px;
-    padding: 7px 13px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-}
-.cs-chip-btn.accent-ok {
-    border-color: rgba(52, 211, 153, 0.5);
-    background: rgba(16, 185, 129, 0.18);
-    color: #a7f3d0;
-    font-weight: 700;
-}
-.cs-input-bar {
-    padding: 11px 14px;
-    border-top: 1px solid rgba(192, 132, 252, 0.18);
-    background: rgba(9, 4, 22, 0.96);
-    display: flex;
-    gap: 8px;
-}
-.cs-input-bar input {
-    flex: 1;
-    min-width: 0;
-    min-height: 46px;
-    padding: 11px 14px;
-    border-radius: 14px;
-    border: 1px solid rgba(192, 132, 252, 0.28);
-    background: rgba(5, 2, 13, 0.96);
-    color: var(--text);
-    font-size: 16px;
-    outline: none;
+.receipt-banner.show { display: flex; }
+.receipt-banner.expired { border-color: rgba(251, 113, 133, 0.55); background: rgba(45, 10, 24, 0.68); }
+.key-pill-box {
+    padding: 13px; border-radius: 12px; border: 1px dashed rgba(52, 211, 153, 0.55);
+    background: rgba(4, 2, 11, 0.9); font-family: 'JetBrains Mono', monospace;
+    font-size: 15px; font-weight: 700; text-align: center; word-break: break-all;
 }
 
-/* ==================== MODAL CHECKOUT (SAWERIA + PAYPAL + RECEIPT SUKSES) ==================== */
-.tx-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 45;
-    background: rgba(2, 1, 8, 0.86);
-    backdrop-filter: blur(12px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-    overflow-y: auto;
+/* MODAL CHECKOUT + FULL RECEIPT */
+.modal-bg {
+    position: fixed; inset: 0; z-index: 45;
+    background: rgba(3, 1, 9, 0.84); backdrop-filter: blur(10px);
+    display: none; align-items: center; justify-content: center; padding: 14px; overflow-y: auto;
 }
-.tx-modal-backdrop.open { display: flex; }
+.modal-bg.open { display: flex; }
+.modal {
+    width: min(460px, 100%); max-height: 90dvh; overflow-y: auto;
+    padding: 20px; border-radius: 24px; border: 1px solid var(--line-hi);
+    background: linear-gradient(170deg, rgba(22, 10, 50, 0.98), rgba(7, 3, 17, 0.99));
+    display: flex; flex-direction: column; gap: 13px; animation: riseIn 0.25s var(--ease);
+}
+.modal-top { display: flex; align-items: center; justify-content: space-between; }
+.modal-top h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; }
+.x-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); }
 
-.tx-modal {
-    width: min(484px, 100%);
-    max-height: 92dvh;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 22px;
-    border-radius: 28px;
-    border: 1px solid var(--line-strong);
-    background: linear-gradient(160deg, rgba(26, 11, 58, 0.98), rgba(8, 3, 19, 0.99));
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 46px -10px rgba(168, 85, 247, 0.42);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    animation: fadeUp 0.28s var(--ease-out) both;
-}
-
-.tx-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.tx-head h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18.5px; letter-spacing: -0.02em; }
-.tx-close {
-    width: 38px; height: 38px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: rgba(255, 255, 255, 0.05);
-    font-weight: 700;
-    display: grid;
-    place-items: center;
-}
-
-.pay-method-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-}
+.pay-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pay-tab {
-    padding: 11px 12px;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-    background: rgba(8, 4, 20, 0.85);
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    transition: all 0.2s;
+    padding: 10px; border-radius: 12px; border: 1px solid var(--line);
+    background: rgba(8, 4, 20, 0.8); font-family: 'Space Grotesk', sans-serif; font-size: 12.5px; font-weight: 700; color: var(--muted);
 }
-.pay-tab.active.saweria {
-    border-color: var(--purple-bright);
-    background: rgba(168, 85, 247, 0.22);
-    color: #fff;
-}
-.pay-tab.active.paypal {
-    border-color: var(--paypal);
-    background: rgba(56, 189, 248, 0.2);
-    color: #e0f2fe;
-}
+.pay-tab.active.sw { border-color: var(--accent-2); background: rgba(168, 85, 247, 0.22); color: #fff; }
+.pay-tab.active.pp { border-color: var(--paypal); background: rgba(56, 189, 248, 0.2); color: #e0f2fe; }
 
-.tx-summary {
-    padding: 14px 15px;
-    border-radius: 18px;
-    border: 1px solid var(--line);
-    background: rgba(5, 2, 13, 0.88);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    line-height: 1.78;
+.sum-box {
+    padding: 13px; border-radius: 14px; border: 1px solid var(--line);
+    background: rgba(5, 2, 13, 0.85); font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.75;
 }
-.tx-summary b { color: #fff; }
-.tx-summary span.hi { color: var(--purple-bright); font-weight: 700; }
-.tx-summary span.pp { color: var(--paypal); font-weight: 700; }
-.tx-summary span.disc { color: #6ee7b7; font-weight: 700; }
+.pay-step { display: none; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(10, 5, 24, 0.8); }
+.pay-step.show { display: flex; }
 
-.step-card {
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    padding: 15px;
-    border-radius: 20px;
-    border: 1px solid rgba(192, 132, 252, 0.22);
-    background: rgba(12, 5, 28, 0.85);
-}
-.step-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    width: fit-content;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: rgba(168, 85, 247, 0.18);
-    border: 1px solid rgba(192, 132, 252, 0.4);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    font-weight: 700;
-    color: var(--purple-soft);
-}
-
-.qris-box {
-    display: none;
-    flex-direction: column;
-    gap: 12px;
-    padding: 16px;
-    border-radius: 20px;
-    border: 1px solid rgba(216, 180, 254, 0.4);
-    background: rgba(5, 2, 13, 0.95);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11.5px;
-    line-height: 1.6;
-}
-.qris-box.show { display: flex; animation: fadeUp 0.28s var(--ease-out) both; }
-
-.order-code-copy-box {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 11px 13px;
-    border-radius: 14px;
-    border: 1px dashed rgba(192, 132, 252, 0.55);
-    background: rgba(24, 9, 52, 0.85);
-    font-weight: 700;
-    color: #fff;
-    user-select: all;
-}
-
-.qris-actions { display: grid; grid-template-columns: 1fr; gap: 9px; }
-
-/* TAMPILAN FULL RESMI PEMBAYARAN SUKSES (RECEIPT) */
-.tx-result { display: none; }
-.tx-result.show { display: block; }
-
-.paid-receipt-full {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 20px;
-    border-radius: 24px;
+.full-success-receipt {
+    display: none; flex-direction: column; gap: 12px; padding: 18px; border-radius: 20px;
     border: 1.5px solid rgba(52, 211, 153, 0.65);
-    background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.26), rgba(9, 4, 22, 0.99) 62%);
-    box-shadow: 0 24px 60px -20px rgba(16, 185, 129, 0.45);
-    animation: fadeUp 0.34s var(--ease-out) both;
+    background: radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.24), rgba(7, 3, 17, 0.99) 65%);
 }
-.receipt-check-circle {
-    width: 56px;
-    height: 56px;
-    margin: 0 auto;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #34d399, #059669);
-    color: #03150e;
-    font-size: 28px;
-    font-weight: 800;
-    display: grid;
-    place-items: center;
-    box-shadow: 0 0 32px rgba(52, 211, 153, 0.65);
-    animation: checkPop 0.45s var(--ease-out) both, pulseRing 2.4s infinite ease-in-out;
+.full-success-receipt.show { display: flex; animation: riseIn 0.3s var(--ease); }
+.success-badge {
+    width: 48px; height: 48px; margin: 0 auto; border-radius: 50%;
+    background: linear-gradient(135deg, #34d399, #059669); color: #04160e;
+    font-size: 24px; font-weight: 800; display: grid; place-items: center;
 }
-.receipt-title-block { text-align: center; }
-.receipt-title-block h4 {
-    margin: 0;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 20px;
-    color: #ecfdf5;
-    letter-spacing: -0.02em;
-}
-.receipt-title-block small {
-    display: block;
-    margin-top: 4px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 10.5px;
-    color: #6ee7b7;
-}
-.paid-key-box {
-    padding: 16px;
-    border-radius: 18px;
-    border: 1.5px dashed rgba(52, 211, 153, 0.6);
-    background: rgba(3, 1, 9, 0.96);
-    text-align: center;
-}
-.paid-key-caption {
-    display: block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 9.5px;
-    letter-spacing: 1px;
-    color: var(--muted);
-    margin-bottom: 7px;
-}
-.paid-key-hero {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 17px;
-    font-weight: 700;
-    color: #fff;
-    word-break: break-all;
-    user-select: all;
-}
-.paid-meta-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-}
-.paid-meta-item {
-    padding: 10px 12px;
-    border-radius: 13px;
-    background: rgba(5, 2, 13, 0.86);
-    border: 1px solid var(--line);
-}
-.paid-meta-item.full { grid-column: 1 / -1; }
-.paid-meta-item span { display: block; color: var(--muted); font-size: 9px; margin-bottom: 3px; }
-.paid-meta-item b { font-size: 11.5px; color: #fff; }
-.paid-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.meta-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+.meta-cell { padding: 9px 11px; border-radius: 11px; border: 1px solid var(--line); background: rgba(5, 2, 13, 0.85); }
+.meta-cell.span2 { grid-column: 1 / -1; }
+.meta-cell span { display: block; color: var(--muted); font-size: 9px; margin-bottom: 2px; }
 
-/* ==================== MUSIC BUTTON & FOOTER ==================== */
-.musicbtn {
-    position: fixed;
-    right: clamp(14px, 4vw, 32px);
-    bottom: calc(56px + env(safe-area-inset-bottom));
-    z-index: 28;
-    height: 44px;
-    padding: 0 14px;
-    border-radius: 14px;
-    border: 1px solid var(--line-strong);
-    background: linear-gradient(150deg, rgba(76, 29, 149, 0.92), rgba(12, 5, 26, 0.96));
-    box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.9);
-    color: var(--purple-soft);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: transform 0.18s, box-shadow 0.2s, border-color 0.2s;
+/* LOG CS */
+.log-list { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+.log-item { padding: 11px 13px; border-radius: 12px; border: 1px solid var(--line); background: rgba(6, 3, 15, 0.85); font-size: 12.5px; white-space: pre-line; }
+
+/* AUDIO & FOOTER */
+.audio-fab {
+    position: fixed; right: clamp(14px, 3vw, 28px); bottom: calc(48px + env(safe-area-inset-bottom)); z-index: 25;
+    height: 38px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-hi);
+    background: rgba(16, 8, 36, 0.85); backdrop-filter: blur(12px);
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 7px;
 }
-.musicbtn.playing {
-    border-color: #f3e8ff;
-    box-shadow: 0 0 24px rgba(168, 85, 247, 0.65);
-}
-.eq-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
-.eq-bars i {
-    display: block;
-    width: 2.5px;
-    height: 12px;
-    border-radius: 2px;
-    background: var(--purple-bright);
-    transform: scaleY(0.35);
-}
-.musicbtn.playing .eq-bars i { animation: eqBounce 0.7s ease-in-out infinite; }
-.musicbtn.playing .eq-bars i:nth-child(2) { animation-delay: 0.2s; }
-.musicbtn.playing .eq-bars i:nth-child(3) { animation-delay: 0.4s; }
+.bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+.bars i { display: block; width: 2.5px; height: 11px; border-radius: 2px; background: var(--accent-2); transform: scaleY(0.35); }
+.audio-fab.on .bars i { animation: eq 0.75s ease-in-out infinite; }
+.audio-fab.on .bars i:nth-child(2) { animation-delay: 0.2s; }
+.audio-fab.on .bars i:nth-child(3) { animation-delay: 0.4s; }
 
 .footer {
-    position: fixed;
-    left: 0; right: 0; bottom: 0;
-    z-index: 15;
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 10px clamp(14px, 4vw, 36px) calc(12px + env(safe-area-inset-bottom));
-    color: var(--muted);
-    font-size: 10.5px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    border-top: 1px solid var(--line);
-    background: rgba(4, 1, 10, 0.88);
-    backdrop-filter: blur(14px);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    max-width: 1080px; margin: 0 auto;
+    padding: 9px clamp(14px, 4vw, 32px) calc(10px + env(safe-area-inset-bottom));
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border-top: 1px solid var(--line); background: rgba(5, 2, 12, 0.85); backdrop-filter: blur(12px);
+    font-size: 10px; color: var(--muted);
 }
-.footer b { color: var(--purple-soft); letter-spacing: 1px; }
-.footer a { color: var(--purple-soft); text-decoration: underline; text-underline-offset: 2px; }
+.footer a { text-decoration: underline; }
 
-/* ==================== MOBILE RESPONSIVE ==================== */
 @media (max-width: 640px) {
-    :root { --nav-h: 58px; }
-    .aura-orb, .grid-mesh { display: none; }
-    .topbar {
-        top: calc(8px + env(safe-area-inset-top));
-        left: 10px; right: 10px;
-        height: 58px;
-        border-radius: 18px;
-        padding: 0 9px 0 11px;
-    }
-    .hx-logo { width: 34px; height: 34px; border-radius: 11px; }
-    .brand .bt b { font-size: 13.5px; }
-    .brand .bt small { display: none; }
-    .lang-btn { min-height: 34px; padding: 6px 10px; font-size: 9.5px; }
-    .menu-btn { height: 36px; padding: 0 10px; border-radius: 11px; }
-    .menu-btn-label { display: none; }
-
-    .view-page {
-        padding: calc(58px + 20px + env(safe-area-inset-top)) 13px calc(86px + env(safe-area-inset-bottom));
-    }
-    .home-lock-shell { padding: 22px 16px; border-radius: 26px; }
-    .grid { grid-template-columns: 1fr; gap: 13px; }
-    .card, .auth-panel, .about-card, .contact-box { padding: 17px; border-radius: 22px; }
-    .tx-modal { padding: 17px; border-radius: 24px; }
-    .paid-meta-grid, .paid-actions-row { grid-template-columns: 1fr; }
-    .footer { font-size: 9.5px; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); }
-    .musicbtn { right: 12px; bottom: calc(46px + env(safe-area-inset-bottom)); height: 38px; padding: 0 11px; }
-    .musicbtn .music-label { display: none; }
+    .burger-text { display: none; }
+    .meta-2col { grid-template-columns: 1fr; }
 }
 </style>
 </head>
 <body>
 
-<!-- BACKGROUND BERGERAK -->
-<video id="bgv" class="bgvid" autoplay muted loop playsinline preload="metadata" poster="assets/thumb-v5.png" aria-hidden="true" tabindex="-1">
+<video id="bgv" class="bgvid" autoplay muted loop playsinline preload="metadata" poster="assets/thumb-v5.png">
     <source src="assets/bg.mp4" type="video/mp4" />
-    <source src="deploy/assets/bg.mp4" type="video/mp4" />
     <source src="https://pixabay.com/videos/download/video-393545_source.mp4" type="video/mp4" />
 </video>
-<div class="bgshade" aria-hidden="true"></div>
-<div class="aura-orb one" aria-hidden="true"></div>
-<div class="aura-orb two" aria-hidden="true"></div>
-<div class="grid-mesh" aria-hidden="true"></div>
+<div class="bgveil"></div>
+<div class="aura"></div>
+<audio id="bgm" loop autoplay preload="auto"></audio>
 
-<!-- AUDIO REAL-TIME AUTO PLAY -->
-<audio id="hanxAudio" loop autoplay preload="auto"></audio>
-
-<!-- TOPBAR DENGAN LOGO KECIL DI ATAS + TOMBOL GARIS 3 -->
-<header class="topbar" id="topbar">
-    <a href="#home" data-view="home" class="brand">
-        <div class="hx-logo">
-            <span class="hx-fallback">HX</span>
-            <img
-                id="brandImg"
-                src="assets/logo.png"
-                alt="HANX HUB Logo"
-                data-alt="deploy/assets/logo.png"
-                onerror="if(!this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.alt;}else{this.style.display='none';}"
-            />
+<!-- TOPBAR -->
+<header class="topbar">
+    <a href="#home" data-go="home" class="brand">
+        <div class="brand-logo">
+            <span>HX</span>
+            <img src="assets/logo.png" alt="HANX HUB" onerror="this.style.display='none'" />
         </div>
-        <div class="bt">
-            <b>HANX HUB</b>
-            <small id="brandSub">VIP SCRIPT &amp; KEY</small>
+        <div>
+            <div class="brand-name">HANX HUB</div>
+            <span class="brand-sub">VIP KEY &amp; SCRIPT</span>
         </div>
     </a>
-
-    <div class="top-right">
-        <button type="button" class="lang-btn" id="langBtn" aria-label="Switch Language">ID / EN</button>
-        <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu Garis 3">
-            <span class="menu-btn-lines"><i></i><i></i><i></i></span>
-            <span class="menu-btn-label" id="menuBtnLabel">MENU</span>
+    <div class="top-actions">
+        <button type="button" class="pill-btn" id="langToggle">ID / EN</button>
+        <button type="button" class="burger-btn" id="burgerBtn" aria-label="Menu">
+            <span class="burger-lines"><i></i><i></i><i></i></span>
+            <span class="burger-text" id="menuText">MENU</span>
         </button>
     </div>
 </header>
 
-<div class="overlay" id="overlay"></div>
+<div class="backdrop" id="backdrop"></div>
 
-<!-- DRAWER MENU DARI GARIS 3 -->
+<!-- DRAWER MENU (GARIS 3) -->
 <aside class="drawer" id="drawer">
-    <div class="d-top">
-        <span id="drawerTitle">MENU UTAMA</span>
-        <span class="d-top-right">
-            <span>01 / 07</span>
-            <button type="button" class="d-close" id="drawerCloseBtn" aria-label="Tutup menu">✕</button>
-        </span>
+    <div class="drawer-head">
+        <span id="drawerLbl">MENU UTAMA</span>
+        <button type="button" class="drawer-close" id="drawerClose">✕</button>
     </div>
     <nav>
-        <button type="button" class="menu-link active" data-view="home"><em>01</em><b id="navHome">Home</b><span>→</span></button>
-        <button type="button" class="menu-link" data-view="projects"><em>02</em><b id="navProjects">Script List</b><span>→</span></button>
-        <button type="button" class="menu-link" data-view="buy"><em>03</em><b id="navBuy">Buy Key (Saweria / PayPal)</b><span>→</span></button>
-        <button type="button" class="menu-link" data-view="check"><em>04</em><b id="navCheck">Cek Waktu Key</b><span>→</span></button>
-        <button type="button" class="menu-link" data-view="redeem"><em>05</em><b id="navRedeem">Redeem Key</b><span>→</span></button>
-        <button type="button" class="menu-link" data-view="about"><em>06</em><b id="navAbout">About</b><span>→</span></button>
-        <button type="button" class="menu-link" data-view="contact"><em>07</em><b id="navContact">Customer Service</b><span>→</span></button>
+        <button type="button" class="nav-item active" data-go="home"><em>01</em><b id="mHome">Home</b><span>→</span></button>
+        <button type="button" class="nav-item" data-go="scripts"><em>02</em><b id="mScripts">Script List</b><span>→</span></button>
+        <button type="button" class="nav-item" data-go="buy"><em>03</em><b id="mBuy">Buy Key</b><span>→</span></button>
+        <button type="button" class="nav-item" data-go="check"><em>04</em><b id="mCheck">Cek Waktu Key</b><span>→</span></button>
+        <button type="button" class="nav-item" data-go="redeem"><em>05</em><b id="mRedeem">Redeem Key</b><span>→</span></button>
+        <button type="button" class="nav-item" data-go="about"><em>06</em><b id="mAbout">About</b><span>→</span></button>
+        <button type="button" class="nav-item" data-go="cs"><em>07</em><b id="mCs">Customer Service</b><span>→</span></button>
     </nav>
-    <div class="d-foot">HANX HUB © 2026 • SAWERIA &amp; PAYPAL</div>
+    <div class="drawer-foot">HANX HUB © 2026 • SAWERIA &amp; PAYPAL</div>
 </aside>
 
-<!-- 1. HOME (TERKUNCI DI TAMPILAN AWAL — NAVIGASI LEWAT GARIS 3) -->
-<section class="view-page active" id="view-home">
-    <div class="home-lock-shell">
-        <div class="hero-badge"><span class="pulse-dot"></span><span id="heroBadgeText">SAWERIA &amp; PAYPAL • NO LOGIN • 1X KEY</span></div>
-        <h1 class="logo">HANX <span>HUB.</span></h1>
-        <p id="heroDesc">Loader script HANX HUB untuk mobile &amp; PC. Key VIP harian mulai Rp 3.000 / $0.25 per hari via Saweria &amp; PayPal, otomatis tersinkron ke Username Roblox tanpa login.</p>
-        <button type="button" class="btn primary" id="openDrawerHeroBtn">☰ Buka Menu Garis 3</button>
-        <div class="hero-stats">
-            <div class="stat-chip"><span id="statStart">Mulai</span> <b>Rp 3.000 / $0.25</b></div>
-            <div class="stat-chip"><span id="statDisc">Diskon</span> <b>30%</b></div>
-            <div class="stat-chip">Sync <b>Roblox Username</b></div>
+<!-- 1. HOME -->
+<section class="page active" id="page-home">
+    <div class="hero">
+        <div class="tag-pill"><span class="tag-dot"></span><span id="hBadge">SAWERIA &amp; PAYPAL • AUTO KEY</span></div>
+        <h1 class="hero-title">HANX <span>HUB.</span></h1>
+        <p class="hero-desc" id="hDesc">Script hub mobile &amp; PC dengan key harian mulai Rp 3.000 / $0.25 via Saweria &amp; PayPal, otomatis tersinkron ke Username Roblox.</p>
+        <button type="button" class="btn primary" id="heroOpenMenu">☰ Buka Menu</button>
+        <div class="hero-meta">
+            <div class="meta-chip"><span id="hStartLbl">Mulai</span> <b>Rp 3.000 / $0.25</b></div>
+            <div class="meta-chip"><span id="hDiscLbl">Diskon</span> <b>30%</b></div>
+            <div class="meta-chip">Roblox <b>Auto-Sync</b></div>
         </div>
-        <div class="lock-hint-pill" id="lockHintText">🔒 Navigasi terkunci di Home — tekan tombol Garis 3 (≡) di kanan atas untuk membuka Script List, Buy Key, Cek Waktu Key, About, &amp; CS.</div>
+        <div class="home-note" id="hNote">Buka menu garis 3 (≡) di kanan atas untuk Script List, Buy Key, Cek Waktu Key, About, &amp; CS.</div>
     </div>
 </section>
 
 <!-- 2. SCRIPT LIST -->
-<section class="view-page" id="view-projects">
-    <div class="page-head">
-        <span class="kicker" id="projKicker">Script List</span>
-        <h2 id="projHeading">HANX HUB Scripts</h2>
-        <p id="projSub">Daftar script HANX HUB untuk mobile dan PC — 1 key VIP aktif membuka akses ke semua script &amp; fitur VIP.</p>
+<section class="page" id="page-scripts">
+    <div class="sec-head">
+        <span class="sec-kicker">Script List</span>
+        <h2 id="sTitle">HANX HUB Scripts</h2>
+        <p id="sSub">1 key VIP aktif membuka akses semua script mobile &amp; PC.</p>
     </div>
     <div class="grid">
         <div class="card featured">
-            <div class="card-thumb-box">
-                <div class="card-thumb-placeholder">HANX HUB V5</div>
-                <img
-                    src="assets/thumb-v5.png"
-                    alt="HANX Hub V5 Thumbnail"
-                    data-alt="deploy/assets/thumb-v5.png"
-                    onerror="if(!this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.alt;}else{this.style.display='none';}"
-                />
-            </div>
-            <span class="status">ACTIVE • ALL VIP</span>
+            <div class="thumb"><span>HANX HUB V5</span><img src="assets/thumb-v5.png" alt="HANX Hub V5" onerror="this.style.display='none'" /></div>
+            <div class="badge-row"><span class="badge ok">ACTIVE • VIP</span></div>
             <h3>HANX Hub V5</h3>
-            <p id="p1Desc">Loader utama HANX HUB dengan antarmuka dark purple untuk mobile &amp; PC.</p>
-            <div class="row">
-                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()'>Salin</button>
-                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+            <p id="s1">Loader utama HANX HUB dengan UI dark purple untuk mobile &amp; PC.</p>
+            <div class="card-actions">
+                <button type="button" class="btn ghost copy-scr" data-s='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()'>Salin</button>
+                <button type="button" class="btn primary" data-go="buy">Beli Key</button>
             </div>
         </div>
         <div class="card">
-            <div class="card-thumb-box">
-                <div class="card-thumb-placeholder">AUTO PARRY PRO</div>
-                <img
-                    src="assets/thumb-parry.png"
-                    alt="Auto Parry Pro Thumbnail"
-                    data-alt="deploy/assets/thumb-parry.png"
-                    onerror="if(!this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.alt;}else{this.style.display='none';}"
-                />
-            </div>
-            <span class="status">ACTIVE • ALL VIP</span>
+            <div class="thumb"><span>AUTO PARRY PRO</span><img src="assets/thumb-parry.png" alt="Auto Parry" onerror="this.style.display='none'" /></div>
+            <div class="badge-row"><span class="badge ok">ACTIVE • VIP</span></div>
             <h3>Auto Parry Pro</h3>
-            <p id="p2Desc">Modul auto parry HANX HUB dengan deteksi serangan cepat dan stabil.</p>
-            <div class="row">
-                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()'>Salin</button>
-                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+            <p id="s2">Deteksi serangan cepat &amp; stabil untuk gameplay responsif.</p>
+            <div class="card-actions">
+                <button type="button" class="btn ghost copy-scr" data-s='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()'>Salin</button>
+                <button type="button" class="btn primary" data-go="buy">Beli Key</button>
             </div>
         </div>
         <div class="card">
-            <div class="card-thumb-box">
-                <div class="card-thumb-placeholder">AUTO SKILLCHECK</div>
-                <img
-                    src="assets/thumb-skillcheck.png"
-                    alt="Auto Skillcheck Thumbnail"
-                    data-alt="deploy/assets/thumb-skillcheck.png"
-                    onerror="if(!this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.alt;}else{this.style.display='none';}"
-                />
-            </div>
-            <span class="status">ACTIVE • ALL VIP</span>
+            <div class="thumb"><span>AUTO SKILLCHECK</span><img src="assets/thumb-skillcheck.png" alt="Skillcheck" onerror="this.style.display='none'" /></div>
+            <div class="badge-row"><span class="badge ok">ACTIVE • VIP</span></div>
             <h3>Auto Skillcheck</h3>
-            <p id="p3Desc">Modul skillcheck otomatis HANX HUB dengan mode normal, perfect, dan instant.</p>
-            <div class="row">
-                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/skillcheck/raw/"))()'>Salin</button>
-                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+            <p id="s3">Mode normal, perfect, dan instant untuk skillcheck otomatis.</p>
+            <div class="card-actions">
+                <button type="button" class="btn ghost copy-scr" data-s='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/skillcheck/raw/"))()'>Salin</button>
+                <button type="button" class="btn primary" data-go="buy">Beli Key</button>
             </div>
         </div>
     </div>
 </section>
 
-<!-- 3. BUY KEY (SAWERIA & PAYPAL) -->
-<section class="view-page" id="view-buy">
-    <div class="page-head">
-        <span class="kicker" id="buyKicker">Buy Key</span>
-        <h2 id="buyHeading">Beli Key HANX HUB</h2>
-        <p id="buySub">Pilih pembayaran Saweria (IDR) atau PayPal (USD). Setelah pembayaran masuk, key langsung muncul dengan struk resmi.</p>
+<!-- 3. BUY KEY -->
+<section class="page" id="page-buy">
+    <div class="sec-head">
+        <span class="sec-kicker">Buy Key</span>
+        <h2 id="bTitle">Beli Key VIP</h2>
+        <p id="bSub">Bayar via Saweria (IDR) atau PayPal (USD). Setelah pembayaran masuk, key langsung muncul dengan struk resmi.</p>
     </div>
-
-    <div class="discount-strip">
-        <span class="disc-pill">3–6 Hari: DISKON 10%</span>
-        <span class="disc-pill">7–13 Hari: DISKON 20%</span>
-        <span class="disc-pill">14+ Hari: DISKON 30%</span>
-    </div>
-
     <div class="grid">
         <div class="card">
-            <div class="card-top-badges">
-                <span class="status">1 HARI</span>
-                <span class="status">NORMAL</span>
-            </div>
+            <div class="badge-row"><span class="badge">1 HARI</span></div>
             <h3>Key 1 Hari</h3>
-            <div class="price-block">
-                <div class="price-tag">Rp 3.000</div>
-                <div class="price-usd">PayPal: $0.25 USD</div>
+            <div>
+                <div class="price-now">Rp 3.000</div>
+                <div class="price-sub">PayPal: $0.25 USD</div>
             </div>
-            <p id="d1Desc">VIP aktif 1 hari (24 jam) &amp; otomatis tersinkron ke Username Roblox setelah PAID.</p>
-            <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="1" data-method="SAWERIA">Saweria</button>
-                <button type="button" class="btn paypal-btn open-tx-btn" data-days="1" data-method="PAYPAL">PayPal</button>
+            <p id="b1">Aktif 24 jam &amp; terkunci ke Username Roblox.</p>
+            <div class="card-actions">
+                <button type="button" class="btn primary buy-open" data-days="1" data-pay="SAWERIA">Saweria</button>
+                <button type="button" class="btn paypal buy-open" data-days="1" data-pay="PAYPAL">PayPal</button>
             </div>
         </div>
-
         <div class="card featured">
-            <div class="card-top-badges">
-                <span class="status">3 HARI • POPULER</span>
-                <span class="disc-badge">DISKON 10%</span>
-            </div>
+            <div class="badge-row"><span class="badge">3 HARI</span><span class="badge ok">-10%</span></div>
             <h3>Key 3 Hari</h3>
-            <div class="price-block">
-                <span class="price-old">Rp 9.000</span>
-                <div class="price-tag">Rp 8.100</div>
-                <div class="price-usd">PayPal: $0.60 USD</div>
+            <div>
+                <span class="price-strike">Rp 9.000</span>
+                <div class="price-now">Rp 8.100</div>
+                <div class="price-sub">PayPal: $0.60 USD</div>
             </div>
-            <p id="d3Desc">Hemat 10% untuk 3 hari VIP. Terkunci untuk Username Roblox yang diisi saat beli.</p>
-            <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="3" data-method="SAWERIA">Saweria</button>
-                <button type="button" class="btn paypal-btn open-tx-btn" data-days="3" data-method="PAYPAL">PayPal</button>
+            <p id="b3">Hemat 10% untuk 3 hari VIP.</p>
+            <div class="card-actions">
+                <button type="button" class="btn primary buy-open" data-days="3" data-pay="SAWERIA">Saweria</button>
+                <button type="button" class="btn paypal buy-open" data-days="3" data-pay="PAYPAL">PayPal</button>
             </div>
         </div>
-
         <div class="card">
-            <div class="card-top-badges">
-                <span class="status">7 HARI</span>
-                <span class="disc-badge">DISKON 20%</span>
-            </div>
+            <div class="badge-row"><span class="badge">7 HARI</span><span class="badge ok">-20%</span></div>
             <h3>Key 7 Hari</h3>
-            <div class="price-block">
-                <span class="price-old">Rp 21.000</span>
-                <div class="price-tag">Rp 16.800</div>
-                <div class="price-usd">PayPal: $1.15 USD</div>
+            <div>
+                <span class="price-strike">Rp 21.000</span>
+                <div class="price-now">Rp 16.800</div>
+                <div class="price-sub">PayPal: $1.15 USD</div>
             </div>
-            <p id="d7Desc">Hemat 20% untuk 7 hari VIP. Key muncul di web setelah PAID.</p>
-            <div class="row">
-                <button type="button" class="btn primary open-tx-btn" data-days="7" data-method="SAWERIA">Saweria</button>
-                <button type="button" class="btn paypal-btn open-tx-btn" data-days="7" data-method="PAYPAL">PayPal</button>
+            <p id="b7">Hemat 20% untuk 7 hari VIP.</p>
+            <div class="card-actions">
+                <button type="button" class="btn primary buy-open" data-days="7" data-pay="SAWERIA">Saweria</button>
+                <button type="button" class="btn paypal buy-open" data-days="7" data-pay="PAYPAL">PayPal</button>
             </div>
         </div>
-
         <div class="card">
-            <div class="card-top-badges">
-                <span class="status">CUSTOM</span>
-                <span class="disc-badge" id="customDiscBadge">DISKON 10%</span>
-            </div>
+            <div class="badge-row"><span class="badge">CUSTOM</span><span class="badge ok" id="cBadge">-10%</span></div>
             <h3>Custom Hari</h3>
-            <div class="price-block">
-                <span class="price-old" id="customOldPrice">Rp 15.000</span>
-                <div class="price-tag" id="customPreviewPrice">Rp 13.500 (5 Hari)</div>
-                <div class="price-usd" id="customUsdPrice">PayPal: $0.90 USD</div>
+            <div>
+                <span class="price-strike" id="cStrike">Rp 15.000</span>
+                <div class="price-now" id="cNow">Rp 13.500 (5h)</div>
+                <div class="price-sub" id="cUsd">PayPal: $0.90 USD</div>
             </div>
             <div class="field">
-                <label for="customDaysInput">JUMLAH HARI (MIN 3 HARI DISKON)</label>
-                <input type="number" id="customDaysInput" min="1" max="365" value="5" />
+                <label for="cDays">JUMLAH HARI (3–6: 10%, 7–13: 20%, 14+: 30%)</label>
+                <input type="number" id="cDays" min="1" max="365" value="5" />
             </div>
-            <div class="row">
-                <button type="button" class="btn primary" id="buyCustomSaweriaBtn">Saweria</button>
-                <button type="button" class="btn paypal-btn" id="buyCustomPaypalBtn">PayPal</button>
+            <div class="card-actions">
+                <button type="button" class="btn primary" id="cBuySw">Saweria</button>
+                <button type="button" class="btn paypal" id="cBuyPp">PayPal</button>
             </div>
         </div>
     </div>
 
-    <div class="delivered-box" id="webDeliveredBox">
-        <div class="delivered-header">
-            <h4 id="deliveredTitle">✓ Pembayaran Berhasil (PAID) — Key Aktif</h4>
-            <span class="delivered-pill" id="deliveredCountdownPill">AKTIF</span>
+    <div class="receipt-banner" id="savedBanner">
+        <div class="badge-row">
+            <b id="bannerTitle">Pembayaran Berhasil — Key Aktif</b>
+            <span class="badge ok" id="bannerTimer">ACTIVE</span>
         </div>
-        <div class="delivered-key-line" id="deliveredKeyCode">-</div>
-        <div class="delivered-meta-text" id="deliveredMeta"></div>
-        <div class="actions">
-            <button type="button" class="btn primary" id="copyDeliveredKeyBtn">Salin Key</button>
-            <button type="button" class="btn ghost" id="checkDeliveredTimerBtn">Cek Sisa Waktu</button>
+        <div class="key-pill-box" id="bannerKey">-</div>
+        <div class="msg-line" id="bannerMeta"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn primary" id="bannerCopy">Salin Key</button>
+            <button type="button" class="btn ghost" id="bannerCheck">Cek Sisa Waktu</button>
         </div>
     </div>
 </section>
 
-<!-- 4. CEK WAKTU KEY (AUTO EXPIRED REAL-TIME) -->
-<section class="view-page" id="view-check">
-    <div class="page-head">
-        <span class="kicker" id="checkKicker">Key Status &amp; Timer</span>
-        <h2 id="checkHeading">Cek Waktu Key VIP</h2>
-        <p id="checkSub">Masukkan Kode Key atau Username Roblox untuk memantau sisa masa aktif secara real-time. Key otomatis EXPIRED saat waktu habis.</p>
+<!-- 4. CEK WAKTU KEY -->
+<section class="page" id="page-check">
+    <div class="sec-head">
+        <span class="sec-kicker">Key Timer</span>
+        <h2 id="chkTitle">Cek Waktu Key</h2>
+        <p id="chkSub">Pantau sisa waktu key secara real-time. Otomatis EXPIRED saat waktu habis.</p>
     </div>
-
-    <div class="auth-panel">
-        <form class="auth-form" id="checkKeyForm">
-            <h3 id="checkFormTitle">Pantau Masa Aktif Key</h3>
+    <div class="panel">
+        <form class="form" id="checkForm">
             <div class="field">
-                <label for="checkQueryInput" id="lblCheckQuery">KODE KEY ATAU USERNAME ROBLOX</label>
-                <input type="text" id="checkQueryInput" placeholder="HANX-3D-XXXXXXXX atau HanxPlayer123" autocomplete="off" spellcheck="false" required />
+                <label for="checkInput">KODE KEY ATAU USERNAME ROBLOX</label>
+                <input type="text" id="checkInput" placeholder="HANX-3D-XXXXXXXX atau Username" required />
             </div>
-            <button type="submit" class="btn primary" id="checkSubmitBtn">Cek Waktu Key Sekarang</button>
-            <div class="auth-msg" id="checkMsg"></div>
+            <button type="submit" class="btn primary">Cek Waktu Key</button>
+            <div class="msg-line" id="checkMsg"></div>
         </form>
-
-        <div class="timer-result-card" id="timerResultCard">
-            <div class="delivered-header">
-                <b id="timerUserLabel" style="font-family:'Space Grotesk',sans-serif;font-size:15px;">-</b>
-                <span class="delivered-pill" id="timerStatusBadge">ACTIVE</span>
+        <div class="timer-box" id="timerBox">
+            <div class="badge-row">
+                <b id="timerOwner">-</b>
+                <span class="badge ok" id="timerBadge">ACTIVE</span>
             </div>
-            <div class="timer-clock" id="timerLiveClock">00j : 00m : 00d</div>
-            <div class="delivered-meta-text" id="timerDetailMeta">-</div>
+            <div class="clock" id="timerClock">00j : 00m : 00d</div>
+            <div class="msg-line" id="timerMeta">-</div>
         </div>
     </div>
 </section>
 
 <!-- 5. REDEEM KEY -->
-<section class="view-page" id="view-redeem">
-    <div class="page-head">
-        <span class="kicker" id="redeemKicker">HANX HUB KEY</span>
-        <h2 id="redeemHeading">Redeem Kode VIP</h2>
-        <p id="redeemSub">Masukkan kode key sekali pakai untuk mengaktifkan akses VIP ke HANX HUB (key yang sudah di-redeem atau expired tidak bisa dipakai ulang).</p>
+<section class="page" id="page-redeem">
+    <div class="sec-head">
+        <span class="sec-kicker">Redeem</span>
+        <h2 id="rdTitle">Redeem Key VIP</h2>
+        <p id="rdSub">Aktifkan key VIP sekali pakai. Key expired atau sudah terpakai tidak bisa di-redeem ulang.</p>
     </div>
-
-    <div class="auth-panel">
-        <form class="auth-form" id="redeemForm">
-            <h3 id="redeemTitle">Redeem Kode Key HANX HUB</h3>
-            <div class="vip-perk-note" id="redeemPerkNote">
-                <span>✦</span>
-                <span>1 Key VIP hanya bisa di-redeem 1 kali &amp; otomatis expired saat masa berlaku habis.</span>
-            </div>
+    <div class="panel">
+        <form class="form" id="redeemForm">
             <div class="field">
-                <label for="redeemCodeInput" id="lblRedeemCode">KODE KEY</label>
-                <input type="text" id="redeemCodeInput" placeholder="HANX-3D-XXXXXXXX" autocomplete="off" spellcheck="false" required />
+                <label for="redeemInput">KODE KEY</label>
+                <input type="text" id="redeemInput" placeholder="HANX-3D-XXXXXXXX" required />
             </div>
-            <div class="robot-captcha-box" id="captchaBoxRedeem">
-                <label class="robot-check-label">
-                    <input type="checkbox" class="robot-checkbox" id="captchaCheckRedeem" />
-                    <span class="robot-check-text">Saya bukan robot</span>
-                </label>
-                <span class="robot-tag">HANX VERIFY<br/>CENTANG</span>
-            </div>
-            <button type="submit" class="btn primary" id="redeemSubmitBtn">Aktifkan Key VIP</button>
-            <div class="auth-msg" id="redeemMsg"></div>
+            <button type="submit" class="btn primary" id="redeemBtn">Aktifkan Key</button>
+            <div class="msg-line" id="redeemMsg"></div>
         </form>
     </div>
 </section>
 
 <!-- 6. ABOUT -->
-<section class="view-page" id="view-about">
-    <div class="page-head">
-        <span class="kicker" id="aboutKicker">About</span>
-        <h2 id="aboutHeading">Tentang HANX HUB</h2>
-        <p id="aboutSub">Hub script dan manajemen key harian HANX HUB dengan pembayaran otomatis Saweria &amp; PayPal tanpa login.</p>
+<section class="page" id="page-about">
+    <div class="sec-head">
+        <span class="sec-kicker">About</span>
+        <h2 id="abTitle">Tentang HANX HUB</h2>
+        <p id="abSub">Sistem key VIP otomatis Saweria &amp; PayPal tanpa login.</p>
     </div>
-    <div class="about-card">
-        <p id="aboutBody">Setelah beli key VIP lewat Saweria atau PayPal dengan Username Roblox, key langsung tersambung ke username tersebut, tampil struk pembayaran resmi, dan otomatis kedaluwarsa saat masa aktif habis.</p>
+    <div class="panel">
+        <p id="abBody" style="margin:0;color:var(--muted);line-height:1.7;font-size:13.5px;">
+            Setiap key VIP tersinkron ke Username Roblox, menampilkan struk pembayaran penuh saat transaksi terkonfirmasi, dan otomatis kedaluwarsa ketika durasi berakhir.
+        </p>
     </div>
 </section>
 
-<!-- 7. CUSTOMER SERVICE (LANGSUNG MASUK KE DISCORD) -->
-<section class="view-page" id="view-contact">
-    <div class="page-head">
-        <span class="kicker" id="contactKicker">Customer Service</span>
-        <h2 id="contactHeading">Customer Service → Discord Owner</h2>
-        <p id="contactSub">Pesan &amp; laporan kendala pembayaran (Saweria / PayPal) atau key VIP langsung diteruskan ke Discord Owner.</p>
+<!-- 7. CUSTOMER SERVICE -> DISCORD -->
+<section class="page" id="page-cs">
+    <div class="sec-head">
+        <span class="sec-kicker">Customer Service</span>
+        <h2 id="csTitle">CS Langsung ke Discord</h2>
+        <p id="csSub">Kirim kendala pembayaran Saweria / PayPal atau key langsung ke Discord Owner.</p>
     </div>
-    <div class="contact-box">
-        <div>
-            <span class="kicker">Direct Discord Relay</span>
-            <h2 id="contactBoxTitle">Kirim Laporan Langsung ke Discord</h2>
-            <p id="contactBoxDesc">Isi Username Roblox, Order ID (jika ada), dan pesan kendala kamu. Sistem otomatis mengirim notifikasi ke Discord Owner secara real-time.</p>
-        </div>
-
-        <div class="cs-grid">
-            <div class="cs-item">
-                <span>SAWERIA &amp; PAYPAL</span>
-                <b id="csBillingTitle">Konfirmasi Pembayaran</b>
-                <small id="csBillingDesc">Sudah bayar tapi key belum muncul? Kirim Order ID &amp; bukti nama pengirim ke Discord Owner.</small>
-            </div>
-            <div class="cs-item">
-                <span>DISCORD DIRECT</span>
-                <b id="csKeyTitle">Respon Cepat Owner</b>
-                <small id="csKeyDesc">Tiket otomatis dibuat (HXTK-XXXXX) dan masuk langsung ke channel/DM Discord Owner.</small>
-            </div>
-        </div>
-
-        <form class="auth-form" id="discordCsForm" style="margin-top:18px;">
+    <div class="panel">
+        <form class="form" id="csForm">
             <div class="field">
-                <label for="csRobloxInput">USERNAME ROBLOX / DISCORD KAMU</label>
-                <input type="text" id="csRobloxInput" placeholder="Contoh: HanxPlayer123 (@discorduser)" required />
+                <label for="csUser">USERNAME ROBLOX / DISCORD</label>
+                <input type="text" id="csUser" placeholder="UsernameRoblox / @discord" required />
             </div>
             <div class="field">
-                <label for="csOrderIdInput">ORDER ID (OPSIONAL)</label>
-                <input type="text" id="csOrderIdInput" placeholder="HXORD-XXXX-XXXX" />
+                <label for="csOrder">ORDER ID (OPSIONAL)</label>
+                <input type="text" id="csOrder" placeholder="HXORD-XXXX-XXXX" />
             </div>
             <div class="field">
-                <label for="csMessageInput">PESAN / KENDALA KE DISCORD OWNER</label>
-                <textarea id="csMessageInput" rows="3" placeholder="Tulis pesan atau kendala pembayaran Saweria / PayPal kamu di sini..." required></textarea>
+                <label for="csMsg">PESAN KENDALA</label>
+                <textarea id="csMsg" rows="3" placeholder="Tulis pesan kamu ke Discord Owner..." required></textarea>
             </div>
-            <div class="actions">
-                <button type="submit" class="btn primary" id="csSendDiscordBtn">📨 Kirim Langsung ke Discord</button>
-                <button type="button" class="btn ghost" id="copyOrderInfoBtn">📋 Salin Order Terakhir</button>
-            </div>
-            <div class="auth-msg" id="csCopyStatus"></div>
+            <button type="submit" class="btn primary" id="csSendBtn">Kirim ke Discord</button>
+            <div class="msg-line" id="csStatus"></div>
         </form>
-
-        <div class="cs-chat-panel" style="margin-top:18px;">
-            <div class="cs-chat-head">
-                <div class="cs-bot-status">
-                    <span class="cs-dot"></span>
-                    <span>Log Tiket Terkirim ke Discord</span>
-                </div>
-                <span class="cs-unread-pill" id="csNotifBadge">ONLINE • DISCORD READY</span>
-            </div>
-            <div class="cs-messages" id="csMessagesList"></div>
-        </div>
+        <div class="log-list" id="csLog"></div>
     </div>
 </section>
 
-<!-- MODAL CHECKOUT SAWERIA & PAYPAL + FULL RECEIPT SUKSES -->
-<div class="tx-modal-backdrop" id="txModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
-    <div class="tx-modal">
-        <div class="tx-head">
-            <h3 id="txModalTitle">Checkout VIP — HANX HUB</h3>
-            <button type="button" class="tx-close" id="txCloseBtn" aria-label="Tutup">✕</button>
+<!-- MODAL CHECKOUT + FULL RECEIPT -->
+<div class="modal-bg" id="modalBg">
+    <div class="modal">
+        <div class="modal-top">
+            <h3 id="mTitle">Checkout HANX HUB</h3>
+            <button type="button" class="x-btn" id="mClose">✕</button>
         </div>
-
-        <!-- PILIH METODE BAYAR -->
-        <div class="pay-method-tabs" id="payMethodTabs">
-            <button type="button" class="pay-tab active saweria" id="tabSaweria" data-pay="SAWERIA">🇮🇩 Saweria (IDR)</button>
-            <button type="button" class="pay-tab paypal" id="tabPaypal" data-pay="PAYPAL">🌐 PayPal (USD)</button>
+        <div class="pay-tabs">
+            <button type="button" class="pay-tab active sw" id="tabSw" data-m="SAWERIA">Saweria (IDR)</button>
+            <button type="button" class="pay-tab pp" id="tabPp" data-m="PAYPAL">PayPal (USD)</button>
         </div>
+        <div class="sum-box" id="sumBox"></div>
 
-        <div class="tx-summary" id="txSummaryBox">
-            Order ID: <b id="txOrderIdLabel">-</b><br />
-            Metode: <span class="hi" id="txMethodLabel">SAWERIA (IDR)</span><br />
-            Paket: <span class="hi" id="txPlanLabel">3 Hari</span> • <span class="disc">Semua Fitur VIP</span><br />
-            Harga Normal: <b id="txNormalLabel">Rp 9.000</b> • Diskon: <span class="disc" id="txDiscountLabel">10% (-Rp 900)</span><br />
-            Total Tagihan: <span class="hi" id="txTotalLabel">Rp 8.100</span> (<span class="pp" id="txUsdLabel">$0.60 USD</span>)
-        </div>
-
-        <!-- LANGKAH 1 -->
-        <div class="step-card" id="step1Box">
-            <span class="step-pill">LANGKAH 1 • ISI USERNAME ROBLOX</span>
+        <div class="pay-step show" id="step1">
             <div class="field">
-                <label for="txBuyerRobloxUsername" id="lblTxRobloxUsername">USERNAME ROBLOX (WAJIB SAMA DENGAN AKUN ROBLOX)</label>
-                <input type="text" id="txBuyerRobloxUsername" placeholder="Contoh: HanxPlayer123" autocomplete="off" spellcheck="false" required />
+                <label for="buyRoblox">USERNAME ROBLOX</label>
+                <input type="text" id="buyRoblox" placeholder="Contoh: HanxPlayer123" required />
             </div>
-
-            <div class="field">
-                <label for="txBuyerEmail">EMAIL PENERIMA STRUK (OPSIONAL)</label>
-                <input type="email" id="txBuyerEmail" placeholder="email@kamu.com" />
-            </div>
-
-            <button type="button" class="btn primary" id="txCreateOrderBtn">1. Buat Tagihan Sekarang</button>
+            <button type="button" class="btn primary" id="makeOrderBtn">Buat Tagihan</button>
         </div>
 
-        <!-- LANGKAH 2 -->
-        <div class="qris-box" id="qrisDanaBox">
-            <span class="step-pill" id="step2Pill">LANGKAH 2 • SALIN ORDER ID &amp; BAYAR</span>
-            <div id="step2Instruction">Wajib tempel <b>Order ID</b> ini di kolom <b>Pesan/Catatan</b> saat membayar pas <b id="qrisPayAmount">-</b>:</div>
-
-            <div class="order-code-copy-box">
-                <span id="saweriaOrderCodeBox">-</span>
-                <button type="button" class="btn ghost" id="saweriaCopyOrderIdBtn" style="min-height:36px;padding:6px 12px;font-size:11px;">📋 Salin</button>
+        <div class="pay-step" id="step2">
+            <div class="msg-line">Salin &amp; tempel Order ID ke catatan pembayaran <b id="payNominal">-</b>:</div>
+            <div class="key-pill-box" id="orderCodeView">-</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn ghost" id="copyOrderBtn">Salin Order ID</button>
+                <a id="payExtLink" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary" style="flex:1;">Buka Pembayaran ↗</a>
             </div>
-
-            <div>Akun Roblox Terkunci: <b id="qrisRobloxUsernameLabel">-</b></div>
-
-            <div class="qris-actions">
-                <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary">2. Buka Saweria &amp; Bayar ↗</a>
-                <a id="paypalPayLinkBtn" href="https://paypal.me/HANXHUB" target="_blank" rel="noopener" class="btn paypal-btn" style="display:none;">2. Buka PayPal &amp; Bayar ↗</a>
-                <button type="button" class="btn ghost" id="txManualCheckBtn">3. Sudah Bayar? Cek Status PAID 🔄</button>
-            </div>
-
-            <div id="qrisPollStatus" style="color:var(--purple-bright);">Status: PENDING — Menunggu konfirmasi PAID otomatis...</div>
+            <button type="button" class="btn ghost" id="checkPaidBtn">Cek Status Pembayaran 🔄</button>
+            <div class="msg-line" id="pollMsg">Menunggu konfirmasi PAID...</div>
         </div>
 
-        <!-- STRUK PEMBAYARAN SUKSES FULL -->
-        <div class="tx-result" id="txResultBox"></div>
+        <div class="full-success-receipt" id="successReceipt"></div>
     </div>
 </div>
 
 <footer class="footer">
-    <div><b>HANX HUB</b> © 2026 • Saweria &amp; PayPal Auto-Key</div>
-    <div>
-        <span id="creditPrefix">Background video by</span> <a href="https://pixabay.com/users/u_o9w5mh9pae-59012354/?utm_source=link-attribution&utm_medium=referral&utm_campaign=video&utm_content=393545" target="_blank" rel="noopener">u_o9w5mh9pae</a> <span id="creditMid">from</span> <a href="https://pixabay.com//?utm_source=link-attribution&utm_medium=referral&utm_campaign=video&utm_content=393545" target="_blank" rel="noopener">Pixabay</a>
-    </div>
+    <div><b>HANX HUB</b> © 2026</div>
+    <div>Video by <a href="https://pixabay.com/" target="_blank" rel="noopener">Pixabay</a></div>
 </footer>
 
-<button type="button" class="musicbtn" id="musicBtn" aria-label="Toggle Audio" title="Audio">
-    <span class="eq-bars" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="music-label" id="musicLabel">BGM</span>
+<button type="button" class="audio-fab" id="audioBtn">
+    <span class="bars"><i></i><i></i><i></i></span>
+    <span id="audioLbl">BGM</span>
 </button>
 
 <script>
-const CS_DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1565284044646645811/o5E27if9RVBf31YarmRXP-tY9s3kcA1mJ945QUtmstFt4pMuSkN8Bj8c3CZtDDF-kVmi';
-const SAWERIA_CHECKOUT_URL = 'https://saweria.co/HANXHUB';
-const PAYPAL_ME_URL = 'https://paypal.me/HANXHUB';
+const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1565284044646645811/o5E27if9RVBf31YarmRXP-tY9s3kcA1mJ945QUtmstFt4pMuSkN8Bj8c3CZtDDF-kVmi';
+const SAWERIA_URL = 'https://saweria.co/HANXHUB';
+const PAYPAL_URL = 'https://paypal.me/HANXHUB';
+const SB_URL = 'https://hmfmhraaoowaclkjgoyo.supabase.co';
+const SB_KEY = 'sb_publishable_JstVnmlpY24rkjrIjhnVNA_3Fix32uO';
+const DAILY_IDR = 3000;
+const USD_RATE = 15000;
+const PAID_LIST = ['PAID', 'SETTLED', 'SUCCESS', 'COMPLETED', 'SUKSES'];
+const SAVE_KEY = 'hanx_vip_state_v3';
+const CS_KEY = 'hanx_cs_tickets_v3';
+const LANG_STORE = 'hanx_lang_v3';
 
-const SUPABASE_URL = 'https://hmfmhraaoowaclkjgoyo.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_JstVnmlpY24rkjrIjhnVNA_3Fix32uO';
+let activeRecord = (() => {
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (_) { return null; }
+})();
+let payMethod = 'SAWERIA';
+let draft = null;
+let poller = null;
+let clockInterval = null;
+let muted = false;
 
-const CS_CHAT_STORAGE = 'hanx_cs_chat_history_v2';
-const LANG_KEY = 'hanx_lang_pref';
-const PENDING_ORDER_STORAGE = 'hanx_pending_order_v2';
-const SAVED_KEY_STORAGE = 'hanx_active_vip_record_v2';
-const DAILY_RATE_IDR = 3000;
-const USD_EXCHANGE_DIVISOR = 15000;
-const PAID_STATES = ['PAID', 'SETTLED', 'SUCCESS', 'COMPLETED', 'SUKSES'];
-
-let sessionPurchasedRecord = loadSavedVipRecord();
-let sessionActiveOrder = null;
-const sessionUsedKeys = new Set();
-let pollTicks = 0;
-let selectedPayMethod = 'SAWERIA';
-let currentDraftOrder = null;
-let pollTimerId = null;
-let realtimeSocket = null;
-let activeTimerWatch = null;
-
-function calculatePricing(days) {
-    const safeDays = Math.max(1, Math.min(365, parseInt(days, 10) || 1));
-    const normalTotal = safeDays * DAILY_RATE_IDR;
-    let discountPercent = 0;
-    if (safeDays >= 14) discountPercent = 30;
-    else if (safeDays >= 7) discountPercent = 20;
-    else if (safeDays >= 3) discountPercent = 10;
-
-    const discountAmount = Math.round((normalTotal * discountPercent) / 100);
-    const finalTotal = normalTotal - discountAmount;
-    const rawUsd = finalTotal / USD_EXCHANGE_DIVISOR;
-    const finalUsd = Math.max(0.25, Math.ceil(rawUsd * 20) / 20);
-    return {
-        days: safeDays,
-        normalTotal,
-        discountPercent,
-        discountAmount,
-        finalTotal,
-        finalUsd: Number(finalUsd.toFixed(2))
-    };
-}
-
-function isValidRobloxUsername(name) {
-    return /^[A-Za-z0-9_]{3,20}$/.test(String(name || '').trim());
-}
-
-function formatRp(amount) {
-    return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
-}
-
-function formatUsd(amount) {
-    return '$' + Number(amount || 0).toFixed(2) + ' USD';
-}
-
-function setText(id, val) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = val;
-}
-
-function formatDateTimeIndo(isoStr) {
-    if (!isoStr) return '-';
-    const d = new Date(isoStr);
-    if (isNaN(d.getTime())) return '-';
-    return d.toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-    }) + ' WIB';
-}
-
-function formatRemainingDuration(ms) {
+const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const fmtRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+const fmtUsd = (n) => '$' + Number(n || 0).toFixed(2) + ' USD';
+const fmtDate = (iso) => {
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? '-' : d.toLocaleString('id-ID', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ' WIB';
+};
+const isExp = (iso) => !iso || isNaN(new Date(iso).getTime()) || new Date(iso).getTime() <= Date.now();
+const fmtRem = (ms) => {
     if (ms <= 0) return '00j : 00m : 00d (EXPIRED)';
-    const totalSec = Math.floor(ms / 1000);
-    const days = Math.floor(totalSec / 86400);
-    const hours = Math.floor((totalSec % 86400) / 3600);
-    const mins = Math.floor((totalSec % 3600) / 60);
-    const secs = totalSec % 60;
-    const pad = (n) => String(n).padStart(2, '0');
-    return days > 0
-        ? `${days}h ${pad(hours)}j : ${pad(mins)}m : ${pad(secs)}d`
-        : `${pad(hours)}j : ${pad(mins)}m : ${pad(secs)}d`;
-}
-
-function isExpiredIso(expiresAtIso) {
-    if (!expiresAtIso) return true;
-    const ms = new Date(expiresAtIso).getTime();
-    return isNaN(ms) || ms <= Date.now();
-}
-
-function escapeHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-}
-
-function saveVipRecord(rec) {
-    sessionPurchasedRecord = rec;
-    try { localStorage.setItem(SAVED_KEY_STORAGE, JSON.stringify(rec)); } catch (_) {}
-}
-
-function loadSavedVipRecord() {
-    try {
-        const raw = JSON.parse(localStorage.getItem(SAVED_KEY_STORAGE) || 'null');
-        return raw && raw.key_code ? raw : null;
-    } catch (_) {
-        return null;
-    }
-}
-
-/* ==================== AUTO DETECT BAHASA DEFAULT PERANGKAT ==================== */
-function detectDefaultLanguage() {
-    const saved = localStorage.getItem(LANG_KEY);
-    if (saved === 'id' || saved === 'en') return saved;
-    const browserLang = (navigator.language || navigator.userLanguage || 'id').toLowerCase();
-    return browserLang.startsWith('id') || browserLang.startsWith('ms') ? 'id' : 'en';
-}
-
-const I18N = {
-    id: {
-        langLabel: 'ID / EN',
-        menuBtnLabel: 'MENU',
-        drawerTitle: 'MENU GARIS 3',
-        navHome: 'Home',
-        navProjects: 'Script List',
-        navBuy: 'Buy Key (Saweria / PayPal)',
-        navCheck: 'Cek Waktu Key',
-        navRedeem: 'Redeem Key',
-        navAbout: 'About',
-        navContact: 'Customer Service',
-        heroBadgeText: 'SAWERIA & PAYPAL • NO LOGIN • 1X KEY',
-        heroDesc: 'Loader script HANX HUB untuk mobile & PC. Key VIP harian mulai Rp 3.000 / $0.25 per hari via Saweria & PayPal, otomatis tersinkron ke Username Roblox tanpa login.',
-        openDrawerHeroBtn: '☰ Buka Menu Garis 3',
-        statStart: 'Mulai',
-        statDisc: 'Diskon',
-        lockHintText: '🔒 Navigasi terkunci di Home — tekan tombol Garis 3 (≡) di kanan atas untuk membuka Script List, Buy Key, Cek Waktu Key, About, & CS.',
-        projKicker: 'Script List',
-        projHeading: 'HANX HUB Scripts',
-        projSub: 'Daftar script HANX HUB untuk mobile dan PC — 1 key VIP aktif membuka akses ke semua script & fitur VIP.',
-        p1Desc: 'Loader utama HANX HUB dengan antarmuka dark purple untuk mobile & PC.',
-        p2Desc: 'Modul auto parry HANX HUB dengan deteksi serangan cepat dan stabil.',
-        p3Desc: 'Modul skillcheck otomatis HANX HUB dengan mode normal, perfect, dan instant.',
-        buyKicker: 'Buy Key',
-        buyHeading: 'Beli Key HANX HUB',
-        buySub: 'Pilih pembayaran Saweria (IDR) atau PayPal (USD). Setelah pembayaran masuk, key langsung muncul dengan struk resmi.',
-        d1Desc: 'VIP aktif 1 hari (24 jam) & otomatis tersinkron ke Username Roblox setelah PAID.',
-        d3Desc: 'Hemat 10% untuk 3 hari VIP. Terkunci untuk Username Roblox yang diisi saat beli.',
-        d7Desc: 'Hemat 20% untuk 7 hari VIP. Key muncul di web setelah PAID.',
-        checkKicker: 'Key Status & Timer',
-        checkHeading: 'Cek Waktu Key VIP',
-        checkSub: 'Masukkan Kode Key atau Username Roblox untuk memantau sisa masa aktif secara real-time. Key otomatis EXPIRED saat waktu habis.',
-        checkFormTitle: 'Pantau Masa Aktif Key',
-        lblCheckQuery: 'KODE KEY ATAU USERNAME ROBLOX',
-        checkSubmitBtn: 'Cek Waktu Key Sekarang',
-        redeemKicker: 'HANX HUB KEY',
-        redeemHeading: 'Redeem Kode VIP',
-        redeemSub: 'Masukkan kode key sekali pakai untuk mengaktifkan akses VIP ke HANX HUB (key yang sudah di-redeem atau expired tidak bisa dipakai ulang).',
-        redeemTitle: 'Redeem Kode Key HANX HUB',
-        lblRedeemCode: 'KODE KEY',
-        redeemSubmitBtn: 'Aktifkan Key VIP',
-        aboutKicker: 'About',
-        aboutHeading: 'Tentang HANX HUB',
-        aboutSub: 'Hub script dan manajemen key harian HANX HUB dengan pembayaran otomatis Saweria & PayPal tanpa login.',
-        aboutBody: 'Setelah beli key VIP lewat Saweria atau PayPal dengan Username Roblox, key langsung tersambung ke username tersebut, tampil struk pembayaran resmi, dan otomatis kedaluwarsa saat masa aktif habis.',
-        contactKicker: 'Customer Service',
-        contactHeading: 'Customer Service → Discord Owner',
-        contactSub: 'Pesan & laporan kendala pembayaran (Saweria / PayPal) atau key VIP langsung diteruskan ke Discord Owner.',
-        contactBoxTitle: 'Kirim Laporan Langsung ke Discord',
-        contactBoxDesc: 'Isi Username Roblox, Order ID (jika ada), dan pesan kendala kamu. Sistem otomatis mengirim notifikasi ke Discord Owner secara real-time.',
-        csBillingTitle: 'Konfirmasi Pembayaran',
-        csBillingDesc: 'Sudah bayar tapi key belum muncul? Kirim Order ID & bukti nama pengirim ke Discord Owner.',
-        csKeyTitle: 'Respon Cepat Owner',
-        csKeyDesc: 'Tiket otomatis dibuat (HXTK-XXXXX) dan masuk langsung ke channel/DM Discord Owner.',
-        csSendDiscordBtn: '📨 Kirim Langsung ke Discord',
-        copyOrderInfoBtn: '📋 Salin Order Terakhir',
-        copied: '✓ Tersalin',
-        robotText: 'Saya bukan robot'
-    },
-    en: {
-        langLabel: 'EN / ID',
-        menuBtnLabel: 'MENU',
-        drawerTitle: 'MENU',
-        navHome: 'Home',
-        navProjects: 'Script List',
-        navBuy: 'Buy Key (Saweria / PayPal)',
-        navCheck: 'Check Key Time',
-        navRedeem: 'Redeem Key',
-        navAbout: 'About',
-        navContact: 'Customer Service',
-        heroBadgeText: 'SAWERIA & PAYPAL • NO LOGIN • 1X KEY',
-        heroDesc: 'HANX HUB script loader for mobile & PC. Daily VIP keys starting Rp 3.000 / $0.25 per day via Saweria & PayPal, auto-synced to your Roblox Username.',
-        openDrawerHeroBtn: '☰ Open 3-Line Menu',
-        statStart: 'From',
-        statDisc: 'Discount',
-        lockHintText: '🔒 Navigation locked on Home — tap the 3-line menu (≡) at the top-right to open Script List, Buy Key, Check Key Time, About, & CS.',
-        projKicker: 'Script List',
-        projHeading: 'HANX HUB Scripts',
-        projSub: 'HANX HUB scripts for mobile and PC — 1 active VIP key unlocks all scripts & VIP features.',
-        p1Desc: 'Main HANX HUB loader with dark purple UI for mobile & PC.',
-        p2Desc: 'HANX HUB auto parry module with fast and steady attack detection.',
-        p3Desc: 'HANX HUB auto skillcheck module with normal, perfect, and instant modes.',
-        buyKicker: 'Buy Key',
-        buyHeading: 'Buy HANX HUB Key',
-        buySub: 'Choose Saweria (IDR) or PayPal (USD). Once payment is confirmed, your key appears immediately with an official receipt.',
-        d1Desc: 'VIP active for 1 day (24h) & auto-synced to Roblox Username after PAID.',
-        d3Desc: 'Save 10% for 3 days of VIP. Locked to the Roblox Username entered on purchase.',
-        d7Desc: 'Save 20% for 7 days of VIP. Key appears on web after PAID.',
-        checkKicker: 'Key Status & Timer',
-        checkHeading: 'Check VIP Key Time',
-        checkSub: 'Enter your Key Code or Roblox Username to monitor remaining active time in real-time. Keys automatically expire when time runs out.',
-        checkFormTitle: 'Monitor Key Remaining Time',
-        lblCheckQuery: 'KEY CODE OR ROBLOX USERNAME',
-        checkSubmitBtn: 'Check Key Time Now',
-        redeemKicker: 'HANX HUB KEY',
-        redeemHeading: 'Redeem VIP Code',
-        redeemSub: 'Enter a single-use key code to activate VIP access on HANX HUB (used or expired keys cannot be redeemed again).',
-        redeemTitle: 'Redeem HANX HUB Key',
-        lblRedeemCode: 'KEY CODE',
-        redeemSubmitBtn: 'Activate VIP Key',
-        aboutKicker: 'About',
-        aboutHeading: 'About HANX HUB',
-        aboutSub: 'Daily key & script management hub for HANX HUB with instant Saweria & PayPal checkout.',
-        aboutBody: 'After buying a VIP key via Saweria or PayPal with your Roblox Username, your key binds to that username, displays an official payment receipt, and auto-expires when duration ends.',
-        contactKicker: 'Customer Service',
-        contactHeading: 'Customer Service → Owner Discord',
-        contactSub: 'Messages and payment/key reports (Saweria / PayPal) are forwarded directly to the Owner Discord.',
-        contactBoxTitle: 'Send Direct Report to Discord',
-        contactBoxDesc: 'Enter your Roblox Username, Order ID (if any), and message. A ticket is automatically delivered to the Owner Discord in real-time.',
-        csBillingTitle: 'Payment Confirmation',
-        csBillingDesc: 'Paid but key not showing yet? Send your Order ID & sender name to Owner Discord.',
-        csKeyTitle: 'Fast Owner Response',
-        csKeyDesc: 'Ticket ID (HXTK-XXXXX) is automatically generated and routed to Owner Discord.',
-        csSendDiscordBtn: '📨 Send Directly to Discord',
-        copyOrderInfoBtn: '📋 Copy Last Order',
-        copied: '✓ Copied',
-        robotText: "I'm not a robot"
-    }
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const p = (x) => String(x).padStart(2, '0');
+    return d > 0 ? `${d}h ${p(h)}j : ${p(m)}m : ${p(sec)}d` : `${p(h)}j : ${p(m)}m : ${p(sec)}d`;
 };
 
-let currentLang = detectDefaultLanguage();
-
-function applyLanguage(lang) {
-    currentLang = lang === 'en' ? 'en' : 'id';
-    localStorage.setItem(LANG_KEY, currentLang);
-    document.documentElement.lang = currentLang;
-    const t = I18N[currentLang];
-
-    Object.entries(t).forEach(([key, val]) => setText(key, val));
-    document.querySelectorAll('.robot-check-text').forEach(el => { el.textContent = t.robotText; });
-    document.querySelectorAll('.copy-script').forEach(btn => {
-        if (!btn.textContent.startsWith('✓')) btn.textContent = currentLang === 'en' ? 'Copy' : 'Salin';
-    });
-    updateCustomPreview();
-    renderLastDeliveredBox();
+function calcPlan(days) {
+    const d = Math.max(1, Math.min(365, parseInt(days, 10) || 1));
+    const normal = d * DAILY_IDR;
+    const discPct = d >= 14 ? 30 : d >= 7 ? 20 : d >= 3 ? 10 : 0;
+    const discAmt = Math.round((normal * discPct) / 100);
+    const total = normal - discAmt;
+    const usd = Math.max(0.25, Math.ceil((total / USD_RATE) * 20) / 20);
+    return { days: d, normal, discPct, discAmt, total, usd: Number(usd.toFixed(2)) };
 }
 
-document.getElementById('langBtn')?.addEventListener('click', () => {
-    applyLanguage(currentLang === 'id' ? 'en' : 'id');
-});
+function saveRecord(rec) {
+    activeRecord = rec;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(rec)); } catch (_) {}
+    renderBanner();
+}
 
-/* ==================== MENU GARIS 3 & NAVIGASI TERKUNCI ==================== */
-const menuBtn = document.getElementById('menuBtn');
+/* BAHASA OTOMATIS */
+const TXT = {
+    id: {
+        menu: 'MENU', hBadge: 'SAWERIA & PAYPAL • AUTO KEY',
+        hDesc: 'Script hub mobile & PC dengan key harian mulai Rp 3.000 / $0.25 via Saweria & PayPal, otomatis tersinkron ke Username Roblox.',
+        hOpen: '☰ Buka Menu', hStart: 'Mulai', hDisc: 'Diskon',
+        hNote: 'Buka menu garis 3 (≡) di kanan atas untuk Script List, Buy Key, Cek Waktu Key, About, & CS.',
+        mHome: 'Home', mScripts: 'Script List', mBuy: 'Buy Key', mCheck: 'Cek Waktu Key', mRedeem: 'Redeem Key', mAbout: 'About', mCs: 'Customer Service'
+    },
+    en: {
+        menu: 'MENU', hBadge: 'SAWERIA & PAYPAL • AUTO KEY',
+        hDesc: 'Mobile & PC script hub with daily keys starting Rp 3.000 / $0.25 via Saweria & PayPal, auto-synced to Roblox Username.',
+        hOpen: '☰ Open Menu', hStart: 'From', hDisc: 'Discount',
+        hNote: 'Open the 3-line menu (≡) at top-right for Script List, Buy Key, Key Timer, About, & CS.',
+        mHome: 'Home', mScripts: 'Script List', mBuy: 'Buy Key', mCheck: 'Key Timer', mRedeem: 'Redeem Key', mAbout: 'About', mCs: 'Customer Service'
+    }
+};
+let lang = localStorage.getItem(LANG_STORE) || ((navigator.language || 'id').toLowerCase().startsWith('id') ? 'id' : 'en');
+function applyLang(l) {
+    lang = l === 'en' ? 'en' : 'id';
+    localStorage.setItem(LANG_STORE, lang);
+    document.documentElement.lang = lang;
+    const t = TXT[lang];
+    document.getElementById('menuText').textContent = t.menu;
+    document.getElementById('hBadge').textContent = t.hBadge;
+    document.getElementById('hDesc').textContent = t.hDesc;
+    document.getElementById('heroOpenMenu').textContent = t.hOpen;
+    document.getElementById('hStartLbl').textContent = t.hStart;
+    document.getElementById('hDiscLbl').textContent = t.hDisc;
+    document.getElementById('hNote').textContent = t.hNote;
+    document.getElementById('mHome').textContent = t.mHome;
+    document.getElementById('mScripts').textContent = t.mScripts;
+    document.getElementById('mBuy').textContent = t.mBuy;
+    document.getElementById('mCheck').textContent = t.mCheck;
+    document.getElementById('mRedeem').textContent = t.mRedeem;
+    document.getElementById('mAbout').textContent = t.mAbout;
+    document.getElementById('mCs').textContent = t.mCs;
+    updateCustom();
+}
+document.getElementById('langToggle').addEventListener('click', () => applyLang(lang === 'id' ? 'en' : 'id'));
+
+/* DRAWER & NAVIGATION */
 const drawer = document.getElementById('drawer');
-const overlay = document.getElementById('overlay');
-const views = Array.from(document.querySelectorAll('.view-page'));
-const navButtons = Array.from(document.querySelectorAll('.drawer nav .menu-link'));
-
-function toggleMenu(force) {
+const backdrop = document.getElementById('backdrop');
+const burgerBtn = document.getElementById('burgerBtn');
+function toggleDrawer(force) {
     const open = typeof force === 'boolean' ? force : !drawer.classList.contains('show');
     drawer.classList.toggle('show', open);
-    overlay.classList.toggle('show', open);
-    menuBtn.classList.toggle('open', open);
-    if (open) drawer.scrollTo({ top: 0, behavior: 'smooth' });
+    backdrop.classList.toggle('show', open);
+    burgerBtn.classList.toggle('open', open);
 }
-
-function setActiveView(viewName) {
-    const targetName = viewName || 'home';
-    const targetId = 'view-' + targetName;
-    toggleMenu(false);
-
-    requestAnimationFrame(() => {
-        views.forEach(v => {
-            const isTarget = v.id === targetId;
-            v.classList.remove('active');
-            if (isTarget) {
-                void v.offsetWidth;
-                v.classList.add('active');
-                v.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        });
-        navButtons.forEach(btn => {
-            btn.classList.toggle('active', btn.getAttribute('data-view') === targetName);
-        });
-        if (targetName === 'contact') renderDiscordLogMessages();
-    });
+function goView(name) {
+    toggleDrawer(false);
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.go === name));
+    if (name === 'cs') renderCsLog();
 }
+burgerBtn.addEventListener('click', () => { playAudio(); toggleDrawer(); });
+document.getElementById('heroOpenMenu').addEventListener('click', () => { playAudio(); toggleDrawer(true); });
+backdrop.addEventListener('click', () => toggleDrawer(false));
+document.getElementById('drawerClose').addEventListener('click', () => toggleDrawer(false));
+document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', (e) => { e.preventDefault(); playAudio(); goView(el.dataset.go); }));
 
-menuBtn?.addEventListener('click', () => { forcePlayAudio(); toggleMenu(); });
-document.getElementById('openDrawerHeroBtn')?.addEventListener('click', () => { forcePlayAudio(); toggleMenu(true); });
-overlay?.addEventListener('click', () => toggleMenu(false));
-document.getElementById('drawerCloseBtn')?.addEventListener('click', () => toggleMenu(false));
+document.querySelectorAll('.copy-scr').forEach(btn => btn.addEventListener('click', async () => {
+    playAudio();
+    try { await navigator.clipboard.writeText(btn.dataset.s); btn.textContent = '✓'; setTimeout(() => btn.textContent = 'Salin', 1400); } catch (_) {}
+}));
 
-document.querySelectorAll('[data-view]').forEach(el => {
-    el.addEventListener('click', (e) => {
-        e.preventDefault();
-        forcePlayAudio();
-        setActiveView(el.getAttribute('data-view'));
-    });
-});
-
-async function copyText(text, btnEl, defaultLabel) {
-    try {
-        await navigator.clipboard.writeText(text);
-        if (btnEl) {
-            btnEl.textContent = I18N[currentLang].copied;
-            setTimeout(() => { btnEl.textContent = defaultLabel; }, 1500);
-        }
-    } catch (_) {}
+/* AUDIO REAL-TIME AUTO-PLAY */
+const audio = document.getElementById('bgm');
+const audioBtn = document.getElementById('audioBtn');
+audio.src = 'assets/music.mp3';
+audio.volume = 0.85;
+function syncAudio() {
+    const on = !audio.paused;
+    audioBtn.classList.toggle('on', on);
+    document.getElementById('audioLbl').textContent = on ? 'ON' : 'OFF';
 }
-
-document.querySelectorAll('.copy-script').forEach(btn => {
-    btn.addEventListener('click', () => {
-        forcePlayAudio();
-        copyText(btn.getAttribute('data-script') || '', btn, currentLang === 'en' ? 'Copy' : 'Salin');
-    });
-});
-
-/* ==================== MUSIK REAL-TIME AUTO PLAY ==================== */
-const bgv = document.getElementById('bgv');
-const audio = document.getElementById('hanxAudio');
-const musicBtn = document.getElementById('musicBtn');
-const AUDIO_CANDIDATES = ['assets/music.mp3', 'deploy/assets/music.mp3', './music.mp3'];
-let audioCandidateIdx = 0;
-let userMutedMusic = false;
-
-function initAudioSource() {
-    if (!audio) return;
-    if (!audio.src) audio.src = AUDIO_CANDIDATES[audioCandidateIdx];
-    audio.volume = 0.85;
-}
-
-audio?.addEventListener('error', () => {
-    audioCandidateIdx += 1;
-    if (audioCandidateIdx < AUDIO_CANDIDATES.length) {
-        audio.src = AUDIO_CANDIDATES[audioCandidateIdx];
-        if (!userMutedMusic) audio.play().then(syncMusicUi).catch(() => {});
-    }
-});
-
-function syncMusicUi() {
-    if (!musicBtn || !audio) return;
-    const playing = !audio.paused;
-    musicBtn.classList.toggle('playing', playing);
-    const lbl = document.getElementById('musicLabel');
-    if (lbl) lbl.textContent = playing ? 'ON' : 'OFF';
-}
-
-function forcePlayAudio() {
-    initAudioSource();
-    if (bgv && bgv.paused) bgv.play().catch(() => {});
-    if (!audio || userMutedMusic) return;
+function playAudio() {
+    if (muted) return;
     const p = audio.play();
-    if (p && typeof p.then === 'function') p.then(syncMusicUi).catch(syncMusicUi);
-    else syncMusicUi();
+    if (p && p.then) p.then(syncAudio).catch(syncAudio);
 }
-
-const unlockEvents = ['pointerdown', 'touchstart', 'click', 'keydown'];
-function tryPlayMedia() {
-    forcePlayAudio();
-    if (audio && !audio.paused) unlockEvents.forEach(evt => window.removeEventListener(evt, tryPlayMedia));
-}
-
-musicBtn?.addEventListener('click', (e) => {
+audio.addEventListener('play', syncAudio);
+audio.addEventListener('pause', syncAudio);
+['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, playAudio, { passive: true }));
+audioBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    initAudioSource();
-    if (!audio) return;
-    if (audio.paused) {
-        userMutedMusic = false;
-        audio.play().then(syncMusicUi).catch(syncMusicUi);
-    } else {
-        userMutedMusic = true;
-        audio.pause();
-        syncMusicUi();
-    }
+    if (audio.paused) { muted = false; audio.play().then(syncAudio).catch(syncAudio); }
+    else { muted = true; audio.pause(); syncAudio(); }
 });
 
-audio?.addEventListener('play', syncMusicUi);
-audio?.addEventListener('pause', syncMusicUi);
-audio?.addEventListener('canplay', () => {
-    if (!userMutedMusic && audio.paused) audio.play().then(syncMusicUi).catch(syncMusicUi);
-});
-unlockEvents.forEach(evt => window.addEventListener(evt, tryPlayMedia, { passive: true }));
-
-/* ==================== CUSTOM PREVIEW HARGA (IDR & PAYPAL USD) ==================== */
-function updateCustomPreview() {
-    const inp = document.getElementById('customDaysInput');
-    const preview = document.getElementById('customPreviewPrice');
-    const oldEl = document.getElementById('customOldPrice');
-    const usdEl = document.getElementById('customUsdPrice');
-    const badgeEl = document.getElementById('customDiscBadge');
-
-    const rawVal = parseInt(inp?.value || '5', 10);
-    const calc = calculatePricing(isNaN(rawVal) ? 5 : rawVal);
-    if (inp && inp.value !== '' && String(calc.days) !== inp.value) inp.value = String(calc.days);
-
-    if (badgeEl) {
-        badgeEl.textContent = calc.discountPercent > 0
-            ? `${currentLang === 'en' ? 'DISCOUNT' : 'DISKON'} ${calc.discountPercent}%`
-            : 'NORMAL';
-    }
-    if (oldEl) {
-        oldEl.style.display = calc.discountPercent > 0 ? 'block' : 'none';
-        oldEl.textContent = formatRp(calc.normalTotal);
-    }
-    if (preview) {
-        preview.textContent = `${formatRp(calc.finalTotal)} (${calc.days} ${currentLang === 'en' ? (calc.days > 1 ? 'Days' : 'Day') : 'Hari'})`;
-    }
-    if (usdEl) {
-        usdEl.textContent = `PayPal: ${formatUsd(calc.finalUsd)}`;
-    }
+/* CUSTOM PLAN & CHECKOUT */
+function updateCustom() {
+    const inp = document.getElementById('cDays');
+    const c = calcPlan(inp?.value || 5);
+    document.getElementById('cBadge').textContent = c.discPct ? `-${c.discPct}%` : 'NORMAL';
+    document.getElementById('cStrike').style.display = c.discPct ? 'inline' : 'none';
+    document.getElementById('cStrike').textContent = fmtRp(c.normal);
+    document.getElementById('cNow').textContent = `${fmtRp(c.total)} (${c.days}h)`;
+    document.getElementById('cUsd').textContent = `PayPal: ${fmtUsd(c.usd)}`;
 }
-document.getElementById('customDaysInput')?.addEventListener('input', updateCustomPreview);
+document.getElementById('cDays').addEventListener('input', updateCustom);
 
-/* ==================== CHECKOUT SAWERIA & PAYPAL ==================== */
-const txModalBackdrop = document.getElementById('txModalBackdrop');
-const txCloseBtn = document.getElementById('txCloseBtn');
-const txOrderIdLabel = document.getElementById('txOrderIdLabel');
-const txMethodLabel = document.getElementById('txMethodLabel');
-const txPlanLabel = document.getElementById('txPlanLabel');
-const txNormalLabel = document.getElementById('txNormalLabel');
-const txDiscountLabel = document.getElementById('txDiscountLabel');
-const txTotalLabel = document.getElementById('txTotalLabel');
-const txUsdLabel = document.getElementById('txUsdLabel');
-const txBuyerRobloxUsername = document.getElementById('txBuyerRobloxUsername');
-const txBuyerEmail = document.getElementById('txBuyerEmail');
-const txCreateOrderBtn = document.getElementById('txCreateOrderBtn');
-const step1Box = document.getElementById('step1Box');
-const qrisDanaBox = document.getElementById('qrisDanaBox');
-const saweriaOrderCodeBox = document.getElementById('saweriaOrderCodeBox');
-const saweriaCopyOrderIdBtn = document.getElementById('saweriaCopyOrderIdBtn');
-const saweriaPayLinkBtn = document.getElementById('saweriaPayLinkBtn');
-const paypalPayLinkBtn = document.getElementById('paypalPayLinkBtn');
-const qrisRobloxUsernameLabel = document.getElementById('qrisRobloxUsernameLabel');
-const qrisPayAmount = document.getElementById('qrisPayAmount');
-const qrisPollStatus = document.getElementById('qrisPollStatus');
-const txManualCheckBtn = document.getElementById('txManualCheckBtn');
-const txResultBox = document.getElementById('txResultBox');
-
-function stopPolling() {
-    if (pollTimerId) { clearInterval(pollTimerId); pollTimerId = null; }
-    if (realtimeSocket) { try { realtimeSocket.close(); } catch (_) {} realtimeSocket = null; }
+const modalBg = document.getElementById('modalBg');
+function renderSummary() {
+    if (!draft) return;
+    const c = draft.calc;
+    document.getElementById('sumBox').innerHTML = `
+        Order ID: <b>${esc(draft.order_id)}</b><br/>
+        Metode: <b>${esc(payMethod)}</b><br/>
+        Paket: <b>${c.days} Hari</b> (Diskon ${c.discPct}%)<br/>
+        Tagihan: <b>${fmtRp(c.total)}</b> / <b>${fmtUsd(c.usd)}</b>
+    `;
+    document.getElementById('payNominal').textContent = payMethod === 'PAYPAL' ? fmtUsd(c.usd) : fmtRp(c.total);
+    document.getElementById('payExtLink').href = payMethod === 'PAYPAL' ? `${PAYPAL_URL}/${c.usd}USD` : `${SAWERIA_URL}?amount=${c.total}`;
+    document.getElementById('tabSw').classList.toggle('active', payMethod === 'SAWERIA');
+    document.getElementById('tabPp').classList.toggle('active', payMethod === 'PAYPAL');
 }
 
-function generateOrderId() {
-    return 'HXORD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-}
-
-function isPaidStatus(status) {
-    return PAID_STATES.includes(String(status || '').trim().toUpperCase());
-}
-
-function setPollStatus(text, color) {
-    if (!qrisPollStatus) return;
-    qrisPollStatus.textContent = text;
-    if (color) qrisPollStatus.style.color = color;
-}
-
-function syncPaymentMethodUi() {
-    const tabSaweria = document.getElementById('tabSaweria');
-    const tabPaypal = document.getElementById('tabPaypal');
-    tabSaweria?.classList.toggle('active', selectedPayMethod === 'SAWERIA');
-    tabPaypal?.classList.toggle('active', selectedPayMethod === 'PAYPAL');
-
-    if (txMethodLabel) {
-        txMethodLabel.textContent = selectedPayMethod === 'PAYPAL' ? 'PAYPAL (USD)' : 'SAWERIA (IDR)';
-    }
-    if (currentDraftOrder) {
-        currentDraftOrder.payment_method = selectedPayMethod;
-        if (qrisPayAmount) {
-            qrisPayAmount.textContent = selectedPayMethod === 'PAYPAL'
-                ? formatUsd(currentDraftOrder.finalUsd)
-                : formatRp(currentDraftOrder.finalTotal);
-        }
-        if (saweriaPayLinkBtn && paypalPayLinkBtn) {
-            saweriaPayLinkBtn.style.display = selectedPayMethod === 'SAWERIA' ? 'inline-flex' : 'none';
-            paypalPayLinkBtn.style.display = selectedPayMethod === 'PAYPAL' ? 'inline-flex' : 'none';
-            saweriaPayLinkBtn.href = `${SAWERIA_CHECKOUT_URL}?amount=${encodeURIComponent(String(Math.round(currentDraftOrder.finalTotal)))}`;
-            paypalPayLinkBtn.href = `${PAYPAL_ME_URL}/${encodeURIComponent(String(currentDraftOrder.finalUsd))}USD`;
-        }
-    }
-}
-
-document.getElementById('tabSaweria')?.addEventListener('click', () => {
-    selectedPayMethod = 'SAWERIA';
-    syncPaymentMethodUi();
-});
-document.getElementById('tabPaypal')?.addEventListener('click', () => {
-    selectedPayMethod = 'PAYPAL';
-    syncPaymentMethodUi();
-});
-
-function openTransactionModal(days, preferredMethod) {
-    forcePlayAudio();
-    stopPolling();
-    selectedPayMethod = preferredMethod === 'PAYPAL' ? 'PAYPAL' : 'SAWERIA';
-    const calc = calculatePricing(days);
-    const orderId = generateOrderId();
-
-    currentDraftOrder = {
-        order_id: orderId,
-        days: calc.days,
-        normalTotal: calc.normalTotal,
-        discountPercent: calc.discountPercent,
-        discountAmount: calc.discountAmount,
-        finalTotal: calc.finalTotal,
-        finalUsd: calc.finalUsd,
-        payment_method: selectedPayMethod,
-        roblox_username: '',
-        email: '',
-        created_at: new Date().toISOString()
+function openCheckout(days, method) {
+    playAudio();
+    clearInterval(poller);
+    payMethod = method === 'PAYPAL' ? 'PAYPAL' : 'SAWERIA';
+    draft = {
+        order_id: 'HXORD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(),
+        calc: calcPlan(days),
+        roblox_username: ''
     };
-
-    if (txOrderIdLabel) txOrderIdLabel.textContent = orderId;
-    if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = orderId;
-    if (txPlanLabel) txPlanLabel.textContent = `${calc.days} Hari`;
-    if (txNormalLabel) txNormalLabel.textContent = formatRp(calc.normalTotal);
-    if (txDiscountLabel) {
-        txDiscountLabel.textContent = calc.discountPercent > 0
-            ? `${calc.discountPercent}% (-${formatRp(calc.discountAmount)})`
-            : '0% (Rp 0)';
-    }
-    if (txTotalLabel) txTotalLabel.textContent = formatRp(calc.finalTotal);
-    if (txUsdLabel) txUsdLabel.textContent = formatUsd(calc.finalUsd);
-    if (txBuyerRobloxUsername) txBuyerRobloxUsername.value = '';
-    if (txBuyerEmail) txBuyerEmail.value = '';
-    pollTicks = 0;
-
-    syncPaymentMethodUi();
-    if (step1Box) step1Box.style.display = 'flex';
-    qrisDanaBox?.classList.remove('show');
-    if (txResultBox) {
-        txResultBox.className = 'tx-result';
-        txResultBox.innerHTML = '';
-    }
-    if (txCreateOrderBtn) txCreateOrderBtn.disabled = false;
-    txModalBackdrop?.classList.add('open');
+    document.getElementById('buyRoblox').value = '';
+    document.getElementById('step1').classList.add('show');
+    document.getElementById('step2').classList.remove('show');
+    document.getElementById('successReceipt').classList.remove('show');
+    document.getElementById('successReceipt').innerHTML = '';
+    renderSummary();
+    modalBg.classList.add('open');
 }
 
-function closeTransactionModal() {
-    stopPolling();
-    txModalBackdrop?.classList.remove('open');
-}
+document.getElementById('mClose').addEventListener('click', () => { clearInterval(poller); modalBg.classList.remove('open'); });
+document.getElementById('tabSw').addEventListener('click', () => { payMethod = 'SAWERIA'; renderSummary(); });
+document.getElementById('tabPp').addEventListener('click', () => { payMethod = 'PAYPAL'; renderSummary(); });
+document.querySelectorAll('.buy-open').forEach(b => b.addEventListener('click', () => openCheckout(b.dataset.days, b.dataset.pay)));
+document.getElementById('cBuySw').addEventListener('click', () => openCheckout(document.getElementById('cDays').value, 'SAWERIA'));
+document.getElementById('cBuyPp').addEventListener('click', () => openCheckout(document.getElementById('cDays').value, 'PAYPAL'));
 
-txCloseBtn?.addEventListener('click', closeTransactionModal);
-txModalBackdrop?.addEventListener('click', (e) => { if (e.target === txModalBackdrop) closeTransactionModal(); });
-
-saweriaCopyOrderIdBtn?.addEventListener('click', () => {
-    if (!currentDraftOrder) return;
-    const note = `${currentDraftOrder.order_id} | Roblox: ${currentDraftOrder.roblox_username || '-'} | ${currentDraftOrder.days} Hari`;
-    copyText(note, saweriaCopyOrderIdBtn, '📋 Salin');
+document.getElementById('copyOrderBtn').addEventListener('click', async () => {
+    if (!draft) return;
+    try { await navigator.clipboard.writeText(`${draft.order_id} | ${draft.roblox_username}`); } catch (_) {}
 });
 
-document.querySelectorAll('.open-tx-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        openTransactionModal(
-            parseInt(btn.getAttribute('data-days') || '1', 10),
-            btn.getAttribute('data-method') || 'SAWERIA'
-        );
-    });
-});
+function showPaidReceipt(row) {
+    clearInterval(poller);
+    const days = parseInt(row?.days || draft.calc.days || 1, 10) || 1;
+    const keyCode = String(row?.key_code || '').trim().toUpperCase();
+    const user = String(row?.roblox_username || draft.roblox_username).trim();
+    const expIso = (row?.expires_at && !isExp(row.expires_at)) ? row.expires_at : new Date(Date.now() + days * 86400000).toISOString();
 
-document.getElementById('buyCustomSaweriaBtn')?.addEventListener('click', () => {
-    const val = parseInt(document.getElementById('customDaysInput')?.value || '5', 10);
-    openTransactionModal(isNaN(val) ? 5 : val, 'SAWERIA');
-});
+    saveRecord({ order_id: draft.order_id, key_code: keyCode, roblox_username: user, days, payment_method: payMethod, expires_at: expIso });
 
-document.getElementById('buyCustomPaypalBtn')?.addEventListener('click', () => {
-    const val = parseInt(document.getElementById('customDaysInput')?.value || '5', 10);
-    openTransactionModal(isNaN(val) ? 5 : val, 'PAYPAL');
-});
-
-async function createOrderOnBackend(orderPayload) {
-    try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders`, {
-            method: 'POST',
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
-            },
-            body: JSON.stringify({
-                order_id: orderPayload.order_id,
-                roblox_username: orderPayload.roblox_username,
-                email: orderPayload.email || null,
-                days: orderPayload.days,
-                amount: orderPayload.finalTotal,
-                payment_method: orderPayload.payment_method || 'SAWERIA',
-                status: 'PENDING',
-                is_used: false
-            })
-        });
-        let data = null;
-        try { data = await res.json(); } catch (_) {}
-        if (res.ok) return { ok: true, row: Array.isArray(data) ? data[0] : data };
-        const reason = (data && (data.message || data.error || data.details)) || `HTTP ${res.status}`;
-        return { ok: false, status: res.status, error: String(reason) };
-    } catch (err) {
-        return { ok: false, status: 0, error: err?.message || 'koneksi gagal' };
-    }
-}
-
-async function fetchOrderRow(url) {
-    try {
-        const res = await fetch(url, {
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-            }
-        });
-        if (!res.ok) return { ok: false, status: res.status, row: null };
-        const rows = await res.json().catch(() => []);
-        return { ok: true, status: res.status, row: Array.isArray(rows) && rows[0] ? rows[0] : null };
-    } catch (_) {
-        return { ok: false, status: 0, row: null };
-    }
-}
-
-async function fetchOrderStatusFromBackend(orderId, robloxUsername) {
-    if (!orderId) return { ok: false, status: 0, row: null };
-    const byId = await fetchOrderRow(`${SUPABASE_URL}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(orderId)}&select=*&limit=1`);
-    if (byId.row || !byId.ok) return byId;
-
-    const name = String(robloxUsername || '').trim();
-    if (name) {
-        const byName = await fetchOrderRow(`${SUPABASE_URL}/rest/v1/hanx_orders?roblox_username=eq.${encodeURIComponent(name)}&select=*&order=created_at.desc&limit=1`);
-        if (byName.row || !byName.ok) return byName;
-    }
-    return { ok: true, status: 200, row: null };
-}
-
-/* ==================== STRUK FULL PEMBAYARAN BERHASIL ==================== */
-function showFullPaidReceipt(orderRow, draft, keyCode) {
-    if (!txResultBox) return;
-    qrisDanaBox?.classList.remove('show');
-    step1Box && (step1Box.style.display = 'none');
-
-    const days = Math.max(1, parseInt(orderRow?.days || draft.days || 1, 10) || 1);
-    const robloxUsername = String(orderRow?.roblox_username || draft.roblox_username || '').trim();
-    const methodUsed = String(orderRow?.payment_method || draft.payment_method || 'SAWERIA').toUpperCase();
-    const paidNominal = methodUsed === 'PAYPAL' ? formatUsd(draft.finalUsd) : formatRp(draft.finalTotal);
-    const expiresAt = (orderRow?.expires_at && !isExpiredIso(orderRow.expires_at))
-        ? orderRow.expires_at
-        : new Date(Date.now() + days * 86400000).toISOString();
-
-    txResultBox.className = 'tx-result show';
-    txResultBox.innerHTML = `
-        <div class="paid-receipt-full">
-            <div class="receipt-check-circle">✓</div>
-            <div class="receipt-title-block">
-                <h4>PEMBAYARAN BERHASIL</h4>
-                <small>STATUS: PAID • VERIFIED BY ${escapeHtml(methodUsed)}</small>
-            </div>
-            <div class="paid-key-box">
-                <span class="paid-key-caption">KODE KEY VIP KAMU (SALIN KE HANX HUB)</span>
-                <div class="paid-key-hero">${escapeHtml(keyCode || 'MENYIAPKAN KEY...')}</div>
-            </div>
-            <div class="paid-meta-grid">
-                <div class="paid-meta-item">
-                    <span>NO. TRANSAKSI</span>
-                    <b>${escapeHtml(draft.order_id)}</b>
-                </div>
-                <div class="paid-meta-item">
-                    <span>METODE BAYAR</span>
-                    <b>${escapeHtml(methodUsed)} (${escapeHtml(paidNominal)})</b>
-                </div>
-                <div class="paid-meta-item">
-                    <span>USERNAME ROBLOX</span>
-                    <b>${escapeHtml(robloxUsername)}</b>
-                </div>
-                <div class="paid-meta-item">
-                    <span>DURASI PAKET</span>
-                    <b>${days} Hari VIP</b>
-                </div>
-                <div class="paid-meta-item full">
-                    <span>OTOMATIS EXPIRED PADA</span>
-                    <b>${escapeHtml(formatDateTimeIndo(expiresAt))}</b>
-                </div>
-            </div>
-            <div class="paid-actions-row">
-                <button type="button" class="btn primary" id="receiptCopyKeyBtn">📋 Salin Key VIP</button>
-                <button type="button" class="btn ghost" id="receiptCheckTimerBtn">⏱ Cek Waktu Key</button>
-            </div>
+    document.getElementById('step1').classList.remove('show');
+    document.getElementById('step2').classList.remove('show');
+    const box = document.getElementById('successReceipt');
+    box.classList.add('show');
+    box.innerHTML = `
+        <div class="success-badge">✓</div>
+        <div style="text-align:center;">
+            <h4 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:19px;color:#ecfdf5;">PEMBAYARAN BERHASIL</h4>
+            <small style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#6ee7b7;">STATUS: PAID • ${esc(payMethod)}</small>
+        </div>
+        <div class="key-pill-box">${esc(keyCode || 'MENYIAPKAN KEY...')}</div>
+        <div class="meta-2col">
+            <div class="meta-cell"><span>ORDER ID</span><b>${esc(draft.order_id)}</b></div>
+            <div class="meta-cell"><span>ROBLOX</span><b>${esc(user)}</b></div>
+            <div class="meta-cell"><span>DURASI</span><b>${days} Hari</b></div>
+            <div class="meta-cell"><span>NOMINAL</span><b>${esc(payMethod === 'PAYPAL' ? fmtUsd(draft.calc.usd) : fmtRp(draft.calc.total))}</b></div>
+            <div class="meta-cell span2"><span>EXPIRED</span><b>${esc(fmtDate(expIso))}</b></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+            <button type="button" class="btn primary" style="flex:1;" id="rcCopyBtn">Salin Key</button>
+            <button type="button" class="btn ghost" style="flex:1;" id="rcTimerBtn">Cek Waktu</button>
         </div>
     `;
-
-    document.getElementById('receiptCopyKeyBtn')?.addEventListener('click', () => {
-        if (keyCode) copyText(keyCode, document.getElementById('receiptCopyKeyBtn'), '📋 Salin Key VIP');
+    document.getElementById('rcCopyBtn').addEventListener('click', async () => {
+        if (keyCode) { try { await navigator.clipboard.writeText(keyCode); } catch (_) {} }
     });
-    document.getElementById('receiptCheckTimerBtn')?.addEventListener('click', () => {
-        closeTransactionModal();
-        const inp = document.getElementById('checkQueryInput');
-        if (inp) inp.value = keyCode || robloxUsername;
-        setActiveView('check');
-        startLiveKeyMonitor({
-            key_code: keyCode,
-            roblox_username: robloxUsername,
-            days,
-            expires_at: expiresAt
-        });
+    document.getElementById('rcTimerBtn').addEventListener('click', () => {
+        modalBg.classList.remove('open');
+        goView('check');
+        document.getElementById('checkInput').value = keyCode || user;
+        startClock(activeRecord);
     });
 }
 
-function handleOrderPaidConfirmed(orderRow, draftSource) {
-    const draft = draftSource || currentDraftOrder;
+async function pollOrder() {
     if (!draft) return;
-    stopPolling();
-
-    const days = Math.max(1, parseInt(orderRow?.days || draft.days || 1, 10) || 1);
-    const rawKey = String(orderRow?.key_code || '').trim();
-    const keyCode = rawKey && rawKey !== '-' ? rawKey.toUpperCase() : '';
-    const robloxUsername = String(orderRow?.roblox_username || draft.roblox_username || '').trim();
-    const methodUsed = String(orderRow?.payment_method || draft.payment_method || 'SAWERIA').toUpperCase();
-    const expiresAt = (orderRow?.expires_at && !isExpiredIso(orderRow.expires_at))
-        ? orderRow.expires_at
-        : new Date(Date.now() + days * 86400000).toISOString();
-
-    sessionActiveOrder = {
-        order_id: draft.order_id,
-        roblox_username: robloxUsername,
-        days,
-        amount: draft.finalTotal,
-        payment_method: methodUsed,
-        status: 'PAID',
-        key_code: keyCode,
-        expires_at: expiresAt
-    };
-
-    if (keyCode) {
-        saveVipRecord({
-            order_id: draft.order_id,
-            key_code: keyCode,
-            roblox_username: robloxUsername,
-            days,
-            payment_method: methodUsed,
-            already_redeemed: false,
-            expires_at: expiresAt
-        });
-        renderLastDeliveredBox();
-    }
-
-    try { localStorage.removeItem(PENDING_ORDER_STORAGE); } catch (_) {}
-    showFullPaidReceipt(orderRow, draft, keyCode);
-}
-
-async function checkOrderOnce() {
-    const draft = currentDraftOrder;
-    if (!draft || !draft.order_id) return;
-    const result = await fetchOrderStatusFromBackend(draft.order_id, draft.roblox_username);
-    if (!result.ok || !result.row) return;
-
-    const st = String(result.row.status || 'PENDING').toUpperCase();
-    if (isPaidStatus(st)) {
-        handleOrderPaidConfirmed(result.row, draft);
-    } else if (st === 'FAILED' || st === 'EXPIRED' || st === 'CANCELLED') {
-        stopPolling();
-        setPollStatus(`Status: ${st} — Transaksi dibatalkan/kedaluwarsa.`, '#fb7185');
-    } else {
-        setPollStatus(`Status: ${st} — Menunggu pembayaran masuk dari ${draft.payment_method}...`, 'var(--purple-bright)');
-    }
-}
-
-function startRealtimeAndPolling(orderId) {
-    stopPolling();
     try {
-        const wsUrl = SUPABASE_URL.replace(/^https?:\/\//, 'wss://') + `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_ANON_KEY)}&vsn=1.0.0`;
-        realtimeSocket = new WebSocket(wsUrl);
-        realtimeSocket.onopen = () => {
-            realtimeSocket.send(JSON.stringify({
-                topic: 'realtime:public:hanx_orders',
-                event: 'phx_join',
-                payload: { config: { broadcast: { ack: false }, presence: { key: '' } } },
-                ref: '1'
-            }));
-        };
-        realtimeSocket.onmessage = (evt) => {
-            try {
-                const msg = JSON.parse(evt.data);
-                const rec = msg?.payload?.data?.record || msg?.payload?.record;
-                if (rec && rec.order_id === orderId && isPaidStatus(rec.status)) {
-                    handleOrderPaidConfirmed(rec);
-                }
-            } catch (_) {}
-        };
-    } catch (_) {}
-
-    checkOrderOnce();
-    pollTimerId = setInterval(() => {
-        pollTicks += 1;
-        checkOrderOnce();
-    }, 3000);
-}
-
-txCreateOrderBtn?.addEventListener('click', async () => {
-    forcePlayAudio();
-    if (!currentDraftOrder) return;
-
-    const robloxUsername = (txBuyerRobloxUsername?.value || '').trim();
-    if (!isValidRobloxUsername(robloxUsername)) {
-        txBuyerRobloxUsername?.focus();
-        return;
-    }
-
-    currentDraftOrder.roblox_username = robloxUsername;
-    currentDraftOrder.email = (txBuyerEmail?.value || '').trim().toLowerCase();
-    txCreateOrderBtn.disabled = true;
-
-    const created = await createOrderOnBackend(currentDraftOrder);
-    if (!created.ok) {
-        txCreateOrderBtn.disabled = false;
-        setPollStatus(`Gagal membuat order (${created.error}).`, '#fb7185');
-        return;
-    }
-
-    try { localStorage.setItem(PENDING_ORDER_STORAGE, JSON.stringify(currentDraftOrder)); } catch (_) {}
-    sessionActiveOrder = {
-        order_id: currentDraftOrder.order_id,
-        roblox_username: robloxUsername,
-        days: currentDraftOrder.days,
-        amount: currentDraftOrder.finalTotal,
-        payment_method: currentDraftOrder.payment_method,
-        status: 'PENDING'
-    };
-
-    if (step1Box) step1Box.style.display = 'none';
-    if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = currentDraftOrder.order_id;
-    if (qrisRobloxUsernameLabel) qrisRobloxUsernameLabel.textContent = robloxUsername;
-    syncPaymentMethodUi();
-    qrisDanaBox?.classList.add('show');
-    startRealtimeAndPolling(currentDraftOrder.order_id);
-});
-
-txManualCheckBtn?.addEventListener('click', () => {
-    forcePlayAudio();
-    checkOrderOnce();
-});
-
-/* ==================== AUTO EXPIRED REAL-TIME & CEK WAKTU KEY ==================== */
-function renderLastDeliveredBox() {
-    const box = document.getElementById('webDeliveredBox');
-    const codeEl = document.getElementById('deliveredKeyCode');
-    const metaEl = document.getElementById('deliveredMeta');
-    const pillEl = document.getElementById('deliveredCountdownPill');
-    const copyBtn = document.getElementById('copyDeliveredKeyBtn');
-    if (!box || !codeEl || !metaEl) return;
-
-    const rec = sessionPurchasedRecord;
-    if (!rec || !rec.key_code) {
-        box.classList.remove('show');
-        return;
-    }
-
-    const expired = isExpiredIso(rec.expires_at);
-    box.classList.toggle('expired', expired);
-    codeEl.textContent = rec.key_code;
-
-    if (expired) {
-        setText('deliveredTitle', '✕ Masa Aktif Key Habis (OTOMATIS EXPIRED)');
-        if (pillEl) pillEl.textContent = 'EXPIRED';
-        if (copyBtn) copyBtn.disabled = true;
-    } else {
-        const rem = new Date(rec.expires_at).getTime() - Date.now();
-        setText('deliveredTitle', '✓ Pembayaran Berhasil (PAID) — Key Aktif');
-        if (pillEl) pillEl.textContent = formatRemainingDuration(rem);
-        if (copyBtn) copyBtn.disabled = false;
-    }
-
-    metaEl.textContent = `Order: ${rec.order_id || '-'} • Roblox: ${rec.roblox_username || '-'} • Metode: ${rec.payment_method || 'SAWERIA'} • Exp: ${formatDateTimeIndo(rec.expires_at)}`;
-    box.classList.add('show');
-}
-
-function startLiveKeyMonitor(record) {
-    const card = document.getElementById('timerResultCard');
-    const userLbl = document.getElementById('timerUserLabel');
-    const badge = document.getElementById('timerStatusBadge');
-    const clock = document.getElementById('timerLiveClock');
-    const meta = document.getElementById('timerDetailMeta');
-    if (!card || !clock) return;
-
-    if (activeTimerWatch) clearInterval(activeTimerWatch);
-    card.classList.add('show');
-
-    const tick = () => {
-        const expMs = new Date(record.expires_at).getTime();
-        const rem = expMs - Date.now();
-        const expired = isNaN(expMs) || rem <= 0;
-
-        card.classList.toggle('expired', expired);
-        if (userLbl) userLbl.textContent = `${record.key_code || '-'} (${record.roblox_username || '-'})`;
-        if (badge) badge.textContent = expired ? 'EXPIRED' : 'ACTIVE VIP';
-        clock.textContent = formatRemainingDuration(rem);
-        if (meta) {
-            meta.textContent = expired
-                ? `Status: OTOMATIS EXPIRED pada ${formatDateTimeIndo(record.expires_at)}`
-                : `Durasi: ${record.days || 1} Hari • Berakhir pada: ${formatDateTimeIndo(record.expires_at)}`;
-        }
-        if (expired && activeTimerWatch) {
-            clearInterval(activeTimerWatch);
-            activeTimerWatch = null;
-        }
-    };
-
-    tick();
-    activeTimerWatch = setInterval(tick, 1000);
-}
-
-document.getElementById('checkDeliveredTimerBtn')?.addEventListener('click', () => {
-    if (!sessionPurchasedRecord) return;
-    const inp = document.getElementById('checkQueryInput');
-    if (inp) inp.value = sessionPurchasedRecord.key_code;
-    setActiveView('check');
-    startLiveKeyMonitor(sessionPurchasedRecord);
-});
-
-document.getElementById('checkKeyForm')?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    forcePlayAudio();
-    const q = (document.getElementById('checkQueryInput')?.value || '').trim();
-    const msgEl = document.getElementById('checkMsg');
-    if (!q) return;
-
-    if (sessionPurchasedRecord && (
-        sessionPurchasedRecord.key_code.toUpperCase() === q.toUpperCase() ||
-        (sessionPurchasedRecord.roblox_username || '').toLowerCase() === q.toLowerCase()
-    )) {
-        msgEl.textContent = '';
-        startLiveKeyMonitor(sessionPurchasedRecord);
-        return;
-    }
-
-    msgEl.textContent = 'Mengecek database key...';
-    try {
-        const isKeyFormat = q.toUpperCase().startsWith('HANX-');
-        const filter = isKeyFormat
-            ? `key_code=eq.${encodeURIComponent(q.toUpperCase())}`
-            : `roblox_username=eq.${encodeURIComponent(q)}`;
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders?${filter}&status=eq.PAID&select=*&order=created_at.desc&limit=1`, {
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-            }
+        const res = await fetch(`${SB_URL}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(draft.order_id)}&select=*&limit=1`, {
+            headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
         });
         const rows = res.ok ? await res.json().catch(() => []) : [];
-        if (!Array.isArray(rows) || !rows[0]) {
-            msgEl.textContent = '⚠ Data key / username belum ditemukan atau belum PAID.';
-            return;
-        }
-        msgEl.textContent = '';
-        startLiveKeyMonitor(rows[0]);
-    } catch (_) {
-        msgEl.textContent = '⚠ Gagal menghubungi server.';
-    }
-});
-
-document.getElementById('copyDeliveredKeyBtn')?.addEventListener('click', () => {
-    const k = document.getElementById('deliveredKeyCode')?.textContent?.trim();
-    if (k && k !== '-') copyText(k, document.getElementById('copyDeliveredKeyBtn'), currentLang === 'en' ? 'Copy Key' : 'Salin Key');
-});
-
-/* ==================== REDEEM KEY ==================== */
-const redeemForm = document.getElementById('redeemForm');
-const redeemMsg = document.getElementById('redeemMsg');
-
-redeemForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    forcePlayAudio();
-    const cb = document.getElementById('captchaCheckRedeem');
-    const box = document.getElementById('captchaBoxRedeem');
-    if (!cb?.checked) {
-        box?.classList.add('error');
-        redeemMsg.textContent = '⚠ Silakan centang "Saya bukan robot" terlebih dahulu.';
-        return;
-    }
-
-    const code = (document.getElementById('redeemCodeInput')?.value || '').trim().toUpperCase();
-    const submitBtn = document.getElementById('redeemSubmitBtn');
-    if (!code) return;
-
-    if (sessionPurchasedRecord && sessionPurchasedRecord.key_code === code && isExpiredIso(sessionPurchasedRecord.expires_at)) {
-        redeemMsg.textContent = '⚠ Key ini sudah EXPIRED dan tidak bisa di-redeem.';
-        return;
-    }
-
-    submitBtn.disabled = true;
-    redeemMsg.textContent = 'Mengaktifkan key VIP...';
-
-    try {
-        const robloxUsername = sessionActiveOrder?.roblox_username || sessionPurchasedRecord?.roblox_username || '';
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_redeem_key`, {
-            method: 'POST',
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                p_key_code: code,
-                p_roblox_username: robloxUsername || null,
-                p_single_use: true
-            })
-        });
-
-        if (!res.ok) throw new Error('Gagal menghubungi server validasi key.');
-        const rpcRes = await res.json().catch(() => null);
-        if (!rpcRes || rpcRes.ok !== true) throw new Error(rpcRes?.error || 'Key tidak valid, expired, atau sudah di-redeem.');
-
-        const days = Math.max(1, parseInt(rpcRes.days || 1, 10) || 1);
-        const expiresAt = rpcRes.expires_at || new Date(Date.now() + days * 86400000).toISOString();
-
-        sessionUsedKeys.add(code);
-        saveVipRecord({
-            order_id: sessionPurchasedRecord?.order_id || '-',
-            key_code: code,
-            roblox_username: rpcRes.roblox_username || robloxUsername || '-',
-            days,
-            payment_method: sessionPurchasedRecord?.payment_method || 'PAID',
-            already_redeemed: true,
-            expires_at: expiresAt
-        });
-        renderLastDeliveredBox();
-
-        document.getElementById('redeemCodeInput').value = '';
-        cb.checked = false;
-        box?.classList.remove('verified', 'error');
-        redeemMsg.textContent = `✓ Key aktif (${days} Hari) sampai ${formatDateTimeIndo(expiresAt)} untuk ${rpcRes.roblox_username || robloxUsername || 'akun Roblox kamu'}.`;
-    } catch (err) {
-        redeemMsg.textContent = `⚠ ${err.message}`;
-    } finally {
-        submitBtn.disabled = false;
-    }
-});
-
-/* ==================== CUSTOMER SERVICE LANGSUNG KE DISCORD ==================== */
-function getDiscordLogs() {
-    try {
-        const raw = JSON.parse(localStorage.getItem(CS_CHAT_STORAGE) || '[]');
-        return Array.isArray(raw) ? raw : [];
-    } catch (_) {
-        return [];
-    }
+        const row = rows[0];
+        if (row && PAID_LIST.includes(String(row.status || '').toUpperCase())) showPaidReceipt(row);
+    } catch (_) {}
 }
 
-function renderDiscordLogMessages() {
-    const listEl = document.getElementById('csMessagesList');
-    if (!listEl) return;
-    const logs = getDiscordLogs();
-    listEl.innerHTML = '';
-    if (!logs.length) {
-        const empty = document.createElement('div');
-        empty.className = 'chat-msg bot';
-        empty.textContent = 'Belum ada tiket terkirim. Isi form di atas untuk mengirim pesan langsung ke Discord Owner.';
-        listEl.appendChild(empty);
-        return;
+document.getElementById('makeOrderBtn').addEventListener('click', async () => {
+    playAudio();
+    const u = (document.getElementById('buyRoblox').value || '').trim();
+    if (!/^[A-Za-z0-9_]{3,20}$/.test(u)) return;
+    draft.roblox_username = u;
+    await fetch(`${SB_URL}/rest/v1/hanx_orders`, {
+        method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({
+            order_id: draft.order_id, roblox_username: u, days: draft.calc.days,
+            amount: draft.calc.total, payment_method: payMethod, status: 'PENDING', is_used: false
+        })
+    }).catch(() => {});
+    document.getElementById('orderCodeView').textContent = draft.order_id;
+    document.getElementById('step1').classList.remove('show');
+    document.getElementById('step2').classList.add('show');
+    pollOrder();
+    poller = setInterval(pollOrder, 3000);
+});
+document.getElementById('checkPaidBtn').addEventListener('click', pollOrder);
+
+/* BANNER & AUTO-EXPIRED REAL-TIME */
+function renderBanner() {
+    const b = document.getElementById('savedBanner');
+    if (!activeRecord || !activeRecord.key_code) { b.classList.remove('show'); return; }
+    const exp = isExp(activeRecord.expires_at);
+    b.classList.add('show');
+    b.classList.toggle('expired', exp);
+    document.getElementById('bannerKey').textContent = activeRecord.key_code;
+    document.getElementById('bannerTitle').textContent = exp ? 'Key Habis (EXPIRED)' : 'Pembayaran Berhasil — Key Aktif';
+    document.getElementById('bannerTimer').textContent = exp ? 'EXPIRED' : fmtRem(new Date(activeRecord.expires_at).getTime() - Date.now());
+    document.getElementById('bannerCopy').disabled = exp;
+    document.getElementById('bannerMeta').textContent = `Roblox: ${activeRecord.roblox_username || '-'} • ${activeRecord.payment_method || 'SAWERIA'} • Exp: ${fmtDate(activeRecord.expires_at)}`;
+}
+document.getElementById('bannerCopy').addEventListener('click', async () => {
+    if (activeRecord?.key_code && !isExp(activeRecord.expires_at)) {
+        try { await navigator.clipboard.writeText(activeRecord.key_code); } catch (_) {}
     }
-    logs.forEach(item => {
-        const div = document.createElement('div');
-        div.className = `chat-msg ${item.role || 'user'}`;
-        div.textContent = item.text;
-        if (item.time) {
-            const meta = document.createElement('span');
-            meta.className = 'chat-meta';
-            meta.textContent = item.time;
-            div.appendChild(meta);
-        }
-        listEl.appendChild(div);
+});
+document.getElementById('bannerCheck').addEventListener('click', () => {
+    if (!activeRecord) return;
+    goView('check');
+    document.getElementById('checkInput').value = activeRecord.key_code;
+    startClock(activeRecord);
+});
+
+function startClock(rec) {
+    clearInterval(clockInterval);
+    const box = document.getElementById('timerBox');
+    box.classList.add('show');
+    const tick = () => {
+        const rem = new Date(rec.expires_at).getTime() - Date.now();
+        const exp = isNaN(rem) || rem <= 0;
+        box.classList.toggle('expired', exp);
+        document.getElementById('timerOwner').textContent = `${rec.key_code} (${rec.roblox_username || '-'})`;
+        document.getElementById('timerBadge').textContent = exp ? 'EXPIRED' : 'ACTIVE';
+        document.getElementById('timerClock').textContent = fmtRem(rem);
+        document.getElementById('timerMeta').textContent = exp ? `Expired: ${fmtDate(rec.expires_at)}` : `Berakhir: ${fmtDate(rec.expires_at)}`;
+        if (exp) clearInterval(clockInterval);
+    };
+    tick();
+    clockInterval = setInterval(tick, 1000);
+}
+
+document.getElementById('checkForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = (document.getElementById('checkInput').value || '').trim();
+    const msg = document.getElementById('checkMsg');
+    if (activeRecord && (activeRecord.key_code.toUpperCase() === q.toUpperCase() || (activeRecord.roblox_username || '').toLowerCase() === q.toLowerCase())) {
+        msg.textContent = ''; startClock(activeRecord); return;
+    }
+    msg.textContent = 'Mengecek...';
+    const filter = q.toUpperCase().startsWith('HANX-') ? `key_code=eq.${encodeURIComponent(q.toUpperCase())}` : `roblox_username=eq.${encodeURIComponent(q)}`;
+    const res = await fetch(`${SB_URL}/rest/v1/hanx_orders?${filter}&status=eq.PAID&select=*&order=created_at.desc&limit=1`, {
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }
     });
-    listEl.scrollTo({ top: listEl.scrollHeight, behavior: 'smooth' });
-}
+    const rows = res.ok ? await res.json().catch(() => []) : [];
+    if (!rows[0]) { msg.textContent = 'Data tidak ditemukan / belum PAID.'; return; }
+    msg.textContent = '';
+    startClock(rows[0]);
+});
 
-document.getElementById('discordCsForm')?.addEventListener('submit', async (e) => {
+/* REDEEM */
+document.getElementById('redeemForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    forcePlayAudio();
-    const userVal = (document.getElementById('csRobloxInput')?.value || '').trim();
-    const orderVal = (document.getElementById('csOrderIdInput')?.value || '').trim() || (sessionActiveOrder?.order_id || '-');
-    const msgVal = (document.getElementById('csMessageInput')?.value || '').trim();
-    const btn = document.getElementById('csSendDiscordBtn');
-    const statusEl = document.getElementById('csCopyStatus');
-    if (!userVal || !msgVal) return;
-
-    btn.disabled = true;
-    const ticketId = 'HXTK-' + Math.random().toString(36).substring(2, 7).toUpperCase();
-    const nowIso = new Date().toISOString();
-
-    try {
-        await fetch(CS_DISCORD_WEBHOOK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                username: 'HANX HUB Customer Service',
-                embeds: [{
-                    title: `📩 Tiket CS Baru — ${ticketId}`,
-                    color: 0xa855f7,
-                    fields: [
-                        { name: 'User (Roblox / Discord)', value: userVal, inline: true },
-                        { name: 'Order ID', value: orderVal, inline: true },
-                        { name: 'Metode Terakhir', value: sessionActiveOrder?.payment_method || 'Saweria / PayPal', inline: true },
-                        { name: 'Pesan / Kendala', value: msgVal.slice(0, 1000) }
-                    ],
-                    timestamp: nowIso
-                }]
-            })
-        });
-
-        await fetch(`${SUPABASE_URL}/rest/v1/hanx_cs_reports`, {
-            method: 'POST',
-            headers: {
-                'apikey': SUPABASE_ANON_KEY,
-                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                ticket_id: ticketId,
-                user_label: userVal,
-                order_id: orderVal,
-                message: msgVal,
-                created_at: nowIso
-            })
-        }).catch(() => {});
-
-        const logs = getDiscordLogs();
-        logs.push({ role: 'user', text: `[${ticketId}] ${userVal} (${orderVal}):\n${msgVal}`, time: formatDateTimeIndo(nowIso) });
-        logs.push({ role: 'bot', text: `✓ Tiket ${ticketId} berhasil masuk ke Discord Owner.`, time: formatDateTimeIndo(nowIso) });
-        localStorage.setItem(CS_CHAT_STORAGE, JSON.stringify(logs.slice(-30)));
-
-        document.getElementById('csMessageInput').value = '';
-        statusEl.textContent = `✓ Pesan terkirim ke Discord Owner (Tiket: ${ticketId}).`;
-        renderDiscordLogMessages();
-    } catch (_) {
-        statusEl.textContent = '⚠ Gagal mengirim ke Discord, periksa koneksi internet.';
-    } finally {
-        btn.disabled = false;
-    }
+    const code = (document.getElementById('redeemInput').value || '').trim().toUpperCase();
+    const msg = document.getElementById('redeemMsg');
+    msg.textContent = 'Memproses...';
+    const res = await fetch(`${SB_URL}/rest/v1/rpc/hanx_redeem_key`, {
+        method: 'POST',
+        headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_key_code: code, p_roblox_username: activeRecord?.roblox_username || null, p_single_use: true })
+    });
+    const data = res.ok ? await res.json().catch(() => null) : null;
+    if (!data || data.ok !== true) { msg.textContent = data?.error || 'Key tidak valid / expired / sudah terpakai.'; return; }
+    const days = parseInt(data.days || 1, 10) || 1;
+    const expIso = data.expires_at || new Date(Date.now() + days * 86400000).toISOString();
+    saveRecord({ order_id: activeRecord?.order_id || '-', key_code: code, roblox_username: data.roblox_username || '-', days, payment_method: 'PAID', expires_at: expIso });
+    document.getElementById('redeemInput').value = '';
+    msg.textContent = `✓ Aktif ${days} hari sampai ${fmtDate(expIso)}.`;
 });
 
-document.getElementById('copyOrderInfoBtn')?.addEventListener('click', () => {
-    const info = `Order: ${sessionActiveOrder?.order_id || '-'} | Roblox: ${sessionActiveOrder?.roblox_username || '-'} | Metode: ${sessionActiveOrder?.payment_method || '-'} | Key: ${sessionPurchasedRecord?.key_code || '-'}`;
-    copyText(info, document.getElementById('copyOrderInfoBtn'), I18N[currentLang].copyOrderInfoBtn);
+/* CS -> DISCORD */
+function getLogs() { try { return JSON.parse(localStorage.getItem(CS_KEY) || '[]'); } catch (_) { return []; } }
+function renderCsLog() {
+    const el = document.getElementById('csLog');
+    el.innerHTML = '';
+    getLogs().slice(-15).forEach(x => {
+        const d = document.createElement('div');
+        d.className = 'log-item';
+        d.textContent = x;
+        el.appendChild(d);
+    });
+}
+document.getElementById('csForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const u = document.getElementById('csUser').value.trim();
+    const o = document.getElementById('csOrder').value.trim() || (draft?.order_id || '-');
+    const m = document.getElementById('csMsg').value.trim();
+    const st = document.getElementById('csStatus');
+    const tk = 'HXTK-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    await fetch(DISCORD_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            username: 'HANX HUB CS',
+            embeds: [{
+                title: `Tiket CS ${tk}`,
+                color: 0xa855f7,
+                fields: [
+                    { name: 'User', value: u, inline: true },
+                    { name: 'Order ID', value: o, inline: true },
+                    { name: 'Pesan', value: m.slice(0, 1000) }
+                ]
+            }]
+        })
+    }).catch(() => {});
+    const logs = getLogs();
+    logs.push(`[${tk}] ${u} (${o}): ${m}`);
+    localStorage.setItem(CS_KEY, JSON.stringify(logs));
+    document.getElementById('csMsg').value = '';
+    st.textContent = `✓ Terkirim ke Discord (${tk}).`;
+    renderCsLog();
 });
 
-document.getElementById('captchaCheckRedeem')?.addEventListener('change', (e) => {
-    const box = document.getElementById('captchaBoxRedeem');
-    box?.classList.toggle('verified', e.target.checked);
-    if (e.target.checked) box?.classList.remove('error');
-});
-
-/* ==================== INIT & REAL-TIME EXPIRATION LOOP ==================== */
-initAudioSource();
-applyLanguage(currentLang);
-renderLastDeliveredBox();
-renderDiscordLogMessages();
-
-setInterval(() => {
-    if (sessionPurchasedRecord) renderLastDeliveredBox();
-}, 1000);
-
-window.addEventListener('focus', () => {
-    forcePlayAudio();
-    if (currentDraftOrder?.order_id && pollTimerId) checkOrderOnce();
-});
+applyLang(lang);
+renderBanner();
+setInterval(() => { if (activeRecord) renderBanner(); }, 1000);
 </script>
 </body>
 </html>
