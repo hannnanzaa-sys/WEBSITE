@@ -1500,6 +1500,237 @@ button { cursor: pointer; }
     }
 }
 
+/* ===== CHECKOUT V2 (REAL-LOOKING PAYMENT) ===== */
+.tx-modal {
+    width: min(560px, 100%);
+    padding: 20px;
+    gap: 12px;
+    border-radius: 26px;
+    overflow-x: hidden;
+}
+.tx-brand { display: flex; align-items: center; gap: 10px; }
+.tx-brand-mark {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font: 700 13px 'Space Grotesk', sans-serif;
+    letter-spacing: 0.5px;
+    color: #fff;
+    background: linear-gradient(140deg, #a855f7, #6d28d9);
+    box-shadow: 0 8px 22px -8px rgba(168, 85, 247, 0.9);
+}
+.tx-brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+.tx-brand-text b { font-size: 13px; letter-spacing: 0.06em; }
+.tx-brand-text small {
+    font: 500 9.5px 'JetBrains Mono', monospace;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.tx-title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tx-title-row h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+.tx-secure-pill {
+    padding: 6px 10px;
+    border-radius: 999px;
+    font: 700 9px 'JetBrains Mono', monospace;
+    letter-spacing: 0.07em;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.13);
+    border: 1px solid rgba(52, 211, 153, 0.42);
+}
+
+.tx-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(5, 2, 13, 0.62);
+}
+.tx-progress > i { flex: 1; height: 1px; background: rgba(192, 132, 252, 0.26); }
+.tx-step { display: inline-flex; align-items: center; gap: 7px; opacity: 0.42; transition: opacity 0.25s ease; }
+.tx-step span {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font: 700 10px 'JetBrains Mono', monospace;
+    color: #fff;
+    background: rgba(168, 85, 247, 0.22);
+    border: 1px solid rgba(192, 132, 252, 0.45);
+}
+.tx-step b {
+    font: 700 9.5px 'JetBrains Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.tx-step.is-active { opacity: 1; }
+.tx-step.is-active span {
+    background: linear-gradient(140deg, #a855f7, #7c3aed);
+    border-color: transparent;
+    box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.16);
+}
+.tx-step.is-active b { color: #fff; }
+.tx-step.is-done span { background: rgba(16, 185, 129, 0.28); border-color: rgba(52, 211, 153, 0.6); color: #6ee7b7; }
+.tx-step.is-done b { color: #6ee7b7; }
+
+.tx-summary {
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(24, 10, 52, 0.82), rgba(6, 2, 16, 0.92));
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.55;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.tx-sum-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tx-sum-key { color: var(--muted); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; flex-shrink: 0; }
+.tx-sum-val { color: #fff; text-align: right; word-break: break-all; }
+.tx-sum-val .disc { color: #6ee7b7; font-size: 10px; }
+.tx-sum-row.total { margin-top: 2px; padding-top: 10px; border-top: 1px dashed rgba(192, 132, 252, 0.3); }
+.tx-sum-row.total .tx-sum-key { color: var(--purple-soft); font-weight: 700; }
+.tx-sum-row.total .tx-sum-val { font-size: 18px; font-weight: 700; color: var(--purple-bright); }
+.mono { font-family: 'JetBrains Mono', monospace; }
+.tx-modal {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(192, 132, 252, 0.42) transparent;
+}
+.tx-modal::-webkit-scrollbar { width: 6px; }
+.tx-modal::-webkit-scrollbar-track { background: transparent; }
+.tx-modal::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(216, 180, 254, 0.6), rgba(168, 85, 247, 0.3));
+    border-radius: 999px;
+}
+
+.tx-pay-method {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    background: rgba(16, 185, 129, 0.08);
+}
+.tx-pm-logo {
+    width: 30px; height: 30px;
+    flex-shrink: 0;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font: 700 13px 'Space Grotesk', sans-serif;
+    color: #062e22;
+    background: #34d399;
+}
+.tx-pay-method div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tx-pay-method b { font-size: 12.5px; }
+.tx-pay-method small { font: 500 9.5px 'JetBrains Mono', monospace; color: var(--muted); }
+.tx-pm-badge {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font: 700 8.5px 'JetBrains Mono', monospace;
+    color: #6ee7b7;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+}
+.field-hint { display: block; margin-top: 6px; font: 500 9.5px 'JetBrains Mono', monospace; color: var(--muted); }
+
+.tx-status-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(192, 132, 252, 0.4);
+    background: rgba(168, 85, 247, 0.12);
+    font: 600 10.5px 'JetBrains Mono', monospace;
+    color: var(--purple-soft);
+    max-width: 100%;
+}
+.tx-status-dot {
+    width: 7px; height: 7px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px var(--gold);
+    animation: pulseRing 1.8s infinite ease-in-out;
+}
+.tx-status-line.is-paid { border-color: rgba(52, 211, 153, 0.5); background: rgba(16, 185, 129, 0.12); color: #6ee7b7; }
+.tx-status-line.is-paid .tx-status-dot { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+
+@media (max-width: 560px) {
+    .tx-modal { padding: 16px; border-radius: 22px; gap: 11px; }
+    .tx-step b { display: none; }
+    .tx-step.is-active b { display: inline; }
+}
+
+/* ===== PROJECT CARDS: LIVE / COMING SOON ===== */
+.card .status.live { color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45); background: rgba(16, 185, 129, 0.12); }
+.card .status.soon { color: var(--gold); border-color: rgba(251, 191, 36, 0.42); background: rgba(251, 191, 36, 0.1); }
+.dot-live {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--ok);
+    box-shadow: 0 0 8px var(--ok);
+    display: inline-block;
+    margin-right: 6px;
+    animation: pulseRing 2.4s infinite ease-in-out;
+}
+.card.card-soon { opacity: 0.82; }
+.card.card-soon:hover { opacity: 1; }
+.btn.is-locked {
+    opacity: 0.55;
+    cursor: not-allowed;
+    border-style: dashed;
+}
+
+/* ===== ABOUT ===== */
+.about-card { display: flex; flex-direction: column; gap: 16px; }
+.about-card p { margin: 0; line-height: 1.75; color: #e6ddf9; }
+.about-points { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.about-point {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(5, 2, 13, 0.6);
+    font-size: 12.5px;
+    color: #e6ddf9;
+}
+.about-point span { color: var(--purple-bright); font-size: 14px; }
+.about-steps { display: flex; flex-direction: column; gap: 10px; }
+.about-step {
+    display: flex;
+    gap: 12px;
+    padding: 13px 15px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: rgba(12, 5, 28, 0.7);
+}
+.about-step em {
+    flex-shrink: 0;
+    width: 26px; height: 26px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font: 700 11px 'JetBrains Mono', monospace;
+    font-style: normal;
+    color: #fff;
+    background: linear-gradient(140deg, #a855f7, #6d28d9);
+}
+.about-step div { display: flex; flex-direction: column; gap: 3px; }
+.about-step b { font-size: 12.5px; }
+.about-step small { font-size: 11.5px; line-height: 1.6; color: var(--muted); }
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         animation-duration: 0.001ms !important;
@@ -1601,7 +1832,7 @@ button { cursor: pointer; }
             <button type="button" class="home-card" data-view="projects">
                 <span class="home-ico">⚡</span>
                 <b>Project Script</b>
-                <small>3 script aktif untuk mobile dan PC.</small>
+                <small id="homeCard1Desc">Violence District aktif • lainnya segera hadir.</small>
             </button>
             <button type="button" class="home-card" data-view="buy">
                 <span class="home-ico">🔑</span>
@@ -1626,30 +1857,48 @@ button { cursor: pointer; }
     </div>
     <div class="grid">
         <div class="card featured">
-            <span class="status">ACTIVE • ALL VIP</span>
+            <div class="card-top-badges">
+                <span class="status live"><span class="dot-live"></span>ACTIVE</span>
+                <span class="status">ALL VIP</span>
+            </div>
+            <h3>Violence District</h3>
+            <p id="p1Desc">Script HANX HUB untuk Violence District — auto parry, auto skillcheck, ESP player, dan speed stabil di mobile &amp; PC.</p>
+            <div class="row">
+                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/violence-district/raw/"))()'>Salin</button>
+                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+            </div>
+        </div>
+        <div class="card card-soon">
+            <div class="card-top-badges">
+                <span class="status soon">COMING SOON</span>
+                <span class="status">ALL VIP</span>
+            </div>
             <h3>HANX Hub V5</h3>
-            <p id="p1Desc">Loader utama HANX HUB dengan antarmuka dark purple untuk mobile &amp; PC.</p>
+            <p id="p2Desc">Loader utama HANX HUB generasi baru. Masih dikembangkan.</p>
             <div class="row">
-                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()'>Salin</button>
-                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+                <button type="button" class="btn ghost is-locked" id="soonBtn1" disabled>Segera Hadir</button>
             </div>
         </div>
-        <div class="card">
-            <span class="status">ACTIVE • ALL VIP</span>
+        <div class="card card-soon">
+            <div class="card-top-badges">
+                <span class="status soon">COMING SOON</span>
+                <span class="status">ALL VIP</span>
+            </div>
             <h3>Auto Parry Pro</h3>
-            <p id="p2Desc">Modul auto parry HANX HUB dengan deteksi serangan cepat dan stabil.</p>
+            <p id="p3Desc">Modul auto parry HANX HUB dengan deteksi serangan cepat. Masih dikembangkan.</p>
             <div class="row">
-                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()'>Salin</button>
-                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+                <button type="button" class="btn ghost is-locked" id="soonBtn2" disabled>Segera Hadir</button>
             </div>
         </div>
-        <div class="card">
-            <span class="status">ACTIVE • ALL VIP</span>
+        <div class="card card-soon">
+            <div class="card-top-badges">
+                <span class="status soon">COMING SOON</span>
+                <span class="status">ALL VIP</span>
+            </div>
             <h3>Auto Skillcheck</h3>
-            <p id="p3Desc">Modul skillcheck otomatis HANX HUB dengan mode normal, perfect, dan instant.</p>
+            <p id="p4Desc">Modul skillcheck otomatis HANX HUB (normal, perfect, instant). Masih dikembangkan.</p>
             <div class="row">
-                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/skillcheck/raw/"))()'>Salin</button>
-                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+                <button type="button" class="btn ghost is-locked" id="soonBtn3" disabled>Segera Hadir</button>
             </div>
         </div>
     </div>
@@ -1761,7 +2010,37 @@ button { cursor: pointer; }
         <p id="aboutSub">Hub script dan manajemen key harian HANX HUB tanpa login.</p>
     </div>
     <div class="about-card">
-        <p id="aboutBody">Setelah beli key VIP lewat Saweria dengan Username Roblox, key langsung tersambung ke username tersebut dan aktif di script HANX HUB &amp; Roblox tanpa login.</p>
+        <p id="aboutBody">HANX HUB adalah hub script Roblox untuk menjalankan script, mengelola key VIP harian, dan membuka fitur premium tanpa login ke website.</p>
+        <p id="aboutBody2">Satu key VIP membuka semua script dan fitur VIP selama masa aktif. Key dibuat otomatis oleh server saat pembayaran Saweria masuk (PAID), langsung terikat ke Username Roblox yang kamu isi, dan hanya bisa di-redeem satu kali.</p>
+        <div class="about-points">
+            <div class="about-point"><span>✦</span><b id="aboutPoint1">Auto parry &amp; skillcheck responsif</b></div>
+            <div class="about-point"><span>✦</span><b id="aboutPoint2">Key otomatis setelah PAID</b></div>
+            <div class="about-point"><span>✦</span><b id="aboutPoint3">Mobile (Delta, Arceus, Fluxus) &amp; PC</b></div>
+            <div class="about-point"><span>✦</span><b id="aboutPoint4">Bantuan CS + AI chat 24 jam</b></div>
+        </div>
+        <div class="about-steps">
+            <div class="about-step">
+                <em>1</em>
+                <div>
+                    <b id="aboutStep1Title">Pilih paket key</b>
+                    <small id="aboutStep1Desc">Pilih durasi hari (diskon mulai 3 hari) di halaman Buy Key.</small>
+                </div>
+            </div>
+            <div class="about-step">
+                <em>2</em>
+                <div>
+                    <b id="aboutStep2Title">Bayar di Saweria</b>
+                    <small id="aboutStep2Desc">Tempel Order ID di kolom pesan Saweria dan bayar sesuai total.</small>
+                </div>
+            </div>
+            <div class="about-step">
+                <em>3</em>
+                <div>
+                    <b id="aboutStep3Title">Key muncul otomatis</b>
+                    <small id="aboutStep3Desc">Webhook menandai PAID, server membuat key, lalu key tampil di halaman ini.</small>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -1871,37 +2150,82 @@ button { cursor: pointer; }
 <div class="tx-modal-backdrop" id="txModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
     <div class="tx-modal">
         <div class="tx-head">
-            <h3 id="txModalTitle">Pembayaran Saweria — HANX HUB</h3>
+            <div class="tx-brand">
+                <span class="tx-brand-mark">HX</span>
+                <div class="tx-brand-text">
+                    <b>HANX HUB</b>
+                    <small id="txBrandSub">Checkout Aman • Saweria</small>
+                </div>
+            </div>
             <button type="button" class="tx-close" id="txCloseBtn" aria-label="Tutup">✕</button>
         </div>
 
+        <div class="tx-title-row">
+            <h3 id="txModalTitle">Pembayaran Saweria — HANX HUB</h3>
+            <span class="tx-secure-pill" id="txSecurePill">🔒 AMAN</span>
+        </div>
+
+        <div class="tx-progress" id="txProgressBar">
+            <div class="tx-step is-active" data-step="1"><span>1</span><b id="txStep1Label">Detail</b></div>
+            <i></i>
+            <div class="tx-step" data-step="2"><span>2</span><b id="txStep2Label">Bayar</b></div>
+            <i></i>
+            <div class="tx-step" data-step="3"><span>3</span><b id="txStep3Label">Key</b></div>
+        </div>
+
         <div class="tx-summary" id="txSummaryBox">
-            Order ID: <b id="txOrderIdLabel">-</b><br />
-            Paket: <span class="hi" id="txPlanLabel">3 Hari</span> • <span class="disc">Semua Fitur VIP</span><br />
-            Harga Normal: <b id="txNormalLabel">Rp 9.000</b> • Diskon: <span class="disc" id="txDiscountLabel">10% (-Rp 900)</span><br />
-            Total Tagihan: <span class="hi" id="txTotalLabel">Rp 8.100</span>
+            <div class="tx-sum-row">
+                <span class="tx-sum-key" id="txLblOrder">Order ID</span>
+                <span class="tx-sum-val mono" id="txOrderIdLabel">-</span>
+            </div>
+            <div class="tx-sum-row">
+                <span class="tx-sum-key" id="txLblPlan">Paket</span>
+                <span class="tx-sum-val"><b id="txPlanLabel">3 Hari</b> <span class="disc" id="txPlanTag">Semua Fitur VIP</span></span>
+            </div>
+            <div class="tx-sum-row">
+                <span class="tx-sum-key" id="txLblNormal">Harga Normal</span>
+                <span class="tx-sum-val mono" id="txNormalLabel">Rp 9.000</span>
+            </div>
+            <div class="tx-sum-row">
+                <span class="tx-sum-key" id="txLblDiscount">Diskon</span>
+                <span class="tx-sum-val"><span class="disc" id="txDiscountLabel">10% (-Rp 900)</span></span>
+            </div>
+            <div class="tx-sum-row total">
+                <span class="tx-sum-key" id="txLblTotal">Total Tagihan</span>
+                <span class="tx-sum-val mono" id="txTotalLabel">Rp 8.100</span>
+            </div>
         </div>
 
         <!-- LANGKAH 1 -->
         <div class="step-card" id="step1Box">
-            <span class="step-pill">LANGKAH 1 • ISI USERNAME ROBLOX</span>
+            <span class="step-pill" id="txStep1Pill">LANGKAH 1 • DATA PEMBELI</span>
             <div class="field">
                 <label for="txBuyerRobloxUsername" id="lblTxRobloxUsername">USERNAME ROBLOX (WAJIB SAMA DENGAN AKUN ROBLOX)</label>
                 <input type="text" id="txBuyerRobloxUsername" placeholder="Contoh: HanxPlayer123" autocomplete="off" spellcheck="false" required />
+                <small class="field-hint" id="txRobloxHint">Key hanya bisa dipakai di username ini.</small>
             </div>
 
             <div class="field">
-                <label for="txBuyerEmail">EMAIL PENERIMA KEY (OPSIONAL)</label>
+                <label for="txBuyerEmail" id="lblTxEmail">EMAIL PENERIMA KEY (OPSIONAL)</label>
                 <input type="email" id="txBuyerEmail" placeholder="email@kamu.com" />
             </div>
 
-            <button type="button" class="btn primary" id="txCreateOrderBtn">1. Buat Tagihan Sekarang</button>
+            <div class="tx-pay-method">
+                <span class="tx-pm-logo">S</span>
+                <div>
+                    <b>Saweria</b>
+                    <small id="txPmDesc">QRIS, GoPay, DANA, OVO, ShopeePay, VA bank</small>
+                </div>
+                <span class="tx-pm-badge" id="txPmBadge">DIPILIH</span>
+            </div>
+
+            <button type="button" class="btn primary full-btn" id="txCreateOrderBtn">Buat Tagihan &amp; Lanjut Bayar →</button>
         </div>
 
         <!-- LANGKAH 2 & 3 -->
         <div class="qris-box" id="qrisDanaBox">
-            <span class="step-pill">LANGKAH 2 • SALIN ORDER ID &amp; BAYAR DI SAWERIA</span>
-            <div>Wajib tempel <b>Order ID</b> ini di kolom <b>Pesan/Catatan Saweria</b> saat membayar pas <b id="qrisPayAmount">-</b>:</div>
+            <span class="step-pill" id="txStep2Pill">LANGKAH 2 • BAYAR DI SAWERIA</span>
+            <div>Tempel <b>Order ID</b> ini di kolom <b>Pesan/Catatan Saweria</b> dan bayar pas <b id="qrisPayAmount">-</b>:</div>
 
             <div class="order-code-copy-box">
                 <span id="saweriaOrderCodeBox">-</span>
@@ -1911,11 +2235,14 @@ button { cursor: pointer; }
             <div>Akun Roblox Terkunci: <b id="qrisRobloxUsernameLabel">-</b></div>
 
             <div class="qris-actions">
-                <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary full-btn">2. Buka Saweria &amp; Bayar Sekarang ↗</a>
-                <button type="button" class="btn ghost full-btn" id="txManualCheckBtn">3. Sudah Bayar? Cek Status PAID 🔄</button>
+                <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary full-btn">Buka Saweria &amp; Bayar Sekarang ↗</a>
+                <button type="button" class="btn ghost full-btn" id="txManualCheckBtn">Sudah Bayar? Cek Status PAID 🔄</button>
             </div>
 
-            <div id="qrisPollStatus" style="color:var(--purple-bright);">Status: PENDING — Menunggu konfirmasi PAID dari Saweria...</div>
+            <div class="tx-status-line">
+                <span class="tx-status-dot"></span>
+                <span id="qrisPollStatus">Status: PENDING — menunggu pembayaran terdeteksi...</span>
+            </div>
         </div>
 
         <div class="modal-cs-note" id="modalCsBox">
@@ -2011,6 +2338,7 @@ function isKeyAlreadyUsedInSession(code) {
 }
 
 const SCRIPT_LOADERS = {
+    'Violence District': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/violence-district/raw/"))()',
     'HANX Hub V5': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()',
     'Auto Parry Pro': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()',
     'Auto Skillcheck': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/skillcheck/raw/"))()'
@@ -2063,9 +2391,11 @@ const I18N = {
         projKicker: 'Projects',
         projHeading: 'HANX HUB Scripts',
         projSub: 'Daftar script HANX HUB untuk mobile dan PC — 1 key VIP aktif membuka akses ke semua script & fitur VIP.',
-        p1Desc: 'Loader utama HANX HUB dengan antarmuka dark purple untuk mobile & PC.',
-        p2Desc: 'Modul auto parry HANX HUB dengan deteksi serangan cepat dan stabil.',
-        p3Desc: 'Modul skillcheck otomatis HANX HUB dengan mode normal, perfect, dan instant.',
+        p1Desc: 'Script HANX HUB untuk Violence District — auto parry, auto skillcheck, ESP player, dan speed stabil di mobile & PC.',
+        p2Desc: 'Loader utama HANX HUB generasi baru. Masih dikembangkan.',
+        p3Desc: 'Modul auto parry HANX HUB dengan deteksi serangan cepat. Masih dikembangkan.',
+        p4Desc: 'Modul skillcheck otomatis HANX HUB (normal, perfect, instant). Masih dikembangkan.',
+        soonLabel: 'Segera Hadir',
         buyKicker: 'Buy Key',
         buyHeading: 'Beli Key HANX HUB',
         buySub: 'Isi Username Roblox saat beli key — hanya username tersebut yang bisa memakai key-nya tanpa ribet login.',
@@ -2075,7 +2405,7 @@ const I18N = {
         aboutKicker: 'About',
         aboutHeading: 'Tentang HANX HUB',
         aboutSub: 'Hub script dan manajemen key harian HANX HUB tanpa login.',
-        aboutBody: 'Setelah beli key VIP lewat Saweria dengan Username Roblox, key langsung tersambung ke username tersebut dan aktif di script HANX HUB & Roblox tanpa login.',
+        aboutBody: 'HANX HUB adalah hub script Roblox untuk menjalankan script, mengelola key VIP harian, dan membuka fitur premium tanpa login ke website.',
         contactKicker: 'Customer Service',
         contactHeading: 'Customer Service & Bantuan HANX HUB',
         contactSub: 'Tanya apa saja secara bebas seperti AI chat atau tulis alasan kendala lalu kirim laporan pembayaran dan key VIP ke Owner.',
@@ -2110,7 +2440,37 @@ const I18N = {
         phRedeem: 'HANX-3D-XXXXXXXX',
         phRobloxUsername: 'Contoh: HanxPlayer123',
         phCsChat: 'Tanya apa saja atau tulis alasan laporan dulu sebelum klik Kirim Laporan...',
-        robotText: 'Saya bukan robot'
+        robotText: 'Saya bukan robot',
+        homeCard1Desc: 'Violence District aktif • lainnya segera hadir.',
+        aboutBody2: 'Satu key VIP membuka semua script dan fitur VIP selama masa aktif. Key dibuat otomatis oleh server saat pembayaran Saweria masuk (PAID), langsung terikat ke Username Roblox yang kamu isi, dan hanya bisa di-redeem satu kali.',
+        aboutPoint1: 'Auto parry & skillcheck responsif',
+        aboutPoint2: 'Key otomatis setelah PAID',
+        aboutPoint3: 'Mobile (Delta, Arceus, Fluxus) & PC',
+        aboutPoint4: 'Bantuan CS + AI chat 24 jam',
+        aboutStep1Title: 'Pilih paket key',
+        aboutStep1Desc: 'Pilih durasi hari (diskon mulai 3 hari) di halaman Buy Key.',
+        aboutStep2Title: 'Bayar di Saweria',
+        aboutStep2Desc: 'Tempel Order ID di kolom pesan Saweria dan bayar sesuai total.',
+        aboutStep3Title: 'Key muncul otomatis',
+        aboutStep3Desc: 'Webhook menandai PAID, server membuat key, lalu key tampil di halaman ini.',
+        txBrandSub: 'Checkout Aman • Saweria',
+        txSecurePill: '🔒 AMAN',
+        txStep1Label: 'Detail',
+        txStep2Label: 'Bayar',
+        txStep3Label: 'Key',
+        txLblOrder: 'Order ID',
+        txLblPlan: 'Paket',
+        txLblNormal: 'Harga Normal',
+        txLblDiscount: 'Diskon',
+        txLblTotal: 'Total Tagihan',
+        txPlanTag: 'Semua Fitur VIP',
+        txStep1Pill: 'LANGKAH 1 • DATA PEMBELI',
+        txStep2Pill: 'LANGKAH 2 • BAYAR DI SAWERIA',
+        txPmDesc: 'QRIS, GoPay, DANA, OVO, ShopeePay, VA bank',
+        txPmBadge: 'DIPILIH',
+        txRobloxHint: 'Key hanya bisa dipakai di username ini.',
+        lblTxEmail: 'EMAIL PENERIMA KEY (OPSIONAL)',
+        txCreateOrderBtn: 'Buat Tagihan & Lanjut Bayar →'
     },
     en: {
         langLabel: 'EN / ID',
@@ -2130,9 +2490,11 @@ const I18N = {
         projKicker: 'Projects',
         projHeading: 'HANX HUB Scripts',
         projSub: 'HANX HUB script list for mobile and PC — 1 active VIP key unlocks all VIP scripts & features.',
-        p1Desc: 'Main HANX HUB loader with dark purple UI for mobile & PC.',
-        p2Desc: 'HANX HUB auto parry module with fast and steady attack detection.',
-        p3Desc: 'HANX HUB auto skillcheck module with normal, perfect, and instant modes.',
+        p1Desc: 'HANX HUB script for Violence District — auto parry, auto skillcheck, player ESP, and stable speed on mobile & PC.',
+        p2Desc: 'Next generation HANX HUB main loader. Still in development.',
+        p3Desc: 'HANX HUB auto parry module with fast attack detection. Still in development.',
+        p4Desc: 'HANX HUB auto skillcheck module (normal, perfect, instant). Still in development.',
+        soonLabel: 'Coming Soon',
         buyKicker: 'Buy Key',
         buyHeading: 'Buy HANX HUB Key',
         buySub: 'Enter your Roblox Username when buying — only that username can use the key with no login hassle.',
@@ -2142,7 +2504,7 @@ const I18N = {
         aboutKicker: 'About',
         aboutHeading: 'About HANX HUB',
         aboutSub: 'Daily key & script management hub for HANX HUB with no login.',
-        aboutBody: 'After buying a VIP key via Saweria with your Roblox Username, your key binds to that username and syncs to HANX HUB & Roblox without login.',
+        aboutBody: 'HANX HUB is a Roblox script hub for running scripts, managing daily VIP keys, and unlocking premium features with no website login.',
         contactKicker: 'Customer Service',
         contactHeading: 'Customer Service & HANX HUB Support',
         contactSub: 'Ask anything freely like an AI chat or write your reason before sending a report about payments and VIP keys to the Owner.',
@@ -2177,11 +2539,59 @@ const I18N = {
         phRedeem: 'HANX-3D-XXXXXXXX',
         phRobloxUsername: 'Example: HanxPlayer123',
         phCsChat: 'Ask anything or write your report reason first before clicking Send Report...',
-        robotText: "I'm not a robot"
+        robotText: "I'm not a robot",
+        homeCard1Desc: 'Violence District live • more coming soon.',
+        aboutBody2: 'One VIP key unlocks all scripts and VIP features for its active period. The server creates the key automatically when a Saweria payment arrives (PAID), binds it to the Roblox Username you enter, and it can only be redeemed once.',
+        aboutPoint1: 'Responsive auto parry & skillcheck',
+        aboutPoint2: 'Key created automatically after PAID',
+        aboutPoint3: 'Mobile (Delta, Arceus, Fluxus) & PC',
+        aboutPoint4: 'CS help + AI chat any time',
+        aboutStep1Title: 'Pick a key plan',
+        aboutStep1Desc: 'Choose the number of days (discount from 3 days) on the Buy Key page.',
+        aboutStep2Title: 'Pay on Saweria',
+        aboutStep2Desc: 'Paste your Order ID in the Saweria message box and pay the exact total.',
+        aboutStep3Title: 'Key appears automatically',
+        aboutStep3Desc: 'The webhook marks PAID, the server creates the key, and it shows up on this page.',
+        txBrandSub: 'Secure Checkout • Saweria',
+        txSecurePill: '🔒 SECURE',
+        txStep1Label: 'Details',
+        txStep2Label: 'Pay',
+        txStep3Label: 'Key',
+        txLblOrder: 'Order ID',
+        txLblPlan: 'Plan',
+        txLblNormal: 'Normal Price',
+        txLblDiscount: 'Discount',
+        txLblTotal: 'Total Due',
+        txPlanTag: 'All VIP Features',
+        txStep1Pill: 'STEP 1 • BUYER DETAILS',
+        txStep2Pill: 'STEP 2 • PAY ON SAWERIA',
+        txPmDesc: 'QRIS, GoPay, DANA, OVO, ShopeePay, bank VA',
+        txPmBadge: 'SELECTED',
+        txRobloxHint: 'The key only works on this username.',
+        lblTxEmail: 'KEY DELIVERY EMAIL (OPTIONAL)',
+        txCreateOrderBtn: 'Create Invoice & Pay →'
     }
 };
 
-let currentLang = localStorage.getItem(LANG_KEY) === 'en' ? 'en' : 'id';
+function detectAutoLang() {
+    try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === 'en' || saved === 'id') return saved;
+    } catch (_) {}
+    try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        if (tz === 'Asia/Jakarta' || tz === 'Asia/Pontianak' || tz === 'Asia/Makassar' || tz === 'Asia/Jayapura') return 'id';
+    } catch (_) {}
+    try {
+        const langs = navigator.languages && navigator.languages.length
+            ? navigator.languages
+            : [navigator.language || ''];
+        if (langs.some(l => String(l).toLowerCase().startsWith('id'))) return 'id';
+    } catch (_) {}
+    return 'en';
+}
+
+let currentLang = detectAutoLang();
 let currentDraftOrder = null;
 let pollTimerId = null;
 let realtimeSocket = null;
@@ -2356,6 +2766,10 @@ function applyLanguage(lang) {
         btn.textContent = currentLang === 'en' ? 'Copy' : 'Salin';
     });
 
+    document.querySelectorAll('.btn.is-locked').forEach(btn => {
+        btn.textContent = t.soonLabel;
+    });
+
     updateCsNotifUi();
     renderBuyerConfirmationBanner();
     updateCustomPreview();
@@ -2435,7 +2849,7 @@ async function copyText(text, btnEl, defaultLabel) {
 
 copyBtn?.addEventListener('click', () => {
     forcePlayAudio();
-    copyText(SCRIPT_LOADERS['HANX Hub V5'], copyBtn, I18N[currentLang].copyBtn);
+    copyText(SCRIPT_LOADERS['Violence District'], copyBtn, I18N[currentLang].copyBtn);
 });
 
 document.querySelectorAll('.copy-script').forEach(btn => {
@@ -3123,12 +3537,24 @@ function openTransactionModal(days) {
         txCreateOrderBtn.disabled = false;
         txCreateOrderBtn.style.display = 'inline-flex';
     }
+    setTxStep(1);
     txModalBackdrop?.classList.add('open');
+    const modalScroll = document.querySelector('.tx-modal');
+    if (modalScroll) modalScroll.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function closeTransactionModal() {
     stopPolling();
     txModalBackdrop?.classList.remove('open');
+}
+
+function setTxStep(step) {
+    const n = Math.min(3, Math.max(1, parseInt(step, 10) || 1));
+    document.querySelectorAll('#txProgressBar .tx-step').forEach(el => {
+        const s = parseInt(el.getAttribute('data-step'), 10);
+        el.classList.toggle('is-active', s === n);
+        el.classList.toggle('is-done', s < n);
+    });
 }
 
 txCloseBtn?.addEventListener('click', closeTransactionModal);
@@ -3300,6 +3726,8 @@ function handleOrderPaidConfirmed(orderRow, draftSource) {
     const draft = draftSource || currentDraftOrder;
     if (!draft) return;
     stopPolling();
+    setTxStep(3);
+    document.querySelector('.tx-status-line')?.classList.add('is-paid');
 
     const days = Math.max(1, parseInt(orderRow?.days || draft.days || 1, 10) || 1);
     const rawKey = String(orderRow?.key_code || '').trim();
@@ -3501,6 +3929,7 @@ txCreateOrderBtn?.addEventListener('click', async () => {
     };
 
     if (step1Box) step1Box.style.display = 'none';
+    setTxStep(2);
     if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = currentDraftOrder.order_id;
     if (qrisRobloxUsernameLabel) qrisRobloxUsernameLabel.textContent = robloxUsername;
     if (saweriaPayLinkBtn) saweriaPayLinkBtn.href = buildSaweriaPayUrl(currentDraftOrder);
@@ -3630,6 +4059,7 @@ async function resumePendingOrder() {
         txTotalLabel && (txTotalLabel.textContent = formatRp(pending.finalTotal));
         step1Box && (step1Box.style.display = 'none');
         qrisDanaBox?.classList.add('show');
+        setTxStep(2);
         txModalBackdrop?.classList.add('open');
     }
     handleOrderPaidConfirmed(result.row, pending);
