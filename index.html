@@ -1552,15 +1552,16 @@ html:not(.js-anim-off) body:not(.js-anim) .hm-title i { animation: sweep 5s line
 
     <div class="delivered-box" id="webDeliveredBox">
         <div class="delivered-header">
-            <h4 id="deliveredTitle">✓ Pembayaran Saweria Terdeteksi (PAID) — Key Tercatat</h4>
-            <span class="delivered-pill">1X REDEEM • GABISA REDEEM LAGI</span>
+            <h4 id="deliveredTitle">✓ Pembayaran Saweria Terdeteksi (PAID) — VIP Aktif Otomatis</h4>
+            <span class="delivered-pill">OTOMATIS AKTIF • TANPA REDEEM</span>
         </div>
         <div class="delivered-key-line" id="deliveredKeyCode">-</div>
         <div class="delivered-meta-text" id="deliveredMeta"></div>
+        <div class="delivered-meta-text mono" id="deliveredCountdown"></div>
         <div class="delivered-chips" id="deliveredChips"></div>
         <div class="actions">
             <button type="button" class="btn primary mi mi-copy" id="copyDeliveredKeyBtn">Salin Key</button>
-            <button type="button" class="btn ghost" id="activateDeliveredKeyBtn" disabled>Sudah Di-Redeem (Terkunci)</button>
+            <button type="button" class="btn ghost" id="activateDeliveredKeyBtn" disabled>Otomatis Aktif — Tanpa Redeem</button>
         </div>
     </div>
 </section>
@@ -1968,6 +1969,8 @@ const PAID_STATES = ['PAID', 'SETTLED', 'SUCCESS', 'COMPLETED', 'SUKSES'];
 let sessionPurchasedRecord = null;
 let sessionActiveOrder = null;
 const sessionUsedKeys = new Set();
+const autoRedeemCache = new Map();
+let liveExpiryTimerId = null;
 let pollTicks = 0;
 let manualReportPromptShown = false;
 
@@ -2381,6 +2384,52 @@ function formatDateTimeIndo(isoStr) {
 function formatClockNow() {
     const now = new Date();
     return now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatRemainingShort(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return (d > 0 ? `${d}d ` : '') + `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
+
+function stopLiveExpiryCountdown() {
+    if (liveExpiryTimerId) {
+        clearInterval(liveExpiryTimerId);
+        liveExpiryTimerId = null;
+    }
+}
+
+function startLiveExpiryCountdown(expiresAtIso, days) {
+    stopLiveExpiryCountdown();
+    const permanent = isPermanent(days);
+    const tick = () => {
+        const paidNow = document.getElementById('paidCountdown');
+        const delNow = document.getElementById('deliveredCountdown');
+        if (permanent) {
+            const permTxt = currentLang === 'en' ? 'Permanent' : 'Permanen';
+            if (paidNow) paidNow.textContent = permTxt;
+            if (delNow) delNow.textContent = (currentLang === 'en' ? 'Active time left: ' : 'Sisa waktu aktif: ') + permTxt;
+            return;
+        }
+        const endMs = new Date(expiresAtIso).getTime();
+        if (isNaN(endMs)) return;
+        const left = endMs - Date.now();
+        if (left <= 0) {
+            if (paidNow) paidNow.textContent = currentLang === 'en' ? 'Expired' : 'Kedaluwarsa';
+            if (delNow) delNow.textContent = currentLang === 'en' ? 'VIP expired.' : 'Masa aktif VIP habis.';
+            stopLiveExpiryCountdown();
+            return;
+        }
+        const txt = formatRemainingShort(left);
+        if (paidNow) paidNow.textContent = txt;
+        if (delNow) delNow.textContent = (currentLang === 'en' ? 'Active time left: ' : 'Sisa waktu aktif: ') + txt;
+    };
+    tick();
+    liveExpiryTimerId = setInterval(tick, 1000);
 }
 
 function isExpiredIso(expiresAtIso) {
@@ -3181,13 +3230,13 @@ function renderLastDeliveredBox() {
     codeEl.textContent = lastRec.key_code;
     const robLabel = lastRec.roblox_username ? ` • Roblox: ${lastRec.roblox_username}` : '';
     const statusLabel = lastRec.already_redeemed
-        ? '1X REDEEM (SUDAH DIPAKAI)'
-        : 'SIAP REDEEM DI HANX HUB (1X PAKAI)';
+        ? 'OTOMATIS AKTIF (TERIKAT USERNAME ROBLOX)'
+        : 'MENUNGGU AKTIVASI OTOMATIS';
     metaEl.textContent = `Order: ${lastRec.order_id}${robLabel} • Paket: ${planText(lastRec.days)} • Exp: ${expiryText(lastRec.days, lastRec.expires_at)} • Status: ${statusLabel}`;
     if (redeemBtn) {
         redeemBtn.disabled = Boolean(lastRec.already_redeemed);
         redeemBtn.textContent = lastRec.already_redeemed
-            ? 'Sudah Di-Redeem (Gabisa Redeem Lagi)'
+            ? 'Otomatis Aktif — Tanpa Redeem'
             : 'Redeem Sekarang';
     }
     box.classList.add('show');
@@ -3201,7 +3250,9 @@ function renderBuyerConfirmationBanner() {
 
     appendCsChatMessage(
         'bot',
-        `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${planText(activeOrd.days)} (${activeOrd.key_code || '-'}) siap di-redeem 1x di HANX HUB.`,
+        activeOrd.already_redeemed
+            ? `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${planText(activeOrd.days)} (${activeOrd.key_code || '-'}) OTOMATIS AKTIF untuk Roblox ${activeOrd.roblox_username || '-'} — tanpa redeem di Roblox, waktu langsung berjalan.`
+            : `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${planText(activeOrd.days)} (${activeOrd.key_code || '-'}) sedang diaktifkan otomatis untuk Roblox ${activeOrd.roblox_username || '-'}.`,
         formatClockNow()
     );
 }
@@ -3406,7 +3457,77 @@ async function fetchOrderStatusFromBackend(orderId, robloxUsername) {
     return { ok: true, status: 200, row: null };
 }
 
-function showPaidCard(orderRow, draft, keyCode) {
+async function autoRedeemOrderKey(orderRow, draft, keyCode, robloxUsername, days) {
+    if (!keyCode) return null;
+    const cleanKey = String(keyCode).trim().toUpperCase();
+    if (!cleanKey) return null;
+    const cached = autoRedeemCache.get(cleanKey);
+    if (cached) return cached;
+
+    const rowUsed = Boolean(orderRow && (orderRow.is_used === true || orderRow.is_used === 'true' || orderRow.redeemed_at || orderRow.activated_at));
+    if (rowUsed && orderRow.expires_at && !isExpiredIso(orderRow.expires_at)) {
+        const done = { ok: true, already: true, days: Number(orderRow.days) || days, expires_at: orderRow.expires_at, roblox_username: orderRow.roblox_username || robloxUsername };
+        autoRedeemCache.set(cleanKey, done);
+        return done;
+    }
+
+    const pending = (async () => {
+        for (let attempt = 1; attempt <= 2; attempt += 1) {
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_redeem_key`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_ANON_KEY,
+                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        p_key_code: cleanKey,
+                        p_roblox_username: robloxUsername || null,
+                        p_single_use: true
+                    })
+                });
+                const rpcRes = await res.json().catch(() => null);
+                if (res.ok && rpcRes && rpcRes.ok === true) {
+                    const safeDays = Math.max(1, parseInt(rpcRes.days || days || 1, 10) || 1);
+                    return {
+                        ok: true,
+                        days: safeDays,
+                        expires_at: rpcRes.expires_at || new Date(Date.now() + safeDays * 86400000).toISOString(),
+                        roblox_username: rpcRes.roblox_username || robloxUsername
+                    };
+                }
+                // Fallback: cek ulang baris order kalau ternyata sudah ter-redeem.
+                const fresh = await fetchOrderStatusFromBackend(orderRow?.order_id || draft?.order_id, robloxUsername);
+                if (fresh.ok && fresh.row) {
+                    const r = fresh.row;
+                    const usedNow = r.is_used === true || r.is_used === 'true' || !!r.redeemed_at || !!r.activated_at;
+                    if (usedNow && r.expires_at && !isExpiredIso(r.expires_at)) {
+                        return {
+                            ok: true,
+                            already: true,
+                            days: Math.max(1, parseInt(r.days || days || 1, 10) || 1),
+                            expires_at: r.expires_at,
+                            roblox_username: r.roblox_username || robloxUsername
+                        };
+                    }
+                }
+                if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 700));
+            } catch (_) {
+                if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 700));
+            }
+        }
+        return { ok: false, error: 'auto redeem gagal' };
+    })();
+
+    autoRedeemCache.set(cleanKey, pending);
+    const result = await pending;
+    if (result && result.ok) autoRedeemCache.set(cleanKey, result);
+    else autoRedeemCache.delete(cleanKey);
+    return result;
+}
+
+function showPaidCard(orderRow, draft, keyCode, autoActive) {
     if (!txResultBox) return;
     const days = Math.max(1, parseInt(orderRow?.days || draft.days || 1, 10) || 1);
     const robloxUsername = String(orderRow?.roblox_username || draft.roblox_username || '').trim();
@@ -3416,7 +3537,7 @@ function showPaidCard(orderRow, draft, keyCode) {
     const planLabel = planText(days);
     const keyBlock = keyCode
         ? `<div class="paid-key-box">
-                    <span class="paid-key-caption">SALIN KEY INI KE HANX HUB DI ROBLOX</span>
+                    <span class="paid-key-caption">${autoActive ? '✓ VIP OTOMATIS AKTIF — TANPA REDEEM DI ROBLOX' : 'SALIN KEY INI KE HANX HUB DI ROBLOX'}</span>
                     <div class="paid-key-hero" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
                 </div>
                 <div class="paid-actions-row">
@@ -3447,7 +3568,7 @@ function showPaidCard(orderRow, draft, keyCode) {
                 </div>
                 <div class="paid-receipt-body">
                     ${keyCode ? `<div class="paid-receipt-key">
-                        <span class="cap">${L('SALIN KEY INI KE HANX HUB DI ROBLOX', 'COPY THIS KEY INTO HANX HUB ON ROBLOX')}</span>
+                        <span class="cap">${autoActive ? L('✓ VIP OTOMATIS AKTIF — TANPA REDEEM DI ROBLOX', '✓ VIP AUTO-ACTIVATED — NO REDEEM ON ROBLOX') : L('SALIN KEY INI KE HANX HUB DI ROBLOX', 'COPY THIS KEY INTO HANX HUB ON ROBLOX')}</span>
                         <div class="val" id="paidHeroKeyText">${escapeHtml(keyCode)}</div>
                     </div>
                     <div class="paid-actions-row">
@@ -3470,6 +3591,8 @@ function showPaidCard(orderRow, draft, keyCode) {
                     <div class="paid-receipt-row total"><span>${L('TOTAL BAYAR', 'TOTAL PAID')}</span><b>${escapeHtml(formatRp(draft.finalTotal))}</b></div>
                     <div class="paid-receipt-row"><span>${L('METODE', 'METHOD')}</span><b>SAWERIA</b></div>
                     <div class="paid-receipt-row"><span>${L('USERNAME ROBLOX', 'ROBLOX USERNAME')}</span><b>${escapeHtml(robloxUsername)}</b></div>
+                    <div class="paid-receipt-row"><span>${L('STATUS VIP', 'VIP STATUS')}</span><b>${autoActive ? L('AKTIF OTOMATIS', 'AUTO-ACTIVATED') : L('MENUNGGU REDEEM', 'WAITING TO REDEEM')}</b></div>
+                    <div class="paid-receipt-row"><span>${L('SISA WAKTU', 'TIME LEFT')}</span><b id="paidCountdown">—</b></div>
                     <div class="paid-receipt-row"><span>${L('BERLAKU SAMPAI', 'VALID UNTIL')}</span><b>${escapeHtml(expiryText(days, expiresAt))}</b></div>
                 </div>
             </div>
@@ -3486,7 +3609,7 @@ function showPaidCard(orderRow, draft, keyCode) {
     });
 }
 
-function handleOrderPaidConfirmed(orderRow, draftSource) {
+async function handleOrderPaidConfirmed(orderRow, draftSource) {
     const draft = draftSource || currentDraftOrder;
     if (!draft) return;
     stopPolling();
@@ -3498,10 +3621,21 @@ function handleOrderPaidConfirmed(orderRow, draftSource) {
     const keyCode = rawKey && rawKey !== '-' ? rawKey.toUpperCase() : '';
     const robloxUsername = String(orderRow?.roblox_username || draft.roblox_username || '').trim();
     const nowIso = new Date().toISOString();
-    const expiresAt = (orderRow?.expires_at && !isExpiredIso(orderRow.expires_at))
+    let expiresAt = (orderRow?.expires_at && !isExpiredIso(orderRow.expires_at))
         ? orderRow.expires_at
         : new Date(Date.now() + days * 86400000).toISOString();
     const planLabel = planText(days);
+
+    let autoActive = false;
+    if (keyCode) {
+        setPollStatus('Status: PAID — mengaktifkan VIP otomatis...', 'var(--purple-bright)');
+        const autoRes = await autoRedeemOrderKey(orderRow, draft, keyCode, robloxUsername, days);
+        if (autoRes && autoRes.ok) {
+            autoActive = true;
+            if (autoRes.expires_at && !isExpiredIso(autoRes.expires_at)) expiresAt = autoRes.expires_at;
+            markKeyUsedInSession(keyCode);
+        }
+    }
 
     sessionActiveOrder = {
         order_id: draft.order_id,
@@ -3511,6 +3645,7 @@ function handleOrderPaidConfirmed(orderRow, draftSource) {
         amount: draft.finalTotal,
         status: 'PAID',
         key_code: keyCode,
+        already_redeemed: autoActive,
         expires_at: expiresAt
     };
 
@@ -3524,7 +3659,7 @@ function handleOrderPaidConfirmed(orderRow, draftSource) {
             discount_percent: draft.discountPercent,
             price: draft.finalTotal,
             method: 'SAWERIA',
-            already_redeemed: false,
+            already_redeemed: autoActive,
             activated_at: nowIso,
             expires_at: expiresAt
         };
@@ -3533,8 +3668,15 @@ function handleOrderPaidConfirmed(orderRow, draftSource) {
 
     renderBuyerConfirmationBanner();
     clearPendingOrder();
-    setPollStatus('Status: PAID — Pembayaran Saweria terkonfirmasi & key VIP siap dipakai di HANX HUB.', '#6ee7b7');
-    showPaidCard(orderRow, draft, keyCode);
+    if (autoActive) {
+        setPollStatus(`Status: PAID — VIP OTOMATIS AKTIF untuk ${robloxUsername || 'Username order'} • waktu langsung berjalan.`, '#6ee7b7');
+    } else if (keyCode) {
+        setPollStatus('Status: PAID — key siap. Salin key ke HANX HUB kalau aktivasi otomatis gagal.', '#fde68a');
+    } else {
+        setPollStatus('Status: PAID — Pembayaran Saweria terkonfirmasi, key sedang disiapkan.', '#6ee7b7');
+    }
+    showPaidCard(orderRow, draft, keyCode, autoActive);
+    if (keyCode && !isExpiredIso(expiresAt)) startLiveExpiryCountdown(expiresAt, days);
 }
 
 function askReportAfterTimeout() {
