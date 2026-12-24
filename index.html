@@ -48,6 +48,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); color-scheme: dark; }
 html, body { margin: 0; height: 100%; overflow: hidden; }
+html, body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 body {
     font-family: var(--f-body);
     color: var(--text);
@@ -56,6 +57,8 @@ body {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
 }
+input, textarea, select, [contenteditable="true"] { -webkit-user-select: text !important; user-select: text !important; -webkit-touch-callout: default; }
+img { -webkit-user-drag: none; user-drag: none; }
 body.menu-lock { overflow: hidden; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -4391,6 +4394,21 @@ document.addEventListener('visibilitychange', () => {
     syncLang(); updateDrawerCount(); onScroll();
 })();
 
+</script>
+<script>
+(() => {
+    const isTyping = (el) => !!(el && el.closest && el.closest('input, textarea, select, [contenteditable="true"]'));
+    document.addEventListener('contextmenu', (e) => { if (!isTyping(e.target)) e.preventDefault(); }, { capture: true });
+    document.addEventListener('dragstart', (e) => { if (!isTyping(e.target)) e.preventDefault(); }, { capture: true });
+    document.addEventListener('selectstart', (e) => { if (!isTyping(e.target)) e.preventDefault(); }, { capture: true });
+    document.addEventListener('mousedown', (e) => { if (!isTyping(e.target) && e.detail > 1) e.preventDefault(); }, { capture: true });
+    document.addEventListener('dblclick', (e) => { if (!isTyping(e.target)) e.preventDefault(); }, { capture: true });
+    document.addEventListener('copy', (e) => {
+        if (isTyping(e.target)) return;
+        const sel = window.getSelection && window.getSelection();
+        if (sel && String(sel).trim()) e.preventDefault();
+    }, { capture: true });
+})();
 </script>
 </body>
 </html>
