@@ -5122,13 +5122,13 @@ function notifyUnpaidOnReturn() {
         document.body.appendChild(root);
         root.querySelector('#pgMain').addEventListener('click', onMain);
         root.querySelector('#pgCheck').addEventListener('click', onCheck);
-        root.querySelector('#pgLater').addEventListener('click', () => {
+        root.querySelector('#pgLater').addEventListener('click', async () => {
             if (!state) return;
-            // [HANX PATCH] kalau flow (ads/payment) nyediain onLater, itu yang jalan dulu
-            // (dipakai buat reset progress claim), baru modal ditutup.
+            // Flow (ads/payment) can handle onLater first. Return true = keep the modal open.
             const fn = state.data && state.data.onLater;
-            if (typeof fn === 'function') { try { fn(); } catch (e) { console.warn('[gate]', e); } }
-            hide(state.kind);
+            let keepOpen = false;
+            if (typeof fn === 'function') { try { keepOpen = (await fn()) === true; } catch (e) { console.warn('[gate]', e); } }
+            if (!keepOpen) hide(state.kind);
         });
         return root;
     }
@@ -5200,14 +5200,13 @@ function notifyUnpaidOnReturn() {
                 'This window stays visible until the payment is confirmed (PAID) and the key is ready.'
             );
         }
-        // [HANX PATCH] "nanti aja" tetap ada, tapi buat ads itu artinya BATAL — klik ini
-        // nge-reset progress klaim ke 0 (lewat onLater di showAdsGate), teksnya jujur bilang gitu.
+        // "Nanti saja" untuk iklan = batalkan klaim dan reset progress ke 0 di server.
         const laterBtn = el('pgLater');
         laterBtn.style.display = '';
         laterBtn.disabled = false;
         laterBtn.textContent = state.kind === 'ads'
-            ? T('Nanti saja — progress direset ke awal', 'Not now — progress resets to the start')
-            : T('Nanti saja — sembunyikan dulu', 'Not now — hide for a moment');
+            ? T('Nanti saja — batalkan & reset ke 0', 'Not now — cancel & reset to 0')
+            : T('Nanti saja — sembunyikan dulu', 'Not now — hide for now');
     }
 
     function onMain() {
@@ -5733,19 +5732,40 @@ function notifyUnpaidOnReturn() {
         return `${base}${join}puid=${encodeURIComponent(token)}`;
     }
 
-    // [HANX PATCH] "nanti aja" di gate ads = batal beneran, bukan cuma sembunyiin modal.
-    // Token lama dibuang di client; progress server utk token itu gak dipakai lagi (klaim baru
-    // = tasks_done mulai dari 0 lagi di hanx_free_claim_start berikutnya).
-    function cancelClaim() {
+    async function cancelClaim() {
+        const en = document.documentElement.lang === 'en';
+        const need = Math.max(1, Number(lastTasksNeed) || 2);
+        const warning = en
+            ? `Cancel this claim?\n\nAd progress will be reset to 0. You will need to complete ${need} ads again from the start.`
+            : `Batalkan klaim ini?\n\nProgress iklan akan direset ke 0. Kamu harus menyelesaikan ${need} iklan lagi dari awal.`;
+        if (!window.confirm(warning)) return true;
+
+        const pending = readStore(localStorage, PENDING_KEY);
+        const token = pendingToken || (pending && pending.token) || '';
+        if (token) {
+            const r = await rpc('hanx_free_claim_cancel', { p_claim_token: token });
+            const d = r && r.data;
+            if (!r || !r.ok || !d || d.ok !== true) {
+                const why = d && d.error === 'already_completed'
+                    ? T('Klaim ini sudah selesai. Key kamu sedang diambil ulang...', 'This claim is already completed. Fetching your key again...')
+                    : T('Gagal mereset klaim di server. Coba lagi sebentar.', 'Failed to reset the claim on the server. Please try again.');
+                setMsg(why, 'err');
+                notify(why, 'err');
+                return true;
+            }
+        }
+
         stopPolling();
         flowOff();
         pendingToken = '';
         dropStore(localStorage, PENDING_KEY);
         clearCard();
         setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
-        setMsg(T('Klaim dibatalkan — progress iklan direset ke 0. Klik tombol untuk mulai ulang.', 'Claim cancelled — ad progress reset to 0. Press the button to start over.'), 'err');
-        notify(T(`Progress direset ke awal (0/${lastTasksNeed} iklan).`, `Progress reset to the start (0/${lastTasksNeed} ads).`), 'err');
+        setMsg(T('Klaim dibatalkan — progress iklan direset ke 0. Klik tombol untuk mulai dari awal.', 'Claim cancelled — ad progress reset to 0. Press the button to start from the start.'), 'err');
+        notify(T(`Progress direset ke awal (0/${need} iklan).`, `Progress reset to the start (0/${need} ads).`), 'err');
         lastToastedTasksDone = 0;
+        lastTasksNeed = need;
+        return false;
     }
 
     function showAdsGate(token, roblox) {
