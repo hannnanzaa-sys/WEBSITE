@@ -1320,6 +1320,23 @@ body.pg-lock .view-page { overflow: hidden; }
 .pg-later:hover { color: #d9d2f5; }
 @media (prefers-reduced-motion: reduce) { .pg-card { animation: none; } .pg-icon::before { animation-duration: 3s; } .pg-bar i { animation-duration: 3.5s; } }
 
+/* ========================= KEY HISTORY (riwayat key di Buy Key) ========================= */
+.key-history { margin-top: 18px; padding: 20px; border-radius: 20px; border: 1px solid rgba(196, 170, 255, .16); background: linear-gradient(180deg, rgba(22, 18, 48, .78), rgba(9, 8, 22, .8)); }
+.key-history[hidden] { display: none; }
+.kh-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.kh-head h4 { font-family: var(--f-display, inherit); font-size: 15px; letter-spacing: .02em; }
+.kh-pill { padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(52, 211, 153, .4); color: #6ee7b7; font-family: var(--f-mono, monospace); font-size: 10px; letter-spacing: .1em; }
+.kh-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.kh-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line, rgba(196, 170, 255, .14)); background: rgba(190, 160, 255, .05); }
+.kh-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kh-key { font-family: var(--f-mono, monospace); font-size: 14px; font-weight: 700; letter-spacing: .06em; color: #fff; word-break: break-all; }
+.kh-meta { font-size: 11.5px; color: var(--muted, #b9b3d0); line-height: 1.45; }
+.kh-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kh-badge { padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(52, 211, 153, .4); background: rgba(52, 211, 153, .08); color: #6ee7b7; font-family: var(--f-mono, monospace); font-size: 10px; letter-spacing: .08em; white-space: nowrap; }
+.kh-left { font-family: var(--f-mono, monospace); font-size: 10.5px; color: #c4b5fd; white-space: nowrap; }
+.kh-copy { padding: 8px 12px; font-size: 12px; }
+.kh-note { margin-top: 10px; font-size: 11px; line-height: 1.5; color: var(--faint, #8d87a8); }
+
 </style>
 </head>
 <body>
@@ -1821,6 +1838,15 @@ body.pg-lock .view-page { overflow: hidden; }
             <button type="button" class="btn primary mi mi-copy" id="copyDeliveredKeyBtn">Salin Key</button>
             <button type="button" class="btn ghost" id="activateDeliveredKeyBtn" disabled>Otomatis Aktif — Tanpa Redeem</button>
         </div>
+    </div>
+
+    <div class="key-history" id="keyHistoryBox" hidden>
+        <div class="kh-head">
+            <h4 id="khTitle">Riwayat Key Kamu</h4>
+            <span class="kh-pill" id="khCount"></span>
+        </div>
+        <ul class="kh-list" id="keyHistoryList"></ul>
+        <p class="kh-note" id="khNote">Hanya key yang sudah dibayar atau iklan selesai yang disimpan di perangkat ini. Key yang sudah kedaluwarsa dihapus otomatis dan tidak bisa dipakai lagi.</p>
     </div>
 </section>
 
@@ -2575,6 +2601,9 @@ function smoothScrollToBottom(el) {
 
 // Hitung mundur hanya tampilan. Cek status ke Supabase tetap jalan setelah habis.
 const PAY_WINDOW_MINUTES = 15;
+// Cache pending (order belum dibayar / klaim iklan belum selesai) hanya berlaku 15 menit.
+// Lewat dari itu dibersihkan otomatis dan tidak bisa dipakai lagi.
+const PENDING_ORDER_TTL_MS = PAY_WINDOW_MINUTES * 60000;
 let countdownId = null;
 
 function stopCountdown() {
@@ -3498,7 +3527,11 @@ function loadPendingOrder() {
         const raw = JSON.parse(localStorage.getItem(PENDING_ORDER_STORAGE) || 'null');
         if (!raw || !raw.order_id) return null;
         const age = Date.now() - new Date(raw.created_at || 0).getTime();
-        if (age > 3 * 86400000) return null;
+        if (!(age >= 0) || age > PENDING_ORDER_TTL_MS) {
+            // older than 15 minutes: clear the cache completely
+            clearPendingOrder();
+            return null;
+        }
         return raw;
     } catch (_) {
         return null;
@@ -3642,6 +3675,11 @@ async function checkPendingPayment(orderId, robloxUsername) {
     const st = String(result.row.status || '').toUpperCase();
     if (isPaidStatus(st)) return { paid: true, dead: false, row: result.row };
     if (['FAILED', 'EXPIRED', 'CANCELLED', 'BATAL'].includes(st)) return { paid: false, dead: true, row: result.row };
+    // 15-minute payment window: an unpaid order older than that is cleared from cache
+    const created = new Date(result.row.created_at || 0).getTime();
+    if (created && Date.now() - created > PENDING_ORDER_TTL_MS) {
+        return { paid: false, dead: true, expired: true, row: result.row };
+    }
     return { paid: false, dead: false, row: result.row };
 }
 
@@ -3699,8 +3737,12 @@ function showPaymentGate(draft) {
             window.hanxPendingGate?.hide('payment');
             clearPendingOrder();
             hanxToast(currentUiLang() === 'en'
-                ? `Order ${draft.order_id} is no longer active. Create a new order.`
-                : `Order ${draft.order_id} sudah tidak aktif. Buat order baru.`, 'err', 5200);
+                ? (r.expired
+                    ? `The 15-minute payment window for Order ${draft.order_id} is over. Create a new order.`
+                    : `Order ${draft.order_id} is no longer active. Create a new order.`)
+                : (r.expired
+                    ? `Waktu pembayaran 15 menit untuk Order ${draft.order_id} sudah habis. Buat order baru.`
+                    : `Order ${draft.order_id} sudah tidak aktif. Buat order baru.`), 'err', 5200);
             return true;
         }
         return false;
@@ -3823,19 +3865,12 @@ async function fetchOrderRow(url) {
     }
 }
 
-async function fetchOrderStatusFromBackend(orderId, robloxUsername) {
+async function fetchOrderStatusFromBackend(orderId, _robloxUsername) {
     if (!orderId) return { ok: false, status: 0, row: null };
-    const byId = await fetchOrderRow(`${SUPABASE_URL}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(orderId)}&select=order_id,roblox_username,days,amount,payment_method,status,is_used,key_code,expires_at,redeemed_at,activated_at,paid_at,created_at&limit=1`);
-    if (byId.row) return byId;
-    if (!byId.ok) return byId;
-
-    const name = String(robloxUsername || '').trim();
-    if (name) {
-        const byName = await fetchOrderRow(`${SUPABASE_URL}/rest/v1/hanx_orders?roblox_username=eq.${encodeURIComponent(name)}&select=order_id,roblox_username,days,amount,payment_method,status,is_used,key_code,expires_at,redeemed_at,activated_at,paid_at,created_at&order=created_at.desc&limit=1`);
-        if (byName.row) return byName;
-        if (!byName.ok) return byName;
-    }
-    return { ok: true, status: 200, row: null };
+    // Exact order id only. Never fall back to "latest order of this Roblox username":
+    // that made a new unpaid order inherit the status/key of an older PAID order
+    // (so buying again showed PAID without any payment).
+    return fetchOrderRow(`${SUPABASE_URL}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(orderId)}&select=order_id,roblox_username,days,amount,payment_method,status,is_used,key_code,expires_at,redeemed_at,activated_at,paid_at,created_at&limit=1`);
 }
 
 async function autoRedeemOrderKey(orderRow, draft, keyCode, robloxUsername, days) {
@@ -4046,6 +4081,12 @@ async function handleOrderPaidConfirmed(orderRow, draftSource) {
             expires_at: expiresAt
         };
         renderLastDeliveredBox();
+        if (!isExpiredIso(expiresAt)) {
+            // Paid key: save it into the Buy Key history list (only paid/ads keys are stored there).
+            try {
+                window.HANX_KEY_HISTORY?.add({ key: keyCode, order_id: draft.order_id, roblox: robloxUsername, days, expires_at: expiresAt, source: 'paid' });
+            } catch (_) {}
+        }
     }
 
     renderBuyerConfirmationBanner();
@@ -4351,7 +4392,7 @@ async function resumePendingOrder() {
         const age = Date.now() - new Date(pending.created_at || 0).getTime();
         const dead = result.ok && result.row && ['FAILED', 'EXPIRED', 'CANCELLED', 'BATAL'].includes(String(result.row.status || '').toUpperCase());
         if (dead) { window.hanxPendingGate?.hide('payment'); clearPendingOrder(); return; }
-        if (age >= 24 * 3600000) { clearPendingOrder(); return; }
+        if (age >= PENDING_ORDER_TTL_MS) { clearPendingOrder(); return; }
         // Only resume the gate when this tab is still inside the payment flow (e.g. reload
         // after closing the modal). Old leftover orders from earlier visits stay silent.
         if (isFlowActive()) showPaymentGate(pending);
@@ -4965,8 +5006,8 @@ function notifyUnpaidOnReturn() {
             el('pgKicker').textContent = T('MENUNGGU PEMBAYARAN', 'AWAITING PAYMENT');
             el('pgTitle').textContent = T('Pembayaran belum selesai', 'Payment not completed yet');
             el('pgText').textContent = T(
-                `Order ${d.orderId || '-'} masih menunggu pembayaran. Selesaikan pembayaran di Saweria, lalu halaman ini lanjut otomatis setelah status PAID masuk.`,
-                `Order ${d.orderId || '-'} is still waiting for payment. Finish the payment on Saweria, then this page continues automatically once the PAID status arrives.`
+                `Order ${d.orderId || '-'} masih menunggu pembayaran. Selesaikan pembayaran di Saweria dalam 15 menit, lalu halaman ini lanjut otomatis setelah status PAID masuk.`,
+                `Order ${d.orderId || '-'} is still waiting for payment. Finish the payment on Saweria within 15 minutes, then this page continues automatically once the PAID status arrives.`
             );
             fillMeta([
                 d.plan ? T('Paket: ', 'Plan: ') + d.plan : '',
@@ -5053,6 +5094,172 @@ function notifyUnpaidOnReturn() {
 </script>
 <script>
 // language: JavaScript, file: index.html (inline), target: static web page
+// Key History — daftar riwayat key di halaman Buy Key.
+// Rules: only keys that are already paid (or ads completed) are saved here. Expired keys are
+// never saved, and existing ones are removed automatically (local expiry + server check).
+(() => {
+    'use strict';
+    const STORE = 'hanx_key_history_v1';
+    const PAID = ['PAID', 'SETTLED', 'SUCCESS', 'COMPLETED', 'SUKSES'];
+    const PERM = (typeof PERMANENT_DAYS !== 'undefined') ? PERMANENT_DAYS : 9999;
+    const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'id');
+    const T = (id, en) => (lang() === 'en' ? en : id);
+    const isPerm = (d) => Number(d) >= PERM;
+    const isExpiredRec = (r) => {
+        if (!r) return true;
+        if (isPerm(r.days)) return false;
+        const t = r.expires_at ? new Date(r.expires_at).getTime() : 0;
+        return !t || t <= Date.now();
+    };
+    const read = () => { try { const a = JSON.parse(localStorage.getItem(STORE) || '[]'); return Array.isArray(a) ? a : []; } catch { return []; } };
+    const write = (a) => { try { localStorage.setItem(STORE, JSON.stringify(a)); } catch {} };
+    const clean = (a) => (Array.isArray(a) ? a : []).filter((r) => r && r.key && !isExpiredRec(r));
+
+    const fmtDate = (iso) => { try { return new Date(iso).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' }); } catch { return iso || '-'; } };
+    const fmtLeft = (ms) => {
+        const t = Math.max(0, Math.floor(ms / 1000));
+        const d = Math.floor(t / 86400), h = Math.floor((t % 86400) / 3600), m = Math.floor((t % 3600) / 60);
+        if (lang() === 'en') return d ? `${d}d ${h}h` : (h ? `${h}h ${m}m` : `${m}m`);
+        return d ? `${d} hari ${h} jam` : (h ? `${h} jam ${m} mnt` : `${m} mnt`);
+    };
+
+    function add(rec) {
+        if (!rec || !rec.key) return;
+        const key = String(rec.key).trim().toUpperCase();
+        if (!key || key === '-') return;
+        const days = Math.max(1, parseInt(rec.days || 1, 10) || 1);
+        const item = {
+            key,
+            order_id: rec.order_id || '',
+            roblox: rec.roblox || '',
+            days,
+            expires_at: isPerm(days) ? null : (rec.expires_at || null),
+            source: rec.source === 'ads' ? 'ads' : 'paid',
+            saved_at: Date.now()
+        };
+        if (isExpiredRec(item)) return; // expired keys are never saved
+        let list = clean(read()).filter((r) => String(r.key || '').toUpperCase() !== key);
+        list.unshift(item);
+        if (list.length > 20) list = list.slice(0, 20);
+        write(list);
+        render();
+    }
+
+    // Server check: keep only keys that still exist, are PAID and not expired. Offline = keep local.
+    async function verify(item) {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_check_key`, {
+                method: 'POST',
+                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ p_key_code: item.key })
+            });
+            if (!res.ok) return true;
+            const d = await res.json().catch(() => null);
+            if (!d || d.ok !== true) return true;
+            if (d.found !== true || !d.row) return false;
+            if (!PAID.includes(String(d.row.status || '').toUpperCase())) return false;
+            const days = Math.max(1, parseInt(d.row.days || item.days || 1, 10) || 1);
+            if (isPerm(days)) return true;
+            const exp = d.row.expires_at ? new Date(d.row.expires_at).getTime() : 0;
+            return exp > Date.now();
+        } catch { return true; }
+    }
+
+    let refreshing = false;
+    async function refresh() {
+        if (refreshing) return;
+        refreshing = true;
+        try {
+            const list = clean(read());
+            write(list);
+            if (list.length) {
+                const checks = await Promise.all(list.map((it) => verify(it)));
+                const kept = list.filter((_, i) => checks[i]);
+                if (kept.length !== list.length) write(kept);
+            }
+        } finally {
+            refreshing = false;
+            render();
+        }
+    }
+
+    function render() {
+        const box = document.getElementById('keyHistoryBox');
+        const ul = document.getElementById('keyHistoryList');
+        if (!box || !ul) return;
+        const list = clean(read());
+        write(list);
+        box.hidden = list.length === 0;
+        const cnt = document.getElementById('khCount');
+        if (cnt) cnt.textContent = list.length ? T(`${list.length} aktif`, `${list.length} active`) : '';
+        const title = document.getElementById('khTitle');
+        if (title) title.textContent = T('Riwayat Key Kamu', 'Your Key History');
+        const note = document.getElementById('khNote');
+        if (note) note.textContent = T(
+            'Hanya key yang sudah dibayar atau iklan selesai yang disimpan di perangkat ini. Key yang sudah kedaluwarsa dihapus otomatis dan tidak bisa dipakai lagi.',
+            'Only keys that are already paid or completed via ads are saved on this device. Expired keys are removed automatically and cannot be used again.'
+        );
+        ul.innerHTML = '';
+        list.forEach((it) => {
+            const li = document.createElement('li');
+            li.className = 'kh-item';
+            const main = document.createElement('div'); main.className = 'kh-main';
+            const keyEl = document.createElement('span'); keyEl.className = 'kh-key'; keyEl.textContent = it.key;
+            const metaEl = document.createElement('span'); metaEl.className = 'kh-meta';
+            const planTxt = (typeof planText === 'function') ? planText(it.days) : `${it.days}`;
+            const srcTxt = it.source === 'ads' ? T('Iklan', 'Ads') : T('Pembayaran', 'Payment');
+            const expTxt = isPerm(it.days) ? T('Permanen', 'Lifetime') : T(`Berlaku sampai ${fmtDate(it.expires_at)}`, `Valid until ${fmtDate(it.expires_at)}`);
+            metaEl.textContent = [it.roblox ? `Roblox: ${it.roblox}` : '', planTxt, srcTxt, expTxt].filter(Boolean).join(' • ');
+            main.appendChild(keyEl); main.appendChild(metaEl);
+            const side = document.createElement('div'); side.className = 'kh-side';
+            const badge = document.createElement('span'); badge.className = 'kh-badge'; badge.textContent = '● ' + T('AKTIF', 'ACTIVE');
+            const left = document.createElement('span'); left.className = 'kh-left';
+            if (isPerm(it.days)) left.textContent = '';
+            else {
+                const ms = new Date(it.expires_at).getTime() - Date.now();
+                left.textContent = ms > 0 ? T(`Sisa ${fmtLeft(ms)}`, `${fmtLeft(ms)} left`) : '';
+            }
+            const copyBtn = document.createElement('button');
+            copyBtn.type = 'button'; copyBtn.className = 'btn ghost kh-copy'; copyBtn.textContent = T('Salin', 'Copy');
+            copyBtn.addEventListener('click', async () => {
+                const old = copyBtn.textContent;
+                try {
+                    await navigator.clipboard.writeText(it.key);
+                    copyBtn.textContent = T('Tersalin ✓', 'Copied ✓');
+                } catch (_) {
+                    copyBtn.textContent = T('Gagal salin', 'Copy failed');
+                }
+                setTimeout(() => { copyBtn.textContent = old; }, 1500);
+            });
+            side.appendChild(badge); side.appendChild(left); side.appendChild(copyBtn);
+            li.appendChild(main); li.appendChild(side);
+            ul.appendChild(li);
+        });
+    }
+
+    // Re-render on language switch, and refresh when Buy Key opens / tab returns.
+    new MutationObserver(() => render()).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    if (typeof setActiveView === 'function' && !setActiveView.__hanxHistoryWrapped) {
+        const orig = setActiveView;
+        const wrapped = function (name, ...rest) {
+            const out = orig.call(this, name, ...rest);
+            if (name === 'buy') setTimeout(() => { render(); refresh(); }, 120);
+            return out;
+        };
+        wrapped.__hanxHistoryWrapped = true;
+        window.setActiveView = wrapped;
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+    setInterval(() => { render(); }, 30000);
+    setInterval(() => { refresh(); }, 120000);
+
+    window.HANX_KEY_HISTORY = { add, refresh, render };
+    render();
+    refresh();
+})();
+</script>
+<script>
+// language: JavaScript, file: index.html (inline), target: static web page
 // Free Key via Ads — server-side flow (Supabase RPC + LootLabs postback).
 //   1. rpc hanx_free_claim_start   -> claim token (1 key / 24h per Roblox username + device)
 //   2. open LOOTLABS_AD_URL + "&puid=<token>" in a new tab
@@ -5065,7 +5272,9 @@ function notifyUnpaidOnReturn() {
     // Ganti dengan link publisher LootLabs kamu (boleh tanpa &puid, script menambahkannya).
     const LOOTLABS_AD_URL = 'https://loot-link.com/s?mz6qfAVm&data=fqPK8Ezv4%2B%2BexbFHXYv1rw27j%2BecslF16M2Iu2lQays%3D';
     const POLL_MS = 3000;
-    const MAX_POLL_MS = 20 * 60 * 1000;
+    // Unfinished claim is only detected for 15 minutes; after that its cache is cleared.
+    const PENDING_TTL_MS = 15 * 60 * 1000;
+    const MAX_POLL_MS = PENDING_TTL_MS;
     const PENDING_KEY = 'hanx_free_pending_v2';
     const LAST_KEY = 'hanx_free_last_v2';
     const DEVICE_KEY = 'hanx_device_v1';
@@ -5098,6 +5307,12 @@ function notifyUnpaidOnReturn() {
     const flowOn = () => { try { sessionStorage.setItem('hanx_flow_active', '1'); } catch {} };
     const flowOff = () => { try { sessionStorage.removeItem('hanx_flow_active'); } catch {} };
     const flowActive = () => { try { return sessionStorage.getItem('hanx_flow_active') === '1'; } catch { return false; } };
+    const pendingFresh = (p) => !!(p && p.token && p.at && (Date.now() - p.at) < PENDING_TTL_MS);
+    const dropPending = () => {
+        dropStore(localStorage, PENDING_KEY);
+        flowOff();
+        try { window.hanxPendingGate?.hide('ads'); } catch {}
+    };
     const writeStore = (store, key, value) => { try { store.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
     const dropStore = (store, key) => { try { store.removeItem(key); } catch {} };
 
@@ -5152,6 +5367,8 @@ function notifyUnpaidOnReturn() {
         pendingToken = '';
         activeKey = String(data.key_code || '').trim().toUpperCase();
         dropStore(localStorage, PENDING_KEY);
+        // Ads-completed key: save it into the Buy Key history list (only paid/ads keys are stored).
+        try { window.HANX_KEY_HISTORY?.add({ key: activeKey, order_id: data.order_id || '', roblox: data.roblox_username || '', days: data.days || 1, expires_at: data.expires_at, source: 'ads' }); } catch {}
 
         $('freeKeyCode').textContent = data.key_code || '-';
         $('freeKeyMeta').textContent = T(
@@ -5223,10 +5440,10 @@ function notifyUnpaidOnReturn() {
         }
     }
 
-    function startPolling(token) {
+    function startPolling(token, deadlineAt) {
         stopPolling();
         pendingToken = token;
-        pollDeadline = Date.now() + MAX_POLL_MS;
+        pollDeadline = (deadlineAt && deadlineAt > Date.now()) ? deadlineAt : (Date.now() + MAX_POLL_MS);
         const tick = async () => {
             if (!pendingToken || pollBusy) return;
             if (Date.now() > pollDeadline) {
@@ -5310,7 +5527,7 @@ function notifyUnpaidOnReturn() {
     }
 
     function openAd(token, roblox) {
-        writeStore(localStorage, PENDING_KEY, { token, roblox });
+        writeStore(localStorage, PENDING_KEY, { token, roblox, at: Date.now() });
         flowOn();
         clearCard();
         const url = adUrlFor(token);
@@ -5335,8 +5552,11 @@ function notifyUnpaidOnReturn() {
 
         const pending = readStore(localStorage, PENDING_KEY);
         if (pending && pending.token) {
-            openAd(pending.token, pending.roblox || input.value.trim());
-            return;
+            if (pendingFresh(pending)) {
+                openAd(pending.token, pending.roblox || input.value.trim());
+                return;
+            }
+            dropPending(); // older than 15 minutes: clear cache, never reuse it
         }
 
         const roblox = input.value.trim();
@@ -5410,10 +5630,14 @@ function notifyUnpaidOnReturn() {
         }
         const pending = readStore(localStorage, PENDING_KEY);
         if (pending && pending.token) {
+            if (!pendingFresh(pending)) {
+                dropPending(); // older than 15 minutes: clear cache completely
+                return;
+            }
             input.value = pending.roblox || '';
             setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
             setMsg(T('Misi belum selesai — selesaikan iklan di tab iklan lalu klik CLAIM REWARD. Key muncul otomatis di sini.', 'Mission not complete yet — finish the ad in the ad tab, then click CLAIM REWARD. The key appears here automatically.'));
-            startPolling(pending.token);
+            startPolling(pending.token, pending.at + PENDING_TTL_MS);
             // Only resume the gate when this tab is still inside the ad flow (e.g. reload after
             // opening the ad). Old leftover claims from earlier visits stay silent.
             if (flowActive()) showAdsGate(pending.token, pending.roblox || input.value.trim());
@@ -5446,7 +5670,7 @@ function notifyUnpaidOnReturn() {
             if (hiddenAt && Date.now() - hiddenAt > 1500) {
                 const pendingNow = readStore(localStorage, PENDING_KEY);
                 setTimeout(() => {
-                    if (flowActive() && pendingToken && pollTimer && pendingNow && pendingNow.token) {
+                    if (flowActive() && pendingToken && pollTimer && pendingFresh(pendingNow)) {
                         showAdsGate(pendingNow.token, pendingNow.roblox || input.value.trim());
                     }
                 }, 1800);
