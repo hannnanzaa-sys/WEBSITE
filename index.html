@@ -5079,8 +5079,8 @@ function notifyUnpaidOnReturn() {
             el('pgKicker').textContent = T('MENUNGGU VERIFIKASI IKLAN', 'AWAITING AD VERIFICATION');
             el('pgTitle').textContent = T('Verifikasi iklan belum selesai', 'Ad verification not finished yet');
             el('pgText').textContent = T(
-                'Selesaikan iklan di tab LootLabs lalu klik CLAIM REWARD. Key gratis kamu muncul otomatis di sini setelah server menerima konfirmasi iklan.',
-                'Finish the ad in the LootLabs tab and click CLAIM REWARD. Your free key appears here automatically once the server receives the ad confirmation.'
+                'Selesaikan SEMUA iklan di tab LootLabs lalu klik CLAIM REWARD. Key gratis kamu baru muncul di sini setelah semua iklan terverifikasi server.',
+                'Finish ALL ads in the LootLabs tab and click CLAIM REWARD. Your free key appears here only after every ad is verified by the server.'
             );
             fillMeta([
                 d.roblox ? T('Roblox: ', 'Roblox: ') + d.roblox : '',
@@ -5586,7 +5586,12 @@ function notifyUnpaidOnReturn() {
                 return;
             }
             const left = Math.max(0, Number(d.expires_in_seconds) || 0) * 1000;
-            setMsg(T(
+            const tasksDone = Math.max(0, Number(d.tasks_done) || 0);
+            const tasksNeed = Math.max(0, Number(d.tasks_required) || 0);
+            const progress = tasksNeed > 1
+                ? T(`Iklan terverifikasi ${Math.min(tasksDone, tasksNeed)}/${tasksNeed}. `, `Ads verified ${Math.min(tasksDone, tasksNeed)}/${tasksNeed}. `)
+                : '';
+            setMsg(progress + T(
                 `Misi belum selesai — selesaikan iklan di tab iklan lalu klik CLAIM REWARD. Sisa waktu klaim ${fmtClock(left)}.`,
                 `Mission not complete yet — finish the ad in the ad tab, then click CLAIM REWARD. Claim time left ${fmtClock(left)}.`
             ));
