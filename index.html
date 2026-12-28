@@ -4788,6 +4788,8 @@ function notifyUnpaidOnReturn() {
     let pollDeadline = 0;
     let pendingToken = '';
     let countdownTimer = 0;
+    let activeKey = '';
+    let keyVerifyTimer = 0;
 
     const setMsg = (text, tone) => { msg.textContent = text || ''; msg.className = 'free-msg' + (tone ? ' ' + tone : ''); };
     const setBtn = (label, disabled) => { btn.textContent = label; btn.disabled = !!disabled; };
@@ -4842,7 +4844,9 @@ function notifyUnpaidOnReturn() {
     function renderKey(data) {
         stopPolling();
         clearInterval(countdownTimer);
+        clearInterval(keyVerifyTimer);
         pendingToken = '';
+        activeKey = String(data.key_code || '').trim().toUpperCase();
         dropStore(localStorage, PENDING_KEY);
 
         $('freeKeyCode').textContent = data.key_code || '-';
@@ -4855,8 +4859,7 @@ function notifyUnpaidOnReturn() {
         const tick = () => {
             const left = new Date(data.expires_at).getTime() - Date.now();
             if (!(left > 0)) {
-                cd.textContent = T('Key sudah kedaluwarsa — klaim key gratis baru', 'Key expired — claim a new free key');
-                clearInterval(countdownTimer);
+                dropActiveKey(T('Key sudah kedaluwarsa — klaim key gratis baru.', 'Key expired — claim a new free key.'));
                 setBtn(T('Klaim Key Gratis Baru', 'Claim New Free Key'), false);
                 return;
             }
@@ -4868,6 +4871,7 @@ function notifyUnpaidOnReturn() {
         result.classList.add('show');
         setBtn(T('Key Gratis Aktif ✓', 'Free Key Active ✓'), true);
         try { result.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
+        keyVerifyTimer = setInterval(verifyActiveKey, 45000);
     }
 
     function clearCard() {
@@ -4876,6 +4880,41 @@ function notifyUnpaidOnReturn() {
         $('freeKeyCode').textContent = '-';
         $('freeKeyMeta').textContent = '';
         $('freeKeyCountdown').textContent = '—';
+    }
+
+    // Server is the source of truth: when a key is deleted from hanx_orders (or expired),
+    // it must disappear from the page and stop being shown as active.
+    async function keyAliveOnServer(code) {
+        const r = await rpc('hanx_check_key', { p_key_code: code });
+        if (!r.ok || !r.data) return null; // offline / server error: keep current state
+        const d = r.data;
+        if (d.ok !== true || d.found !== true || !d.row) return false;
+        const paid = ['PAID', 'SETTLED', 'SUCCESS', 'COMPLETED', 'SUKSES'].includes(String(d.row.status || '').toUpperCase());
+        const exp = d.row.expires_at ? new Date(d.row.expires_at).getTime() : 0;
+        return paid && exp > Date.now();
+    }
+
+    function dropActiveKey(message) {
+        clearInterval(keyVerifyTimer); keyVerifyTimer = 0;
+        clearInterval(countdownTimer);
+        activeKey = '';
+        stopPolling();
+        pendingToken = '';
+        dropStore(localStorage, LAST_KEY);
+        dropStore(localStorage, PENDING_KEY);
+        clearCard();
+        setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
+        if (message) setMsg(message, 'err');
+    }
+
+    async function verifyActiveKey() {
+        if (!activeKey) return;
+        const code = activeKey;
+        const alive = await keyAliveOnServer(code);
+        if (alive === false && activeKey === code) {
+            dropActiveKey(T('Key gratis ini sudah tidak berlaku (dihapus admin atau kedaluwarsa). Klaim key baru untuk dapat VIP lagi.', 'This free key is no longer valid (removed by admin or expired). Claim a new key to get VIP again.'));
+            notify(T('Key gratis sudah tidak aktif.', 'Free key is no longer active.'), 'err');
+        }
     }
 
     function startPolling(token) {
@@ -5026,12 +5065,16 @@ function notifyUnpaidOnReturn() {
         setTimeout(() => { $('ckForm')?.requestSubmit(); }, 450);
     });
 
-    function restore() {
+    async function restore() {
         const last = readStore(localStorage, LAST_KEY);
         if (last && last.key_code && last.expires_at) {
             if (new Date(last.expires_at).getTime() > Date.now()) {
-                renderKey(last);
-                return;
+                const alive = await keyAliveOnServer(last.key_code);
+                if (alive !== false) {
+                    renderKey(last);
+                    return;
+                }
+                setMsg(T('Key gratis sebelumnya sudah tidak berlaku (dihapus admin atau kedaluwarsa). Klaim key baru untuk dapat VIP lagi.', 'The previous free key is no longer valid (removed by admin or expired). Claim a new key to get VIP again.'), 'err');
             }
             dropStore(localStorage, LAST_KEY);
         }
@@ -5064,6 +5107,7 @@ function notifyUnpaidOnReturn() {
     let hiddenAt = 0;
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+        if (document.visibilityState === 'visible' && activeKey) verifyActiveKey();
         if (document.visibilityState === 'visible' && pendingToken && pollTimer) {
             const pending = readStore(localStorage, PENDING_KEY);
             if (pending && pending.token) startPolling(pending.token);
