@@ -5897,6 +5897,22 @@ function notifyUnpaidOnReturn() {
     });
 
     async function restore() {
+        // An unfinished claim always wins over an old active key: the tab that just came back
+        // from LootLabs must resume its waiting gate, even if another tab saved a key earlier.
+        const pending = readStore(localStorage, PENDING_KEY);
+        if (pending && pending.token) {
+            if (pendingFresh(pending)) {
+                input.value = pending.roblox || '';
+                setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
+                setMsg(T('Misi belum selesai — selesaikan 2 iklan di tab iklan lalu klik CLAIM REWARD. Lanjutkan tahap berikutnya lewat tombol di kotak tunggu. Key muncul otomatis setelah 2/2 tahap selesai.', 'Mission not complete yet — finish 2 ads in the ad tab, then click CLAIM REWARD. Continue the next stage with the button in the waiting box. The key appears automatically after 2/2 stages are done.'));
+                startPolling(pending.token, pending.at + PENDING_TTL_MS);
+                // Resume the waiting gate for any unfinished claim (fresh < 15 min), including the tab
+                // that just came back from LootLabs. The gate updates itself from the poll ticks.
+                showAdsGate(pending.token, pending.roblox || input.value.trim());
+                return;
+            }
+            dropPending(); // older than 15 minutes: clear cache completely
+        }
         const last = readStore(localStorage, LAST_KEY);
         if (last && last.key_code && last.expires_at) {
             if (new Date(last.expires_at).getTime() > Date.now()) {
@@ -5908,20 +5924,6 @@ function notifyUnpaidOnReturn() {
                 setMsg(T('Key gratis sebelumnya sudah tidak berlaku (dihapus admin atau kedaluwarsa). Klaim key baru untuk dapat VIP lagi.', 'The previous free key is no longer valid (removed by admin or expired). Claim a new key to get VIP again.'), 'err');
             }
             dropStore(localStorage, LAST_KEY);
-        }
-        const pending = readStore(localStorage, PENDING_KEY);
-        if (pending && pending.token) {
-            if (!pendingFresh(pending)) {
-                dropPending(); // older than 15 minutes: clear cache completely
-                return;
-            }
-            input.value = pending.roblox || '';
-            setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
-            setMsg(T('Misi belum selesai — selesaikan 2 iklan di tab iklan lalu klik CLAIM REWARD. Lanjutkan tahap berikutnya lewat tombol di kotak tunggu. Key muncul otomatis setelah 2/2 tahap selesai.', 'Mission not complete yet — finish 2 ads in the ad tab, then click CLAIM REWARD. Continue the next stage with the button in the waiting box. The key appears automatically after 2/2 stages are done.'));
-            startPolling(pending.token, pending.at + PENDING_TTL_MS);
-            // Resume the waiting gate for any unfinished claim (fresh < 15 min), including the tab
-            // that just came back from LootLabs. The gate updates itself from the poll ticks.
-            showAdsGate(pending.token, pending.roblox || input.value.trim());
         }
     }
 
@@ -6325,4 +6327,3 @@ function notifyUnpaidOnReturn() {
 </script>
 </body>
 </html>
-
