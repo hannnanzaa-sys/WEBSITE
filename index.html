@@ -1293,6 +1293,33 @@ body.has-cursor .glow-cursor { opacity: 1; }
     .stat.stat-hero { grid-column: auto; }
 }
 
+/* ========================= PENDING GATE (verifikasi iklan / pembayaran) ========================= */
+.pg-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(3, 2, 9, .86); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .25s, visibility 0s linear .25s; }
+.pg-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s, visibility 0s; }
+body:has(.pg-backdrop.open) .bg-art, body:has(.pg-backdrop.open) .glow-cursor { display: none; }
+body.pg-lock .view-page { overflow: hidden; }
+.pg-card { position: relative; width: min(440px, 100%); max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding: 28px 24px 20px; border-radius: 26px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; background: radial-gradient(420px 200px at 50% -10%, rgba(139, 92, 246, .3), transparent 70%), linear-gradient(170deg, rgba(20, 14, 46, .98), rgba(6, 5, 16, .99)); border: 1px solid rgba(196, 170, 255, .22); box-shadow: 0 40px 90px -20px #000, 0 0 70px -24px var(--glow, rgba(168, 85, 247, .6)); animation: pgIn .35s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes pgIn { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+.pg-icon { position: relative; width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, rgba(124, 58, 237, .35), rgba(56, 189, 248, .2)); border: 1px solid rgba(196, 170, 255, .32); }
+.pg-icon svg { width: 30px; height: 30px; fill: none; stroke: #e9d5ff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pg-icon::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; border: 2px solid transparent; border-top-color: #a855f7; border-right-color: #38bdf8; animation: pgSpin 1.4s linear infinite; }
+@keyframes pgSpin { to { transform: rotate(360deg); } }
+.pg-kicker { margin-top: 6px; font-family: var(--f-mono, monospace); font-size: 10px; letter-spacing: .16em; color: #c4b5fd; text-transform: uppercase; }
+.pg-title { font-family: var(--f-display, inherit); font-size: clamp(20px, 5vw, 24px); font-weight: 700; line-height: 1.2; color: #fff; }
+.pg-text { font-size: 13.5px; line-height: 1.6; color: var(--muted, #b9b3d0); max-width: 34ch; }
+.pg-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.pg-meta span { padding: 5px 10px; border-radius: 999px; border: 1px solid rgba(196, 170, 255, .18); background: rgba(139, 92, 246, .1); font-family: var(--f-mono, monospace); font-size: 10.5px; letter-spacing: .04em; color: #d9d2f5; word-break: break-word; }
+.pg-bar { position: relative; width: 100%; height: 4px; border-radius: 999px; overflow: hidden; background: rgba(196, 170, 255, .12); margin: 4px 0 2px; }
+.pg-bar i { position: absolute; inset: 0; width: 40%; border-radius: 999px; background: linear-gradient(90deg, #7c3aed, #a855f7, #38bdf8); animation: pgSlide 1.8s ease-in-out infinite; }
+@keyframes pgSlide { 0% { transform: translateX(-110%); } 100% { transform: translateX(280%); } }
+.pg-actions { width: 100%; display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+.pg-actions .btn { width: 100%; display: flex; justify-content: center; padding: 13px 16px; font-size: 14px; font-weight: 700; }
+.pg-flash { min-height: 16px; font-size: 11.5px; color: #fde68a; }
+.pg-note { font-size: 11.5px; line-height: 1.5; color: var(--faint, #8d87a8); }
+.pg-later { margin-top: 2px; background: none; border: 0; padding: 4px 8px; font-size: 11.5px; color: var(--faint, #8d87a8); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pg-later:hover { color: #d9d2f5; }
+@media (prefers-reduced-motion: reduce) { .pg-card { animation: none; } .pg-icon::before { animation-duration: 3s; } .pg-bar i { animation-duration: 3.5s; } }
+
 </style>
 </head>
 <body>
@@ -3537,6 +3564,7 @@ function buildSaweriaPayUrl(draft) {
 function openTransactionModal(days) {
     forcePlayAudio();
     stopPolling();
+    window.hanxPendingGate?.hide('payment');
     const calc = calculatePricing(days);
     const orderId = generateOrderId();
     currentDraftOrder = {
@@ -3589,10 +3617,92 @@ function closeTransactionModal() {
     setUIBusy(false);
     const draft = currentDraftOrder;
     if (draft && draft.pendingOnServer && !(sessionActiveOrder && isPaidStatus(sessionActiveOrder.status))) {
-        hanxToast(currentLang === 'en'
-            ? `Payment not completed yet — Order ${draft.order_id} is still waiting for payment.`
-            : `Pembayaran belum selesai — Order ${draft.order_id} masih menunggu pembayaran.`, 'warn', 5200);
+        showPaymentGate(draft);
     }
+}
+
+// ---- Pending gate (payment): centered modal that stays until the order is PAID ----
+function currentUiLang() {
+    return document.documentElement.lang === 'en' ? 'en' : 'id';
+}
+
+async function checkPendingPayment(orderId, robloxUsername) {
+    const result = await fetchOrderStatusFromBackend(orderId, robloxUsername);
+    if (!result.ok || !result.row) return { paid: false, dead: false, row: null };
+    const st = String(result.row.status || '').toUpperCase();
+    if (isPaidStatus(st)) return { paid: true, dead: false, row: result.row };
+    if (['FAILED', 'EXPIRED', 'CANCELLED', 'BATAL'].includes(st)) return { paid: false, dead: true, row: result.row };
+    return { paid: false, dead: false, row: result.row };
+}
+
+function openPaidModalFor(orderRow, draft) {
+    window.hanxPendingGate?.hide('payment');
+    if (txResultBox) {
+        txOrderIdLabel && (txOrderIdLabel.textContent = draft.order_id);
+        txPlanLabel && (txPlanLabel.textContent = planText(draft.days));
+        txTotalLabel && (txTotalLabel.textContent = formatRp(draft.finalTotal));
+        step1Box && (step1Box.style.display = 'none');
+        qrisDanaBox?.classList.add('show');
+        setTxStep(2);
+        txModalBackdrop?.classList.add('open');
+        setUIBusy(true);
+    }
+    handleOrderPaidConfirmed(orderRow, draft);
+}
+
+function reopenPendingPaymentModal(draft) {
+    if (!draft) return;
+    window.hanxPendingGate?.hide('payment');
+    currentDraftOrder = draft;
+    draft.pendingOnServer = true;
+    if (txOrderIdLabel) txOrderIdLabel.textContent = draft.order_id;
+    if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = draft.order_id;
+    if (txPlanLabel) txPlanLabel.textContent = planText(draft.days);
+    if (txNormalLabel) txNormalLabel.textContent = formatRp(draft.normalTotal || draft.finalTotal);
+    if (txTotalLabel) txTotalLabel.textContent = formatRp(draft.finalTotal);
+    if (qrisPayAmount) qrisPayAmount.textContent = formatRp(draft.finalTotal);
+    if (qrisRobloxUsernameLabel) qrisRobloxUsernameLabel.textContent = draft.roblox_username || '-';
+    if (saweriaPayLinkBtn) saweriaPayLinkBtn.href = buildSaweriaPayUrl(draft);
+    if (step1Box) step1Box.style.display = 'none';
+    qrisDanaBox?.classList.add('show');
+    if (txResultBox) { txResultBox.className = 'tx-result'; txResultBox.innerHTML = ''; }
+    setTxStep(2);
+    showPayExpired(false);
+    document.querySelector('.tx-status-line')?.classList.remove('is-paid');
+    setPollStatus('Status: PENDING — Tempel Order ID di pesan Saweria & tunggu konfirmasi PAID...', 'var(--purple-bright)');
+    txModalBackdrop?.classList.add('open');
+    setUIBusy(true);
+    const modalScroll = document.querySelector('.tx-modal');
+    if (modalScroll) modalScroll.scrollTop = 0;
+    pollTicks = 0;
+    manualReportPromptShown = false;
+    startRealtimeAndPolling(draft.order_id);
+    startCountdown();
+}
+
+function showPaymentGate(draft) {
+    const gate = window.hanxPendingGate;
+    if (!gate || !draft || !draft.order_id) return;
+    const handleResult = (r) => {
+        if (r.paid) { window.hanxPendingGate?.hide('payment'); openPaidModalFor(r.row, draft); return true; }
+        if (r.dead) {
+            window.hanxPendingGate?.hide('payment');
+            hanxToast(currentUiLang() === 'en'
+                ? `Order ${draft.order_id} is no longer active. Create a new order.`
+                : `Order ${draft.order_id} sudah tidak aktif. Buat order baru.`, 'err', 5200);
+            return true;
+        }
+        return false;
+    };
+    gate.show('payment', {
+        orderId: draft.order_id,
+        plan: planText(draft.days),
+        total: formatRp(draft.finalTotal),
+        roblox: draft.roblox_username || '',
+        onResume: () => reopenPendingPaymentModal(draft),
+        onCheck: async () => handleResult(await checkPendingPayment(draft.order_id, draft.roblox_username)),
+        check: async () => handleResult(await checkPendingPayment(draft.order_id, draft.roblox_username))
+    });
 }
 
 function setTxStep(step) {
@@ -3872,6 +3982,7 @@ function showPaidCard(orderRow, draft, keyCode, autoActive) {
 async function handleOrderPaidConfirmed(orderRow, draftSource) {
     const draft = draftSource || currentDraftOrder;
     if (!draft) return;
+    window.hanxPendingGate?.hide('payment');
     stopPolling();
     setTxStep(3);
     document.querySelector('.tx-status-line')?.classList.add('is-paid');
@@ -4003,6 +4114,7 @@ async function checkOrderOnce() {
     }
 
     if (st === 'FAILED' || st === 'EXPIRED' || st === 'CANCELLED' || st === 'BATAL') {
+        window.hanxPendingGate?.hide('payment');
         stopPolling();
         showPayExpired(true);
         setPollStatus(`Status: ${st} — pembayaran gagal/expired. Buat order baru atau hubungi CS.`, '#fb7185');
@@ -4226,25 +4338,12 @@ async function resumePendingOrder() {
     if (unpaid) {
         const age = Date.now() - new Date(pending.created_at || 0).getTime();
         const dead = result.ok && result.row && ['FAILED', 'EXPIRED', 'CANCELLED', 'BATAL'].includes(String(result.row.status || '').toUpperCase());
-        if (age < 24 * 3600000 && !dead) {
-            hanxToast(currentLang === 'en'
-                ? `Payment not completed yet — Order ${pending.order_id} is still waiting for payment.`
-                : `Pembayaran belum selesai — Order ${pending.order_id} masih menunggu pembayaran.`, 'warn', 5200);
-        }
+        if (dead) { window.hanxPendingGate?.hide('payment'); return; }
+        if (age < 24 * 3600000) showPaymentGate(pending);
         return;
     }
 
-    if (txResultBox) {
-        txOrderIdLabel && (txOrderIdLabel.textContent = pending.order_id);
-        txPlanLabel && (txPlanLabel.textContent = planText(pending.days));
-        txTotalLabel && (txTotalLabel.textContent = formatRp(pending.finalTotal));
-        step1Box && (step1Box.style.display = 'none');
-        qrisDanaBox?.classList.add('show');
-        setTxStep(2);
-        txModalBackdrop?.classList.add('open');
-        setUIBusy(true);
-    }
-    handleOrderPaidConfirmed(result.row, pending);
+    openPaidModalFor(result.row, pending);
 }
 
 purgeSessionTraces();
@@ -4259,18 +4358,20 @@ resumePendingOrder();
 window.addEventListener('focus', () => {
     forcePlayAudio();
     syncAdminRepliesIntoMemberChat();
-    if (currentDraftOrder?.order_id && pollTimerId) { checkOrderOnce(); notifyUnpaidOnReturn(); }
+    if (currentDraftOrder?.order_id && pollTimerId) checkOrderOnce();
+    notifyUnpaidOnReturn();
 });
 document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && currentDraftOrder?.order_id && pollTimerId) { checkOrderOnce(); notifyUnpaidOnReturn(); }
+    if (document.visibilityState !== 'visible') return;
+    if (currentDraftOrder?.order_id && pollTimerId) checkOrderOnce();
+    notifyUnpaidOnReturn();
 });
 function notifyUnpaidOnReturn() {
     setTimeout(() => {
-        if (!(currentDraftOrder && currentDraftOrder.pendingOnServer && pollTimerId)) return;
+        if (!(currentDraftOrder && currentDraftOrder.pendingOnServer && currentDraftOrder.order_id)) return;
         if (sessionActiveOrder && isPaidStatus(sessionActiveOrder.status)) return;
-        hanxToast(currentLang === 'en'
-            ? 'Payment not completed yet — the order is still unpaid. Finish the payment to get your key.'
-            : 'Pembayaran belum selesai — order masih belum dibayar. Selesaikan pembayaran untuk dapat key.', 'warn', 5200);
+        if (txModalBackdrop?.classList.contains('open')) return; // payment modal already on screen
+        showPaymentGate(currentDraftOrder);
     }, 1500);
 }
 </script>
@@ -4760,6 +4861,182 @@ function notifyUnpaidOnReturn() {
 </script>
 <script>
 // language: JavaScript, file: index.html (inline), target: static web page
+// Pending Gate — centered modal shown while an ad verification or a payment is still pending.
+// It has no close button: it stays visible until the flow calls hanxPendingGate.hide(kind).
+(() => {
+    'use strict';
+    const lang = () => (document.documentElement.lang === 'en' ? 'en' : 'id');
+    const T = (id, en) => (lang() === 'en' ? en : id);
+
+    let root = null;
+    let state = null;      // { kind, data }
+    let loopTimer = 0;
+    let busy = false;
+
+    const ICONS = {
+        payment: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>',
+        ads: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="13" rx="3"/><path d="M10 8.6v4.8l4.2-2.4z"/><path d="M8 20.5h8"/></svg>'
+    };
+
+    function build() {
+        if (root) return root;
+        root = document.createElement('div');
+        root.className = 'pg-backdrop';
+        root.id = 'hanxPendingGate';
+        root.setAttribute('role', 'alertdialog');
+        root.setAttribute('aria-modal', 'true');
+        root.setAttribute('aria-labelledby', 'pgTitle');
+        root.setAttribute('aria-describedby', 'pgText');
+        root.innerHTML = `
+            <div class="pg-card" role="document">
+                <div class="pg-icon" id="pgIcon"></div>
+                <span class="pg-kicker" id="pgKicker"></span>
+                <h3 class="pg-title" id="pgTitle"></h3>
+                <p class="pg-text" id="pgText"></p>
+                <div class="pg-meta" id="pgMeta"></div>
+                <div class="pg-bar" aria-hidden="true"><i></i></div>
+                <div class="pg-actions">
+                    <button type="button" class="btn primary pg-main" id="pgMain"></button>
+                    <button type="button" class="btn ghost pg-check" id="pgCheck"></button>
+                </div>
+                <div class="pg-flash" id="pgFlash" aria-live="polite"></div>
+                <p class="pg-note" id="pgNote"></p>
+                <button type="button" class="pg-later" id="pgLater"></button>
+            </div>`;
+        document.body.appendChild(root);
+        root.querySelector('#pgMain').addEventListener('click', onMain);
+        root.querySelector('#pgCheck').addEventListener('click', onCheck);
+        root.querySelector('#pgLater').addEventListener('click', () => { if (state) hide(state.kind); });
+        return root;
+    }
+
+    function fillMeta(items) {
+        const box = root.querySelector('#pgMeta');
+        box.innerHTML = '';
+        items.filter(Boolean).forEach((txt) => {
+            const s = document.createElement('span');
+            s.textContent = txt;
+            box.appendChild(s);
+        });
+    }
+
+    function render() {
+        if (!root || !state) return;
+        const d = state.data || {};
+        const el = (id) => root.querySelector('#' + id);
+        el('pgIcon').innerHTML = ICONS[state.kind] || ICONS.payment;
+        el('pgFlash').textContent = '';
+        el('pgCheck').disabled = false;
+
+        if (state.kind === 'ads') {
+            el('pgKicker').textContent = T('MENUNGGU VERIFIKASI IKLAN', 'AWAITING AD VERIFICATION');
+            el('pgTitle').textContent = T('Verifikasi iklan belum selesai', 'Ad verification not finished yet');
+            el('pgText').textContent = T(
+                'Selesaikan iklan di tab LootLabs lalu klik CLAIM REWARD. Key gratis kamu muncul otomatis di sini setelah server menerima konfirmasi iklan.',
+                'Finish the ad in the LootLabs tab and click CLAIM REWARD. Your free key appears here automatically once the server receives the ad confirmation.'
+            );
+            fillMeta([
+                d.roblox ? T('Roblox: ', 'Roblox: ') + d.roblox : '',
+                T('Key gratis 1 hari', '1-day free key')
+            ]);
+            el('pgMain').textContent = T('Lanjutkan Verifikasi Iklan →', 'Continue Ad Verification →');
+            el('pgCheck').textContent = T('Cek Status Sekarang', 'Check Status Now');
+            el('pgNote').textContent = T(
+                'Jendela ini tetap tampil sampai iklan terverifikasi dan key keluar.',
+                'This window stays visible until the ad is verified and the key is ready.'
+            );
+        } else {
+            el('pgKicker').textContent = T('MENUNGGU PEMBAYARAN', 'AWAITING PAYMENT');
+            el('pgTitle').textContent = T('Pembayaran belum selesai', 'Payment not completed yet');
+            el('pgText').textContent = T(
+                `Order ${d.orderId || '-'} masih menunggu pembayaran. Selesaikan pembayaran di Saweria, lalu halaman ini lanjut otomatis setelah status PAID masuk.`,
+                `Order ${d.orderId || '-'} is still waiting for payment. Finish the payment on Saweria, then this page continues automatically once the PAID status arrives.`
+            );
+            fillMeta([
+                d.plan ? T('Paket: ', 'Plan: ') + d.plan : '',
+                d.total ? T('Total: ', 'Total: ') + d.total : '',
+                d.roblox ? T('Roblox: ', 'Roblox: ') + d.roblox : ''
+            ]);
+            el('pgMain').textContent = T('Lanjutkan Pembayaran →', 'Continue Payment →');
+            el('pgCheck').textContent = T('Cek Status Sekarang', 'Check Status Now');
+            el('pgNote').textContent = T(
+                'Jendela ini tetap tampil sampai pembayaran terkonfirmasi (PAID) dan key keluar.',
+                'This window stays visible until the payment is confirmed (PAID) and the key is ready.'
+            );
+        }
+        el('pgLater').textContent = T('Nanti saja — sembunyikan dulu', 'Not now — hide for a moment');
+    }
+
+    function onMain() {
+        if (!state) return;
+        const fn = state.data && state.data.onResume;
+        if (typeof fn === 'function') { try { fn(); } catch (e) { console.warn('[gate]', e); } }
+        else hide(state.kind);
+    }
+
+    async function runCheck() {
+        if (!state || busy) return;
+        const fn = state.data && state.data.check;
+        if (typeof fn !== 'function') return;
+        busy = true;
+        let stop = false;
+        try { stop = await fn(); } catch (_) {}
+        busy = false;
+        if (stop) { clearInterval(loopTimer); loopTimer = 0; }
+    }
+
+    async function onCheck() {
+        if (!state) return;
+        const btn = root.querySelector('#pgCheck');
+        const old = btn.textContent;
+        const kindBefore = state.kind;
+        const orderBefore = state.data && state.data.orderId;
+        btn.disabled = true;
+        btn.textContent = T('Mengecek…', 'Checking…');
+        let stop = false;
+        const fn = state.data && state.data.check;
+        if (typeof fn === 'function') { try { stop = await fn(); } catch (_) {} }
+        if (stop) { clearInterval(loopTimer); loopTimer = 0; }
+        if (state && state.kind === kindBefore && (state.data && state.data.orderId) === orderBefore && !stop) {
+            btn.disabled = false;
+            btn.textContent = old;
+            const flash = root.querySelector('#pgFlash');
+            if (flash) {
+                flash.textContent = T('Status belum berubah. Pengecekan jalan otomatis…', 'Status has not changed yet. Auto-check keeps running…');
+                setTimeout(() => { if (flash.textContent) flash.textContent = ''; }, 3500);
+            }
+        }
+    }
+
+    function show(kind, data) {
+        build();
+        state = { kind: kind === 'ads' ? 'ads' : 'payment', data: data || {} };
+        render();
+        root.classList.add('open');
+        document.body.classList.add('pg-lock');
+        clearInterval(loopTimer); loopTimer = 0;
+        if (typeof state.data.check === 'function') loopTimer = setInterval(runCheck, 3500);
+    }
+
+    function hide(kind) {
+        if (!state) return;
+        if (kind && state.kind !== kind) return;
+        state = null;
+        clearInterval(loopTimer); loopTimer = 0;
+        if (root) root.classList.remove('open');
+        document.body.classList.remove('pg-lock');
+    }
+
+    function isOpen(kind) { return !!(state && (!kind || state.kind === kind)); }
+
+    // Re-render when the language toggles while the gate is visible.
+    new MutationObserver(() => { if (state) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+    window.hanxPendingGate = { show, hide, isOpen };
+})();
+</script>
+<script>
+// language: JavaScript, file: index.html (inline), target: static web page
 // Free Key via Ads — server-side flow (Supabase RPC + LootLabs postback).
 //   1. rpc hanx_free_claim_start   -> claim token (1 key / 24h per Roblox username + device)
 //   2. open LOOTLABS_AD_URL + "&puid=<token>" in a new tab
@@ -4850,6 +5127,7 @@ function notifyUnpaidOnReturn() {
         stopPolling();
         clearInterval(countdownTimer);
         clearInterval(keyVerifyTimer);
+        try { window.hanxPendingGate?.hide('ads'); } catch {}
         pendingToken = '';
         activeKey = String(data.key_code || '').trim().toUpperCase();
         dropStore(localStorage, PENDING_KEY);
@@ -4904,6 +5182,7 @@ function notifyUnpaidOnReturn() {
         clearInterval(countdownTimer);
         activeKey = '';
         stopPolling();
+        try { window.hanxPendingGate?.hide('ads'); } catch {}
         pendingToken = '';
         dropStore(localStorage, LAST_KEY);
         dropStore(localStorage, PENDING_KEY);
@@ -4930,6 +5209,7 @@ function notifyUnpaidOnReturn() {
             if (!pendingToken || pollBusy) return;
             if (Date.now() > pollDeadline) {
                 stopPolling();
+                try { window.hanxPendingGate?.hide('ads'); } catch {}
                 pendingToken = '';
                 dropStore(localStorage, PENDING_KEY);
                 setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
@@ -4944,6 +5224,7 @@ function notifyUnpaidOnReturn() {
             const d = r.data;
             if (d.ok !== true) {
                 stopPolling();
+                try { window.hanxPendingGate?.hide('ads'); } catch {}
                 pendingToken = '';
                 dropStore(localStorage, PENDING_KEY);
                 setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
@@ -4951,6 +5232,7 @@ function notifyUnpaidOnReturn() {
                 return;
             }
             if (d.status === 'COMPLETED') {
+                try { if (window.hanxPendingGate?.isOpen('ads') && typeof setActiveView === 'function') setActiveView('buy'); } catch {}
                 writeStore(localStorage, LAST_KEY, d);
                 setMsg(T('✓ Iklan terverifikasi server. Key gratis kamu sudah aktif di Roblox.', '✓ Ad verified by the server. Your free key is active on Roblox.'), 'ok');
                 renderKey(d);
@@ -4958,6 +5240,7 @@ function notifyUnpaidOnReturn() {
             }
             if (d.status === 'EXPIRED' || d.status === 'REJECTED') {
                 stopPolling();
+                try { window.hanxPendingGate?.hide('ads'); } catch {}
                 pendingToken = '';
                 dropStore(localStorage, PENDING_KEY);
                 setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
@@ -4986,6 +5269,21 @@ function notifyUnpaidOnReturn() {
         return `${base}${join}puid=${encodeURIComponent(token)}`;
     }
 
+    function showAdsGate(token, roblox) {
+        const gate = window.hanxPendingGate;
+        if (!gate) return;
+        gate.show('ads', {
+            roblox: roblox || input.value.trim(),
+            onResume: () => {
+                const url = adUrlFor(token);
+                const win = window.open(url, '_blank');
+                if (win) { try { win.opener = null; } catch {} }
+                else window.location.href = url;
+            },
+            onCheck: () => { startPolling(token); return true; }
+        });
+    }
+
     function openAd(token, roblox) {
         writeStore(localStorage, PENDING_KEY, { token, roblox });
         clearCard();
@@ -4998,6 +5296,7 @@ function notifyUnpaidOnReturn() {
         if (win) { try { win.opener = null; } catch {} }
         startPolling(token);
         setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
+        showAdsGate(token, roblox);
         if (!win) {
             // popup blocked: same-tab fallback; the pending token resumes polling on return
             window.location.href = url;
@@ -5089,7 +5388,7 @@ function notifyUnpaidOnReturn() {
             setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
             setMsg(T('Misi belum selesai — selesaikan iklan di tab iklan lalu klik CLAIM REWARD. Key muncul otomatis di sini.', 'Mission not complete yet — finish the ad in the ad tab, then click CLAIM REWARD. The key appears here automatically.'));
             startPolling(pending.token);
-            notify(T('Iklan belum selesai — key gratis kamu belum keluar. Selesaikan misinya dulu.', 'Ad not finished yet — your free key is not ready. Complete the mission first.'), 'warn');
+            showAdsGate(pending.token, pending.roblox || input.value.trim());
         }
     }
 
@@ -5117,9 +5416,10 @@ function notifyUnpaidOnReturn() {
             const pending = readStore(localStorage, PENDING_KEY);
             if (pending && pending.token) startPolling(pending.token);
             if (hiddenAt && Date.now() - hiddenAt > 1500) {
+                const pendingNow = readStore(localStorage, PENDING_KEY);
                 setTimeout(() => {
-                    if (pendingToken && pollTimer) {
-                        notify(T('Misi belum selesai — key gratis belum keluar. Selesaikan iklan lalu klik CLAIM REWARD.', 'Mission not complete yet — your free key is not ready. Finish the ad and click CLAIM REWARD.'), 'warn');
+                    if (pendingToken && pollTimer && pendingNow && pendingNow.token) {
+                        showAdsGate(pendingNow.token, pendingNow.roblox || input.value.trim());
                     }
                 }, 1800);
             }
