@@ -3473,14 +3473,24 @@ function hanxToast(msg, tone, ms) {
     setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, ms || 4600);
 }
 
+// The "flow active" flag lives in sessionStorage: it marks that this browser tab is in the
+// middle of a payment/ad flow. It survives a reload in the same tab, but a fresh visit
+// (new tab or browser reopened) never gets blocked by an old leftover pending order.
+const FLOW_ACTIVE_KEY = 'hanx_flow_active';
+function markFlowActive() { try { sessionStorage.setItem(FLOW_ACTIVE_KEY, '1'); } catch (_) {} }
+function clearFlowActive() { try { sessionStorage.removeItem(FLOW_ACTIVE_KEY); } catch (_) {} }
+function isFlowActive() { try { return sessionStorage.getItem(FLOW_ACTIVE_KEY) === '1'; } catch (_) { return false; } }
+
 function savePendingOrder(draft) {
     try {
         localStorage.setItem(PENDING_ORDER_STORAGE, JSON.stringify(draft));
     } catch (_) {}
+    markFlowActive();
 }
 
 function clearPendingOrder() {
     try { localStorage.removeItem(PENDING_ORDER_STORAGE); } catch (_) {}
+    clearFlowActive();
 }
 
 function loadPendingOrder() {
@@ -3687,6 +3697,7 @@ function showPaymentGate(draft) {
         if (r.paid) { window.hanxPendingGate?.hide('payment'); openPaidModalFor(r.row, draft); return true; }
         if (r.dead) {
             window.hanxPendingGate?.hide('payment');
+            clearPendingOrder();
             hanxToast(currentUiLang() === 'en'
                 ? `Order ${draft.order_id} is no longer active. Create a new order.`
                 : `Order ${draft.order_id} sudah tidak aktif. Buat order baru.`, 'err', 5200);
@@ -4115,6 +4126,7 @@ async function checkOrderOnce() {
 
     if (st === 'FAILED' || st === 'EXPIRED' || st === 'CANCELLED' || st === 'BATAL') {
         window.hanxPendingGate?.hide('payment');
+        clearFlowActive();
         stopPolling();
         showPayExpired(true);
         setPollStatus(`Status: ${st} — pembayaran gagal/expired. Buat order baru atau hubungi CS.`, '#fb7185');
@@ -4338,8 +4350,11 @@ async function resumePendingOrder() {
     if (unpaid) {
         const age = Date.now() - new Date(pending.created_at || 0).getTime();
         const dead = result.ok && result.row && ['FAILED', 'EXPIRED', 'CANCELLED', 'BATAL'].includes(String(result.row.status || '').toUpperCase());
-        if (dead) { window.hanxPendingGate?.hide('payment'); return; }
-        if (age < 24 * 3600000) showPaymentGate(pending);
+        if (dead) { window.hanxPendingGate?.hide('payment'); clearPendingOrder(); return; }
+        if (age >= 24 * 3600000) { clearPendingOrder(); return; }
+        // Only resume the gate when this tab is still inside the payment flow (e.g. reload
+        // after closing the modal). Old leftover orders from earlier visits stay silent.
+        if (isFlowActive()) showPaymentGate(pending);
         return;
     }
 
@@ -4370,6 +4385,7 @@ function notifyUnpaidOnReturn() {
     setTimeout(() => {
         if (!(currentDraftOrder && currentDraftOrder.pendingOnServer && currentDraftOrder.order_id)) return;
         if (sessionActiveOrder && isPaidStatus(sessionActiveOrder.status)) return;
+        if (!isFlowActive()) return; // not in the middle of a payment flow in this tab
         if (txModalBackdrop?.classList.contains('open')) return; // payment modal already on screen
         showPaymentGate(currentDraftOrder);
     }, 1500);
@@ -5078,6 +5094,10 @@ function notifyUnpaidOnReturn() {
     const notify = (text, tone) => { try { if (typeof window.hanxToast === 'function') window.hanxToast(text, tone || 'err', 5200); } catch {} };
 
     const readStore = (store, key) => { try { return JSON.parse(store.getItem(key) || 'null'); } catch { return null; } };
+    // Marks that this tab is inside the ad flow (sessionStorage, shared with the payment flow).
+    const flowOn = () => { try { sessionStorage.setItem('hanx_flow_active', '1'); } catch {} };
+    const flowOff = () => { try { sessionStorage.removeItem('hanx_flow_active'); } catch {} };
+    const flowActive = () => { try { return sessionStorage.getItem('hanx_flow_active') === '1'; } catch { return false; } };
     const writeStore = (store, key, value) => { try { store.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
     const dropStore = (store, key) => { try { store.removeItem(key); } catch {} };
 
@@ -5127,6 +5147,7 @@ function notifyUnpaidOnReturn() {
         stopPolling();
         clearInterval(countdownTimer);
         clearInterval(keyVerifyTimer);
+        flowOff();
         try { window.hanxPendingGate?.hide('ads'); } catch {}
         pendingToken = '';
         activeKey = String(data.key_code || '').trim().toUpperCase();
@@ -5182,6 +5203,7 @@ function notifyUnpaidOnReturn() {
         clearInterval(countdownTimer);
         activeKey = '';
         stopPolling();
+        flowOff();
         try { window.hanxPendingGate?.hide('ads'); } catch {}
         pendingToken = '';
         dropStore(localStorage, LAST_KEY);
@@ -5209,6 +5231,7 @@ function notifyUnpaidOnReturn() {
             if (!pendingToken || pollBusy) return;
             if (Date.now() > pollDeadline) {
                 stopPolling();
+                flowOff();
                 try { window.hanxPendingGate?.hide('ads'); } catch {}
                 pendingToken = '';
                 dropStore(localStorage, PENDING_KEY);
@@ -5224,6 +5247,7 @@ function notifyUnpaidOnReturn() {
             const d = r.data;
             if (d.ok !== true) {
                 stopPolling();
+                flowOff();
                 try { window.hanxPendingGate?.hide('ads'); } catch {}
                 pendingToken = '';
                 dropStore(localStorage, PENDING_KEY);
@@ -5240,6 +5264,7 @@ function notifyUnpaidOnReturn() {
             }
             if (d.status === 'EXPIRED' || d.status === 'REJECTED') {
                 stopPolling();
+                flowOff();
                 try { window.hanxPendingGate?.hide('ads'); } catch {}
                 pendingToken = '';
                 dropStore(localStorage, PENDING_KEY);
@@ -5286,6 +5311,7 @@ function notifyUnpaidOnReturn() {
 
     function openAd(token, roblox) {
         writeStore(localStorage, PENDING_KEY, { token, roblox });
+        flowOn();
         clearCard();
         const url = adUrlFor(token);
         setMsg(T(
@@ -5388,7 +5414,9 @@ function notifyUnpaidOnReturn() {
             setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
             setMsg(T('Misi belum selesai — selesaikan iklan di tab iklan lalu klik CLAIM REWARD. Key muncul otomatis di sini.', 'Mission not complete yet — finish the ad in the ad tab, then click CLAIM REWARD. The key appears here automatically.'));
             startPolling(pending.token);
-            showAdsGate(pending.token, pending.roblox || input.value.trim());
+            // Only resume the gate when this tab is still inside the ad flow (e.g. reload after
+            // opening the ad). Old leftover claims from earlier visits stay silent.
+            if (flowActive()) showAdsGate(pending.token, pending.roblox || input.value.trim());
         }
     }
 
@@ -5418,7 +5446,7 @@ function notifyUnpaidOnReturn() {
             if (hiddenAt && Date.now() - hiddenAt > 1500) {
                 const pendingNow = readStore(localStorage, PENDING_KEY);
                 setTimeout(() => {
-                    if (pendingToken && pollTimer && pendingNow && pendingNow.token) {
+                    if (flowActive() && pendingToken && pollTimer && pendingNow && pendingNow.token) {
                         showAdsGate(pendingNow.token, pendingNow.roblox || input.value.trim());
                     }
                 }, 1800);
