@@ -1379,12 +1379,12 @@ body.pg-lock .view-page { overflow: hidden; }
 
 <div class="report-toast" id="reportToast" role="status" aria-live="polite">
     <div class="report-toast-head">
-        <span id="reportToastTitle">LAPORAN BARU MASUK</span>
+        <span id="reportToastTitle" data-en="NEW REPORT RECEIVED">LAPORAN BARU MASUK</span>
         <span id="reportToastTicket">-</span>
     </div>
     <div class="report-toast-body" id="reportToastBody">-</div>
     <div class="report-toast-actions">
-        <button type="button" class="btn ghost" id="reportToastDismissBtn">Tutup</button>
+        <button type="button" class="btn ghost" id="reportToastDismissBtn" data-en="Close">Tutup</button>
     </div>
 </div>
 
@@ -1682,7 +1682,7 @@ body.pg-lock .view-page { overflow: hidden; }
             </details>
             <div class="row">
                 <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://paste.gg/p/hanxhub/violence-district/raw/"))()'>Salin</button>
-                <button type="button" class="btn primary" data-view="buy">Beli Key</button>
+                <button type="button" class="btn primary" data-view="buy" data-en="Buy Key">Beli Key</button>
             </div>
         </div>
 
@@ -1766,20 +1766,20 @@ body.pg-lock .view-page { overflow: hidden; }
 
         <div class="plan-grid">
             <article class="plan spot rv" style="--d:80ms">
-                <div class="plan-head"><span class="plan-ico"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><h3>1 Hari</h3></div>
+                <div class="plan-head"><span class="plan-ico"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><h3 data-en="1 Day">1 Hari</h3></div>
                 <div class="price-tag">Rp 2.000</div>
                 <p class="plan-desc" id="d1Desc">VIP aktif 24 jam.</p>
                 <button type="button" class="btn open-tx-btn buy-lbl plan-cta" data-days="1">Beli</button>
             </article>
             <article class="plan spot pop rv" style="--d:160ms">
                 <span class="plan-flag" data-en="Popular">Populer</span>
-                <div class="plan-head"><span class="plan-ico"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><h3>3 Hari</h3></div>
+                <div class="plan-head"><span class="plan-ico"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><h3 data-en="3 Days">3 Hari</h3></div>
                 <div class="price-tag">Rp 6.000</div>
                 <p class="plan-desc" id="d3Desc">VIP 3 hari.</p>
                 <button type="button" class="btn primary open-tx-btn buy-lbl plan-cta" data-days="3">Beli</button>
             </article>
             <article class="plan spot rv" style="--d:240ms">
-                <div class="plan-head"><span class="plan-ico"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><h3>7 Hari</h3></div>
+                <div class="plan-head"><span class="plan-ico"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg></span><h3 data-en="7 Days">7 Hari</h3></div>
                 <div class="price-tag">Rp 14.000</div>
                 <p class="plan-desc" id="d7Desc">VIP 7 hari.</p>
                 <button type="button" class="btn open-tx-btn buy-lbl plan-cta" data-days="7">Beli</button>
@@ -1817,7 +1817,7 @@ body.pg-lock .view-page { overflow: hidden; }
             <form class="free-body" id="freeKeyForm" autocomplete="off">
                 <div class="field">
                     <label for="freeRobloxUsername" data-en="Roblox username">Username Roblox</label>
-                    <input type="text" id="freeRobloxUsername" placeholder="Contoh: HanxPlayer123" spellcheck="false" maxlength="20" required />
+                    <input type="text" id="freeRobloxUsername" placeholder="Contoh: HanxPlayer123" data-ph-en="Example: HanxPlayer123" spellcheck="false" maxlength="20" required />
                 </div>
                 <button type="submit" class="btn primary free-btn plan-cta" id="freeKeyBtn" data-en="Claim Free Key via Ads">Klaim Key Gratis via Iklan</button>
                 <div class="free-msg" id="freeKeyMsg" aria-live="polite"></div>
@@ -1845,15 +1845,15 @@ body.pg-lock .view-page { overflow: hidden; }
 
     <div class="delivered-box" id="webDeliveredBox">
         <div class="delivered-header">
-            <h4 id="deliveredTitle">✓ Pembayaran Saweria Terdeteksi (PAID) — VIP Aktif Otomatis</h4>
-            <span class="delivered-pill">OTOMATIS AKTIF • TANPA REDEEM</span>
+            <h4 id="deliveredTitle" data-en="✓ Saweria Payment Detected (PAID) — VIP Activated Automatically">✓ Pembayaran Saweria Terdeteksi (PAID) — VIP Aktif Otomatis</h4>
+            <span class="delivered-pill" data-en="AUTO-ACTIVE • NO REDEEM">OTOMATIS AKTIF • TANPA REDEEM</span>
         </div>
         <div class="delivered-key-line" id="deliveredKeyCode">-</div>
         <div class="delivered-meta-text" id="deliveredMeta"></div>
         <div class="delivered-meta-text mono" id="deliveredCountdown"></div>
         <div class="delivered-chips" id="deliveredChips"></div>
         <div class="actions">
-            <button type="button" class="btn primary mi mi-copy" id="copyDeliveredKeyBtn">Salin Key</button>
+            <button type="button" class="btn primary mi mi-copy" id="copyDeliveredKeyBtn" data-en="Copy Key">Salin Key</button>
             <button type="button" class="btn ghost" id="activateDeliveredKeyBtn" disabled>Otomatis Aktif — Tanpa Redeem</button>
         </div>
     </div>
@@ -1964,18 +1964,18 @@ body.pg-lock .view-page { overflow: hidden; }
             <div class="cs-grid">
                 <div class="cs-item">
                     <span class="cs-ico"><svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg></span>
-                    <div><small class="cs-tag">PEMBAYARAN &amp; ORDER</small><b id="csBillingTitle">Status PENDING / Saweria</b>
+                    <div><small class="cs-tag" data-en="PAYMENT &amp; ORDERS">PEMBAYARAN &amp; ORDER</small><b id="csBillingTitle">Status PENDING / Saweria</b>
                     <small id="csBillingDesc">Sudah bayar sesuai nominal tapi status belum PAID? Tulis alasan &amp; Order ID lalu klik Kirim Laporan.</small></div>
                 </div>
                 <div class="cs-item">
                     <span class="cs-ico"><svg class="i" aria-hidden="true"><use href="#i-key"/></svg></span>
-                    <div><small class="cs-tag">KEY VIP &amp; SCRIPT</small><b id="csKeyTitle">VIP Otomatis &amp; Loader</b>
+                    <div><small class="cs-tag" data-en="VIP KEYS &amp; SCRIPTS">KEY VIP &amp; SCRIPT</small><b id="csKeyTitle">VIP Otomatis &amp; Loader</b>
                     <small id="csKeyDesc">Bantuan aktivasi key VIP harian dan penggunaan script di mobile maupun PC.</small></div>
                 </div>
             </div>
             <div class="actions cs-actions">
                 <button type="button" class="btn primary mi mi-copy" id="copyOrderInfoBtn">Salin Detail Order</button>
-                <button type="button" class="btn ghost" data-view="buy">Beli Key</button>
+                <button type="button" class="btn ghost" data-view="buy" data-en="Buy Key">Beli Key</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem Key</button>
             </div>
             <div class="auth-msg" id="csCopyStatus"></div>
@@ -2001,9 +2001,9 @@ body.pg-lock .view-page { overflow: hidden; }
                 <div class="cs-messages" id="csMessagesList"></div>
 
                 <div class="cs-quick-chips" id="csQuickChips">
-                    <button type="button" class="cs-chip-btn" data-quick="Kenapa order masih PENDING?">Cek Order PENDING</button>
+                    <button type="button" class="cs-chip-btn" data-quick="Kenapa order masih PENDING?" data-en="Check PENDING Order">Cek Order PENDING</button>
                     <button type="button" class="cs-chip-btn" data-quick="Gimana cara VIP aktif otomatis ke Roblox setelah beli key?">VIP &amp; Roblox Sync</button>
-                    <button type="button" class="cs-chip-btn" data-quick="Berapa harga key VIP?">Harga Key</button>
+                    <button type="button" class="cs-chip-btn" data-quick="Berapa harga key VIP?" data-en="Key Prices">Harga Key</button>
                     <button type="button" class="cs-chip-btn accent-ok" id="csSubmitReportBtn">Kirim Laporan</button>
                     <button type="button" class="cs-chip-btn" id="csCloseChatBtn">Tutup Obrolan</button>
                     <button type="button" class="cs-chip-btn" id="csResetChatBtn">Obrolan Baru</button>
@@ -2075,7 +2075,7 @@ body.pg-lock .view-page { overflow: hidden; }
                     <input type="checkbox" class="robot-checkbox" id="captchaCheckRedeem" />
                     <span class="robot-check-text">Saya bukan robot</span>
                 </label>
-                <span class="robot-tag">HANX VERIFY<br/>CENTANG</span>
+                <span class="robot-tag">HANX VERIFY<br/><span data-en="CHECK">CENTANG</span></span>
             </div>
             <button type="submit" class="btn primary" id="redeemSubmitBtn">Aktifkan Key VIP</button>
             <div class="auth-msg" id="redeemMsg" aria-live="polite"></div>
@@ -2187,7 +2187,7 @@ body.pg-lock .view-page { overflow: hidden; }
                     <p id="payStep1">Salin Order ID</p>
                     <div class="order-code-copy-box">
                         <span id="saweriaOrderCodeBox">-</span>
-                        <button type="button" class="btn ghost mi mi-copy" id="saweriaCopyOrderIdBtn" style="min-height:36px;padding:6px 12px;font-size:12px;">Salin</button>
+                        <button type="button" class="btn ghost mi mi-copy" id="saweriaCopyOrderIdBtn" data-en="Copy" style="min-height:36px;padding:6px 12px;font-size:12px;">Salin</button>
                     </div>
                 </li>
                 <li>
@@ -2851,6 +2851,20 @@ function applyLanguage(lang) {
     });
 
     document.querySelectorAll('.buy-lbl').forEach(el => { el.textContent = currentLang === 'en' ? 'Buy' : 'Beli'; });
+    const copyOrdBtn = document.getElementById('saweriaCopyOrderIdBtn');
+    if (copyOrdBtn) copyOrdBtn.textContent = currentLang === 'en' ? 'Copy' : 'Salin';
+    const psm = document.querySelector('.pay-state .ps-main');
+    if (psm) {
+        const payMap = currentLang === 'en'
+            ? { waiting: 'Waiting for payment', processing: 'Payment processing', success: 'Payment successful', expired: 'Payment expired', failed: 'Payment failed' }
+            : { waiting: 'Menunggu pembayaran', processing: 'Memproses pembayaran', success: 'Pembayaran berhasil', expired: 'Pembayaran kedaluwarsa', failed: 'Pembayaran gagal' };
+        const st = document.querySelector('.tx-modal')?.dataset.payState || 'waiting';
+        if (payMap[st]) psm.textContent = payMap[st];
+    }
+    const txPlanLbl = document.getElementById('txPlanLabel');
+    if (txPlanLbl && !currentDraftOrder) txPlanLbl.textContent = currentLang === 'en' ? '3 Days' : '3 Hari';
+    if (lastPollStatus) setPollStatus(lastPollStatus.text, lastPollStatus.color);
+    if (csMessagesList) renderCsMessages();
     updateCsNotifUi();
     renderBuyerConfirmationBanner();
     updateCustomPreview();
@@ -3089,7 +3103,7 @@ function syncAdminRepliesIntoMemberChat() {
         renderedAdminReplyTickets.add(key);
         appendCsChatMessage(
             'bot',
-            `Balasan Owner (${r.ticket_id}):\n${String(r.admin_reply).trim()}`,
+            `${currentLang === 'en' ? 'Owner reply' : 'Balasan Owner'} (${r.ticket_id}):\n${String(r.admin_reply).trim()}`,
             formatClockNow()
         );
     });
@@ -3186,6 +3200,8 @@ function updateCsNotifUi() {
     if (csSubmitReportBtn) csSubmitReportBtn.disabled = csChatClosed;
 }
 
+const CS_GREETING_ID = 'Halo! Saya Asisten AI Customer Service HANX HUB.\n\nKamu bisa tanya apa saja secara bebas seperti AI chat, atau tulis alasan kendala di kolom chat lalu klik "Kirim Laporan" untuk meneruskannya ke Owner.';
+const CS_GREETING_EN = 'Hello! I am the HANX HUB Customer Service AI Assistant.\n\nYou can ask anything freely like an AI chat, or write your issue reason in the chat box and click "Send Report" to forward it to the Owner.';
 function renderCsMessages() {
     if (!csMessagesList) return;
     const list = getCsHistory();
@@ -3193,7 +3209,10 @@ function renderCsMessages() {
     list.forEach(msg => {
         const div = document.createElement('div');
         div.className = `chat-msg ${msg.role || 'bot'}`;
-        div.textContent = msg.text || '';
+        const msgText = msg.text || '';
+        div.textContent = (msg.role || 'bot') === 'bot' && (msgText === CS_GREETING_ID || msgText === CS_GREETING_EN)
+            ? (currentLang === 'en' ? CS_GREETING_EN : CS_GREETING_ID)
+            : msgText;
         if (msg.time) {
             const meta = document.createElement('span');
             meta.className = 'chat-meta';
@@ -3215,8 +3234,7 @@ function appendCsChatMessage(role, text, timeStr = formatClockNow()) {
 function ensureInitialBotGreeting(bumpNotif = false) {
     const list = getCsHistory();
     if (!list.length) {
-        const greeting = 'Halo! Saya Asisten AI Customer Service HANX HUB.\n\nKamu bisa tanya apa saja secara bebas seperti AI chat, atau tulis alasan kendala di kolom chat lalu klik "Kirim Laporan" untuk meneruskannya ke Owner.';
-        saveCsHistory([{ role: 'bot', text: greeting, time: formatClockNow() }]);
+        saveCsHistory([{ role: 'bot', text: currentLang === 'en' ? CS_GREETING_EN : CS_GREETING_ID, time: formatClockNow() }]);
         if (bumpNotif) csNotifCount = Math.max(1, csNotifCount);
     } else if (bumpNotif) {
         csNotifCount += 1;
@@ -3366,7 +3384,7 @@ async function submitReportWithReason(reasonText) {
         saveStoredReports(existing);
         syncReportBadges();
 
-        appendCsChatMessage('user', `Alasan Laporan: ${cleanReason}`, formatClockNow());
+        appendCsChatMessage('user', `${currentLang === 'en' ? 'Report reason' : 'Alasan Laporan'}: ${cleanReason}`, formatClockNow());
         appendCsChatMessage(
             'bot',
             currentLang === 'en'
@@ -3499,9 +3517,35 @@ function isPaidStatus(status) {
     return PAID_STATES.includes(String(status || '').trim().toUpperCase());
 }
 
+let lastPollStatus = null;
 function setPollStatus(text, color) {
     if (!qrisPollStatus) return;
-    qrisPollStatus.textContent = text;
+    lastPollStatus = { text, color };
+    let out = text;
+    if (currentLang === 'en') {
+        const rules = [
+            ['Status: PENDING — Menunggu konfirmasi PAID dari Saweria...', 'Status: PENDING — Waiting for PAID confirmation from Saweria...'],
+            ['Status: PENDING — Tempel Order ID di pesan Saweria & tunggu konfirmasi PAID...', 'Status: PENDING — Paste the Order ID in the Saweria message & wait for PAID confirmation...'],
+            ['Status: PAID — mengaktifkan VIP otomatis...', 'Status: PAID — activating VIP automatically...'],
+            ['Status: PAID — key siap. Salin key ke HANX HUB kalau aktivasi otomatis gagal.', 'Status: PAID — key is ready. Copy the key into HANX HUB if auto-activation fails.'],
+            ['Status: PAID — Pembayaran Saweria terkonfirmasi, key sedang disiapkan.', 'Status: PAID — Saweria payment confirmed, key is being prepared.'],
+            ['Status: belum terdeteksi. Tekan "Kirim ke CS" supaya Owner cek manual.', 'Status: not detected yet. Tap "Send to CS" so the Owner can check manually.'],
+            ['Mengecek status pembayaran Saweria...', 'Checking Saweria payment status...'],
+            ['Tidak bisa cek status: akses database ditolak. Kirim Order ID ke CS.', 'Cannot check status: database access denied. Send the Order ID to CS.'],
+            ['Tidak bisa cek status: tabel order tidak ditemukan. Kirim Order ID ke CS.', 'Cannot check status: order table not found. Send the Order ID to CS.'],
+            ['Tidak bisa cek status: jaringan/izin bermasalah. Coba lagi.', 'Cannot check status: network/permission problem. Try again.'],
+            ['Status: PENDING — Order belum ada di server. Tunggu sebentar atau hubungi CS.', 'Status: PENDING — Order is not on the server yet. Wait a moment or contact CS.'],
+            ['Order gagal dibuat. Tekan tombol buat tagihan sekali lagi.', 'Failed to create order. Press the invoice button once more.']
+        ];
+        for (const [idTxt, enTxt] of rules) { if (out === idTxt) { out = enTxt; break; } }
+        if (out === text) {
+            let m = out.match(/^Status: PAID — VIP OTOMATIS AKTIF untuk (.*) • waktu langsung berjalan\.$/);
+            if (m) out = `Status: PAID — VIP AUTO-ACTIVATED for ${m[1]} • time starts now.`;
+            else if ((m = out.match(/^Status: (\S+) — pembayaran gagal\/expired\. Buat order baru atau hubungi CS\.$/))) out = `Status: ${m[1]} — payment failed/expired. Create a new order or contact CS.`;
+            else if ((m = out.match(/^Status: (\S+) — menunggu konfirmasi PAID dari Saweria\.\.\.$/))) out = `Status: ${m[1]} — waiting for PAID confirmation from Saweria...`;
+        }
+    }
+    qrisPollStatus.textContent = out;
     if (color) qrisPollStatus.style.color = color;
 }
 
@@ -3558,6 +3602,7 @@ function loadPendingOrder() {
 }
 
 function renderLastDeliveredBox() {
+    const en = currentLang === 'en';
     const box = document.getElementById('webDeliveredBox');
     const codeEl = document.getElementById('deliveredKeyCode');
     const metaEl = document.getElementById('deliveredMeta');
@@ -3573,14 +3618,16 @@ function renderLastDeliveredBox() {
     codeEl.textContent = lastRec.key_code;
     const robLabel = lastRec.roblox_username ? ` • Roblox: ${lastRec.roblox_username}` : '';
     const statusLabel = lastRec.already_redeemed
-        ? 'OTOMATIS AKTIF (TERIKAT USERNAME ROBLOX)'
-        : 'MENUNGGU AKTIVASI OTOMATIS';
-    metaEl.textContent = `Order: ${lastRec.order_id}${robLabel} • Paket: ${planText(lastRec.days)} • Exp: ${expiryText(lastRec.days, lastRec.expires_at)} • Status: ${statusLabel}`;
+        ? (en ? 'AUTO-ACTIVE (BOUND TO ROBLOX USERNAME)' : 'OTOMATIS AKTIF (TERIKAT USERNAME ROBLOX)')
+        : (en ? 'WAITING FOR AUTO-ACTIVATION' : 'MENUNGGU AKTIVASI OTOMATIS');
+    metaEl.textContent = en
+        ? `Order: ${lastRec.order_id}${robLabel} • Plan: ${planText(lastRec.days)} • Exp: ${expiryText(lastRec.days, lastRec.expires_at)} • Status: ${statusLabel}`
+        : `Order: ${lastRec.order_id}${robLabel} • Paket: ${planText(lastRec.days)} • Exp: ${expiryText(lastRec.days, lastRec.expires_at)} • Status: ${statusLabel}`;
     if (redeemBtn) {
         redeemBtn.disabled = Boolean(lastRec.already_redeemed);
         redeemBtn.textContent = lastRec.already_redeemed
-            ? 'Otomatis Aktif — Tanpa Redeem'
-            : 'Redeem Sekarang';
+            ? (en ? 'Auto-Active — No Redeem' : 'Otomatis Aktif — Tanpa Redeem')
+            : (en ? 'Redeem Now' : 'Redeem Sekarang');
     }
     box.classList.add('show');
     setTimeout(() => {
@@ -3599,11 +3646,16 @@ function renderBuyerConfirmationBanner() {
     if (lastConfirmedDeliveredOrderId === activeOrd.order_id) return;
     lastConfirmedDeliveredOrderId = activeOrd.order_id;
 
+    const enB = currentLang === 'en';
     appendCsChatMessage(
         'bot',
-        activeOrd.already_redeemed
-            ? `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${planText(activeOrd.days)} (${activeOrd.key_code || '-'}) OTOMATIS AKTIF untuk Roblox ${activeOrd.roblox_username || '-'} — tanpa redeem di Roblox, waktu langsung berjalan.`
-            : `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${planText(activeOrd.days)} (${activeOrd.key_code || '-'}) sedang diaktifkan otomatis untuk Roblox ${activeOrd.roblox_username || '-'}.`,
+        enB
+            ? (activeOrd.already_redeemed
+                ? `✓ Saweria payment detected (PAID) for Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nVIP Key ${planText(activeOrd.days)} (${activeOrd.key_code || '-'}) is AUTO-ACTIVE for Roblox ${activeOrd.roblox_username || '-'} — no redeem on Roblox needed, time starts now.`
+                : `✓ Saweria payment detected (PAID) for Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nVIP Key ${planText(activeOrd.days)} (${activeOrd.key_code || '-'}) is being activated automatically for Roblox ${activeOrd.roblox_username || '-'}.`)
+            : (activeOrd.already_redeemed
+                ? `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${planText(activeOrd.days)} (${activeOrd.key_code || '-'}) OTOMATIS AKTIF untuk Roblox ${activeOrd.roblox_username || '-'} — tanpa redeem di Roblox, waktu langsung berjalan.`
+                : `✓ Pembayaran Saweria terdeteksi (PAID) untuk Order ${activeOrd.order_id} (Roblox: ${activeOrd.roblox_username || '-'}).\nKey VIP ${planText(activeOrd.days)} (${activeOrd.key_code || '-'}) sedang diaktifkan otomatis untuk Roblox ${activeOrd.roblox_username || '-'}.`),
         formatClockNow()
     );
 }
@@ -3614,8 +3666,8 @@ function buildOrderSummaryText() {
     return [
         `Order ID: ${activeOrd?.order_id || currentDraftOrder?.order_id || '-'}`,
         `Roblox: ${activeOrd?.roblox_username || currentDraftOrder?.roblox_username || '-'}`,
-        `Paket: ${activeOrd?.days ? planText(activeOrd.days) : (currentDraftOrder ? planText(currentDraftOrder.days) : '-')}`,
-        `Nominal: ${activeOrd?.amount ? formatRp(activeOrd.amount) : (currentDraftOrder ? formatRp(currentDraftOrder.finalTotal) : '-')}`,
+        `${currentLang === 'en' ? 'Plan' : 'Paket'}: ${activeOrd?.days ? planText(activeOrd.days) : (currentDraftOrder ? planText(currentDraftOrder.days) : '-')}`,
+        `${currentLang === 'en' ? 'Amount' : 'Nominal'}: ${activeOrd?.amount ? formatRp(activeOrd.amount) : (currentDraftOrder ? formatRp(currentDraftOrder.finalTotal) : '-')}`,
         `Status: ${activeOrd?.status || 'PENDING'}`,
         `Key: ${lastKey?.key_code || '-'}`
     ].join(' | ');
@@ -3802,7 +3854,7 @@ txModalBackdrop?.addEventListener('click', (e) => {
 
 saweriaCopyOrderIdBtn?.addEventListener('click', () => {
     const note = currentDraftOrder ? buildSaweriaNote(currentDraftOrder) : '';
-    if (note) copyText(note, saweriaCopyOrderIdBtn, 'Salin');
+    if (note) copyText(note, saweriaCopyOrderIdBtn, currentLang === 'en' ? 'Copy' : 'Salin');
 });
 
 document.getElementById('payRenewBtn')?.addEventListener('click', () => {
@@ -4041,7 +4093,7 @@ function showPaidCard(orderRow, draft, keyCode, autoActive) {
             </div>
         `;
     document.getElementById('paidModalCopyKeyBtn')?.addEventListener('click', () => {
-        copyText(keyCode, document.getElementById('paidModalCopyKeyBtn'), 'Salin Key VIP');
+        copyText(keyCode, document.getElementById('paidModalCopyKeyBtn'), currentLang === 'en' ? 'Copy VIP Key' : 'Salin Key VIP');
     });
     document.getElementById('paidModalDoneBtn')?.addEventListener('click', closeTransactionModal);
     document.getElementById('paidModalReportBtn')?.addEventListener('click', () => {
@@ -4138,13 +4190,14 @@ function askReportAfterTimeout() {
     const reason = `Pembayaran Saweria belum terdeteksi PAID. Order: ${draft.order_id} | Roblox: ${draft.roblox_username || '-'} | ${planText(draft.days)} | ${formatRp(draft.finalTotal)}`;
     setPollStatus('Status: belum terdeteksi. Tekan "Kirim ke CS" supaya Owner cek manual.', '#fde68a');
     if (txResultBox) {
+        const L = (idTxt, enTxt) => (currentLang === 'en' ? enTxt : idTxt);
         txResultBox.className = 'tx-result show';
         txResultBox.innerHTML = `
             <div class="modal-cs-note" style="display:flex;">
-                <div>Status PAID belum masuk. Kalau kamu sudah bayar, kirim Order ID ke Customer Service supaya Owner cek mutasi Saweria.</div>
+                <div>${L('Status PAID belum masuk. Kalau kamu sudah bayar, kirim Order ID ke Customer Service supaya Owner cek mutasi Saweria.', 'PAID status has not arrived yet. If you already paid, send the Order ID to Customer Service so the Owner can check the Saweria transfer.')}</div>
                 <div class="modal-cs-actions">
-                    <button type="button" class="btn ghost" id="timeoutRetryBtn">Cek Lagi</button>
-                    <button type="button" class="btn primary" id="timeoutReportBtn">Kirim ke CS</button>
+                    <button type="button" class="btn ghost" id="timeoutRetryBtn">${L('Cek Lagi', 'Check Again')}</button>
+                    <button type="button" class="btn primary" id="timeoutReportBtn">${L('Kirim ke CS', 'Send to CS')}</button>
                 </div>
             </div>
         `;
@@ -4423,13 +4476,13 @@ redeemForm?.addEventListener('submit', async (e) => {
         });
 
         if (!res.ok) {
-            throw new Error('Gagal menghubungi server validasi key.');
+            throw new Error(currentLang === 'en' ? 'Failed to reach the key validation server.' : 'Gagal menghubungi server validasi key.');
         }
 
         const rpcRes = await res.json().catch(() => null);
         if (!rpcRes || rpcRes.ok !== true) {
-            const msgErr = String(rpcRes?.error || 'Key tidak valid atau sudah di-redeem.');
-            if (/sudah di-redeem|kedaluwarsa|already/i.test(msgErr)) await showRedeemedKeyCard(code);
+            const msgErr = String(rpcRes?.error || (currentLang === 'en' ? 'Key is invalid or already redeemed.' : 'Key tidak valid atau sudah di-redeem.'));
+            if (/sudah di-redeem|kedaluwarsa|already|tidak valid|invalid/i.test(msgErr)) await showRedeemedKeyCard(code);
             throw new Error(msgErr);
         }
 
