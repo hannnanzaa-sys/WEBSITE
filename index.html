@@ -3901,7 +3901,7 @@ async function createSaweriaOrderOnBackend(orderPayload) {
                 'apikey': SUPABASE_ANON_KEY,
                 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
                 'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
+                'Prefer': 'return=minimal'
             },
             body: JSON.stringify({
                 order_id: orderPayload.order_id,
@@ -3917,7 +3917,7 @@ async function createSaweriaOrderOnBackend(orderPayload) {
         let data = null;
         try { data = await res.json(); } catch (_) {}
         if (res.ok) {
-            return { ok: true, row: Array.isArray(data) ? data[0] : data };
+            return { ok: true, row: null };
         }
         const reason = (data && (data.message || data.error || data.hint || data.details)) || `HTTP ${res.status}`;
         return { ok: false, status: res.status, error: String(reason) };
@@ -3946,10 +3946,24 @@ async function fetchOrderRow(url) {
 
 async function fetchOrderStatusFromBackend(orderId, _robloxUsername) {
     if (!orderId) return { ok: false, status: 0, row: null };
-    // Exact order id only. Never fall back to "latest order of this Roblox username":
-    // that made a new unpaid order inherit the status/key of an older PAID order
-    // (so buying again showed PAID without any payment).
-    return fetchOrderRow(`${SUPABASE_URL}/rest/v1/hanx_orders?order_id=eq.${encodeURIComponent(orderId)}&select=order_id,roblox_username,days,amount,payment_method,status,is_used,key_code,expires_at,redeemed_at,activated_at,paid_at,created_at&limit=1`);
+    // Exact order id only, through the secure RPC (direct table reads are closed for anon).
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_order_status`, {
+            method: 'POST',
+            headers: {
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ p_order_id: String(orderId) })
+        });
+        if (!res.ok) return { ok: false, status: res.status, row: null };
+        const d = await res.json().catch(() => null);
+        if (!d || d.ok !== true) return { ok: false, status: res.status, row: null };
+        return { ok: true, status: res.status, row: d.found === true && d.row ? d.row : null };
+    } catch (_) {
+        return { ok: false, status: 0, row: null };
+    }
 }
 
 async function autoRedeemOrderKey(orderRow, draft, keyCode, robloxUsername, days) {
@@ -4385,30 +4399,18 @@ const redeemMsg = document.getElementById('redeemMsg');
 async function fetchKeyDetailsForRedeem(keyCode) {
     const clean = String(keyCode || '').trim().toUpperCase();
     if (!clean) return null;
-    const cols = 'key_code,roblox_username,days,status,is_used,expires_at,redeemed_at,activated_at,paid_at';
     let row = null;
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders?key_code=eq.${encodeURIComponent(clean)}&select=${cols}&limit=1`, {
-            headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_check_key`, {
+            method: 'POST',
+            headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_key_code: clean })
         });
         if (res.ok) {
-            const rows = await res.json().catch(() => []);
-            row = Array.isArray(rows) && rows[0] ? rows[0] : null;
+            const d = await res.json().catch(() => null);
+            if (d && d.ok === true && d.found === true && d.row) row = d.row;
         }
     } catch (_) {}
-    if (!row) {
-        try {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_check_key`, {
-                method: 'POST',
-                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ p_key_code: clean })
-            });
-            if (res.ok) {
-                const d = await res.json().catch(() => null);
-                if (d && d.ok === true && d.found === true && d.row) row = d.row;
-            }
-        } catch (_) {}
-    }
     return row;
 }
 
@@ -5011,8 +5013,7 @@ function notifyUnpaidOnReturn() {
             const payload = await rpcRes.json().catch(() => null);
             lookup = { ok: true, status: rpcRes.status, row: (payload && payload.ok === true && payload.found) ? payload.row : null };
         } else {
-            const cols = 'order_id,roblox_username,days,amount,payment_method,status,is_used,key_code,expires_at,redeemed_at,activated_at,paid_at,created_at';
-            lookup = await fetchOrderRow(`${SUPABASE_URL}/rest/v1/hanx_orders?key_code=eq.${encodeURIComponent(key)}&select=${cols}&limit=1`);
+            lookup = { ok: false, status: rpcRes ? rpcRes.status : 0, row: null };
         }
         btn.disabled = false;
         if (!lookup.ok) { msg.dataset.tone = 'err'; msg.textContent = L('Tidak bisa menghubungi server. Coba lagi sebentar.', 'Could not reach the server. Please try again.') + (lookup.status ? ' (' + lookup.status + ')' : ''); return; }
@@ -6066,13 +6067,7 @@ function notifyUnpaidOnReturn() {
                 const data = await res.json().catch(() => null);
                 if (data && data.ok === true) return data.found ? data.row : null;
             }
-        } catch {}
-        try {
-            const cols = 'order_id,roblox_username,days,status,is_used,key_code,expires_at,redeemed_at,activated_at,paid_at';
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders?key_code=eq.${encodeURIComponent(clean)}&select=${cols}&limit=1`, { headers });
-            if (!res.ok) return undefined;
-            const rows = await res.json().catch(() => []);
-            return Array.isArray(rows) && rows[0] ? rows[0] : null;
+            return undefined;
         } catch { return undefined; }
     }
 
