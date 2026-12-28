@@ -5174,6 +5174,7 @@ function notifyUnpaidOnReturn() {
                 );
             fillMeta([
                 d.roblox ? T('Roblox: ', 'Roblox: ') + d.roblox : '',
+                (Number(d.adsTotal) > 0) ? T(`Iklan ${Math.min(Number(d.adsDone) || 0, Number(d.adsTotal))}/${Number(d.adsTotal)}`, `Ads ${Math.min(Number(d.adsDone) || 0, Number(d.adsTotal))}/${Number(d.adsTotal)}`) : '',
                 tasksNeed > 1 ? T(`Tahap ${tasksDone}/${tasksNeed}`, `Stage ${tasksDone}/${tasksNeed}`) : T('Key gratis 1 hari', '1-day free key')
             ]);
             el('pgMain').textContent = T('Lanjutkan Verifikasi Iklan →', 'Continue Ad Verification →');
@@ -5729,7 +5730,7 @@ function notifyUnpaidOnReturn() {
                 `Mission not complete yet — finish the ad in the ad tab, then click CLAIM REWARD. Claim time left ${fmtClock(left)}.`
             ));
             // [HANX PATCH] dorong progress 1/2 ke dalam gate (bukan cuma ke msg di belakang modal)
-            try { window.hanxPendingGate?.update('ads', { tasksDone, tasksNeed }); } catch {}
+            try { window.hanxPendingGate?.update('ads', { tasksDone, tasksNeed, adsDone: rawDone, adsTotal: rawNeed }); } catch {}
             // [HANX PATCH] toast "modern" sekali tiap progress naik (1/2, lalu 2/2), gak spam tiap poll
             if (tasksNeed > 1 && tasksDone > lastToastedTasksDone) {
                 lastToastedTasksDone = tasksDone;
@@ -6324,3 +6325,4 @@ function notifyUnpaidOnReturn() {
 </script>
 </body>
 </html>
+
