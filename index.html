@@ -5157,16 +5157,21 @@ function notifyUnpaidOnReturn() {
             // dari poll tick di script free-key. tasksNeed <=1 -> teks generik lama.
             const tasksNeed = Math.max(1, Number(d.tasksNeed) || 1);
             const tasksDone = Math.max(0, Math.min(Number(d.tasksDone) || 0, tasksNeed));
-            el('pgKicker').textContent = tasksNeed > 1
-                ? T(`MENUNGGU VERIFIKASI IKLAN ${tasksDone}/${tasksNeed}`, `AWAITING AD VERIFICATION ${tasksDone}/${tasksNeed}`)
+            const rawTotal = Math.max(0, Number(d.adsTotal) || 0);
+            const rawDone = Math.max(0, Math.min(Number(d.adsDone) || 0, rawTotal));
+            const useAds = rawTotal > 0;
+            const doneLabel = useAds ? rawDone : tasksDone;
+            const needLabel = useAds ? rawTotal : tasksNeed;
+            el('pgKicker').textContent = needLabel > 1
+                ? T(`MENUNGGU VERIFIKASI IKLAN ${doneLabel}/${needLabel}`, `AWAITING AD VERIFICATION ${doneLabel}/${needLabel}`)
                 : T('MENUNGGU VERIFIKASI IKLAN', 'AWAITING AD VERIFICATION');
-            el('pgTitle').textContent = tasksNeed > 1
-                ? T(`Selesaikan ${tasksNeed} tahap (${tasksDone}/${tasksNeed} terverifikasi)`, `Finish ${tasksNeed} stages (${tasksDone}/${tasksNeed} verified)`)
+            el('pgTitle').textContent = needLabel > 1
+                ? T(`Selesaikan ${needLabel} iklan (${doneLabel}/${needLabel} terverifikasi)`, `Finish ${needLabel} ads (${doneLabel}/${needLabel} verified)`)
                 : T('Verifikasi iklan belum selesai', 'Ad verification not finished yet');
-            el('pgText').textContent = tasksNeed > 1
+            el('pgText').textContent = needLabel > 1
                 ? T(
-                    `Selesaikan 2 iklan di tab LootLabs (jangan ditutup sebelum selesai) lalu klik CLAIM REWARD. Setelah tahap ini selesai, tekan tombol di bawah untuk membuka tahap berikutnya. Key gratis baru muncul setelah ${tasksNeed}/${tasksNeed} tahap terverifikasi server.`,
-                    `Finish 2 ads in the LootLabs tab (don't close it early) then click CLAIM REWARD. After this stage is done, press the button below to open the next stage. Your free key appears only after ${tasksNeed}/${tasksNeed} stages are verified by the server.`
+                    `Selesaikan semua iklan di tab LootLabs (jangan ditutup sebelum selesai) lalu klik CLAIM REWARD. Tekan tombol di bawah untuk membuka iklan tahap berikutnya. Key gratis baru muncul setelah ${needLabel}/${needLabel} iklan terverifikasi server.`,
+                    `Finish all ads in the LootLabs tab (don't close it early) then click CLAIM REWARD. Press the button below to open the next stage of ads. Your free key appears only after ${needLabel}/${needLabel} ads are verified by the server.`
                 )
                 : T(
                     'Selesaikan SEMUA iklan di tab LootLabs lalu klik CLAIM REWARD. Key gratis kamu baru muncul di sini setelah semua iklan terverifikasi server.',
@@ -5174,7 +5179,7 @@ function notifyUnpaidOnReturn() {
                 );
             fillMeta([
                 d.roblox ? T('Roblox: ', 'Roblox: ') + d.roblox : '',
-                (Number(d.adsTotal) > 0) ? T(`Iklan ${Math.min(Number(d.adsDone) || 0, Number(d.adsTotal))}/${Number(d.adsTotal)}`, `Ads ${Math.min(Number(d.adsDone) || 0, Number(d.adsTotal))}/${Number(d.adsTotal)}`) : '',
+                useAds ? T(`Iklan ${rawDone}/${rawTotal}`, `Ads ${rawDone}/${rawTotal}`) : '',
                 tasksNeed > 1 ? T(`Tahap ${tasksDone}/${tasksNeed}`, `Stage ${tasksDone}/${tasksNeed}`) : T('Key gratis 1 hari', '1-day free key')
             ]);
             el('pgMain').textContent = T('Lanjutkan Verifikasi Iklan →', 'Continue Ad Verification →');
