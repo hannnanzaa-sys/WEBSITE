@@ -4796,7 +4796,7 @@ document.addEventListener('visibilitychange', () => {
         stopPolling();
         clearInterval(countdownTimer);
         pendingToken = '';
-        dropStore(sessionStorage, PENDING_KEY);
+        dropStore(localStorage, PENDING_KEY);
 
         $('freeKeyCode').textContent = data.key_code || '-';
         $('freeKeyMeta').textContent = T(
@@ -4840,7 +4840,7 @@ document.addEventListener('visibilitychange', () => {
             if (Date.now() > pollDeadline) {
                 stopPolling();
                 pendingToken = '';
-                dropStore(sessionStorage, PENDING_KEY);
+                dropStore(localStorage, PENDING_KEY);
                 setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
                 setMsg(T('Waktu tunggu habis. Tekan tombol untuk membuka halaman iklan lagi.', 'Wait time ended. Press the button to open the ad page again.'), 'err');
                 return;
@@ -4854,13 +4854,13 @@ document.addEventListener('visibilitychange', () => {
             if (d.ok !== true) {
                 stopPolling();
                 pendingToken = '';
-                dropStore(sessionStorage, PENDING_KEY);
+                dropStore(localStorage, PENDING_KEY);
                 setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
                 setMsg(T('Klaim tidak ditemukan atau sudah kedaluwarsa. Mulai klaim baru.', 'Claim not found or expired. Start a new claim.'), 'err');
                 return;
             }
             if (d.status === 'COMPLETED') {
-                writeStore(sessionStorage, LAST_KEY, d);
+                writeStore(localStorage, LAST_KEY, d);
                 setMsg(T('✓ Iklan terverifikasi server. Key gratis kamu sudah aktif di Roblox.', '✓ Ad verified by the server. Your free key is active on Roblox.'), 'ok');
                 renderKey(d);
                 return;
@@ -4868,7 +4868,7 @@ document.addEventListener('visibilitychange', () => {
             if (d.status === 'EXPIRED' || d.status === 'REJECTED') {
                 stopPolling();
                 pendingToken = '';
-                dropStore(sessionStorage, PENDING_KEY);
+                dropStore(localStorage, PENDING_KEY);
                 setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
                 setMsg(T('Klaim kedaluwarsa. Tekan tombol untuk mulai klaim baru.', 'Claim expired. Press the button to start a new claim.'), 'err');
                 return;
@@ -4890,7 +4890,7 @@ document.addEventListener('visibilitychange', () => {
     }
 
     function openAd(token, roblox) {
-        writeStore(sessionStorage, PENDING_KEY, { token, roblox });
+        writeStore(localStorage, PENDING_KEY, { token, roblox });
         clearCard();
         const url = adUrlFor(token);
         setMsg(T(
@@ -4911,7 +4911,7 @@ document.addEventListener('visibilitychange', () => {
         e.preventDefault();
         if (btn.disabled) return;
 
-        const pending = readStore(sessionStorage, PENDING_KEY);
+        const pending = readStore(localStorage, PENDING_KEY);
         if (pending && pending.token) {
             openAd(pending.token, pending.roblox || input.value.trim());
             return;
@@ -4974,15 +4974,15 @@ document.addEventListener('visibilitychange', () => {
     });
 
     function restore() {
-        const last = readStore(sessionStorage, LAST_KEY);
+        const last = readStore(localStorage, LAST_KEY);
         if (last && last.key_code && last.expires_at) {
             if (new Date(last.expires_at).getTime() > Date.now()) {
                 renderKey(last);
                 return;
             }
-            dropStore(sessionStorage, LAST_KEY);
+            dropStore(localStorage, LAST_KEY);
         }
-        const pending = readStore(sessionStorage, PENDING_KEY);
+        const pending = readStore(localStorage, PENDING_KEY);
         if (pending && pending.token) {
             input.value = pending.roblox || '';
             setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
@@ -5000,10 +5000,16 @@ document.addEventListener('visibilitychange', () => {
         if (typeof setActiveView === 'function') setActiveView('buy');
     }
 
+    // LootLabs redirect return (Destination URL ends with #buy): open Buy Key so the
+    // key card (restored from localStorage below) is visible in any tab.
+    if (window.location.hash === '#buy' && typeof setActiveView === 'function') {
+        try { setActiveView('buy'); } catch {}
+    }
+
     // Poll right away when the user comes back from the ad tab.
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible' && pendingToken && pollTimer) {
-            const pending = readStore(sessionStorage, PENDING_KEY);
+            const pending = readStore(localStorage, PENDING_KEY);
             if (pending && pending.token) startPolling(pending.token);
         }
     });
