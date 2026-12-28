@@ -1337,6 +1337,14 @@ body.pg-lock .view-page { overflow: hidden; }
 .kh-copy { padding: 8px 12px; font-size: 12px; }
 .kh-note { margin-top: 10px; font-size: 11px; line-height: 1.5; color: var(--faint, #8d87a8); }
 
+/* ========================= REDEEM — 2 kolom di layar lebar ========================= */
+@media (min-width: 900px) {
+    #view-redeem .page-head { max-width: 920px; }
+    .auth-panel { max-width: 1040px; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 20px; align-items: start; }
+    .auth-panel > .auth-form { max-width: none; }
+    .rd-card:not(.show) + .auth-form { grid-column: 1 / -1; max-width: 520px; }
+}
+
 /* ========================= REDEEM CARD — expired / already-redeemed state ========================= */
 .rd-gone { display: none; padding: 14px; border-radius: 12px; border: 1px solid rgba(251, 113, 133, .38); background: rgba(251, 113, 133, .07); color: #fecdd3; font-size: 13.5px; font-weight: 600; text-align: center; }
 .rd-card.expired { border-color: rgba(251, 113, 133, .42); background: radial-gradient(460px 220px at 0% 0%, rgba(251, 113, 133, .12), transparent 70%), linear-gradient(180deg, rgba(22, 16, 26, .92), rgba(10, 8, 16, .94)); }
@@ -5166,8 +5174,7 @@ function notifyUnpaidOnReturn() {
     }
 
     function hide(kind) {
-        if (!state) return;
-        if (kind && state.kind !== kind) return;
+        if (state && kind && state.kind !== kind) return;
         state = null;
         clearInterval(loopTimer); loopTimer = 0;
         if (root) root.classList.remove('open');
@@ -6030,7 +6037,9 @@ function notifyUnpaidOnReturn() {
         if (m) m.textContent = T('Masa aktif VIP sudah habis dan data key dihapus dari perangkat ini. Masukkan key baru untuk aktifkan lagi.', 'VIP time is over and the key data was removed from this device. Enter a new key to activate again.');
     });
 
-    // Roblox profile avatar (best effort, cached per username).
+    // Roblox profile (avatar + display name). Browser cannot call Roblox APIs directly (no CORS),
+    // so the data goes through the roblox-profile Edge Function. Cached per username for 24h.
+    const RBX_PROFILE_URL = `${SUPABASE_URL}/functions/v1/roblox-profile`;
     async function loadRobloxAvatar(username) {
         const wrap = $('rdpAvatar'), img = $('rdpAvatarImg'), initial = $('rdpInitial');
         if (!wrap || !img || !initial) return;
@@ -6040,35 +6049,46 @@ function notifyUnpaidOnReturn() {
         img.removeAttribute('src');
         wrap.classList.remove('has-img');
         if (!/^[A-Za-z0-9_]{3,20}$/.test(name)) return;
-        let profile = null;
-        try { profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch {}
-        if (!profile || String(profile.name || '').toLowerCase() !== name.toLowerCase()) {
-            try {
-                const res = await fetch('https://users.roblox.com/v1/usernames/users', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ usernames: [name], excludeBannedUsers: false }),
-                });
-                const j = await res.json();
-                const u = j && Array.isArray(j.data) && j.data[0];
-                if (!u || !u.id) return;
-                profile = { name, id: u.id, display: u.displayName || name };
-                try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch {}
-            } catch { return; }
-        }
         const sub = $('rdpSub');
-        if (sub && profile.display && profile.display.toLowerCase() !== name.toLowerCase()) {
-            sub.textContent = T(`Profil Roblox • ${profile.display} (@${name})`, `Roblox profile • ${profile.display} (@${name})`);
-        }
-        try {
-            const t = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${encodeURIComponent(profile.id)}&size=150x150&format=Png&isCircular=true`);
-            const tj = await t.json();
-            const url = tj && tj.data && tj.data[0] && tj.data[0].imageUrl;
+        const showAvatar = (url) => {
             if (!url) return;
             img.onload = () => { img.hidden = false; wrap.classList.add('has-img'); };
             img.onerror = () => { img.hidden = true; wrap.classList.remove('has-img'); img.removeAttribute('src'); };
             img.src = url;
-        } catch {}
+        };
+        let profile = null;
+        try { profile = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null'); } catch {}
+        const fresh = profile && String(profile.name || '').toLowerCase() === name.toLowerCase() && profile.at && (Date.now() - profile.at) < 86400000;
+        if (!fresh) {
+            try {
+                const res = await fetch(`${RBX_PROFILE_URL}?username=${encodeURIComponent(name)}`);
+                const j = await res.json();
+                if (!j || j.ok !== true) return; // proxy not ready / upstream error: keep initial letter
+                if (j.found !== true) {
+                    if (sub) sub.textContent = T(`Akun Roblox @${name} tidak ditemukan`, `Roblox account @${name} not found`);
+                    return;
+                }
+                profile = { name: j.name || name, id: j.id, display: j.displayName || j.name || name, avatar: j.avatarUrl || '', at: Date.now() };
+                try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch {}
+            } catch { return; }
+        }
+        if (sub && profile.display) {
+            sub.textContent = profile.display.toLowerCase() !== name.toLowerCase()
+                ? T(`Profil Roblox • ${profile.display} (@${name})`, `Roblox profile • ${profile.display} (@${name})`)
+                : T(`Profil Roblox • @${name}`, `Roblox profile • @${name}`);
+        }
+        showAvatar(profile.avatar);
+        if (!profile.avatar) {
+            try {
+                const t = await fetch(`${RBX_PROFILE_URL}?id=${encodeURIComponent(profile.id)}`);
+                const tj = await t.json();
+                if (tj && tj.ok && tj.found && tj.avatarUrl) {
+                    profile.avatar = tj.avatarUrl; profile.at = Date.now();
+                    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch {}
+                    showAvatar(tj.avatarUrl);
+                }
+            } catch {}
+        }
     }
     window.HANX_RBX_AVATAR = loadRobloxAvatar;
 
