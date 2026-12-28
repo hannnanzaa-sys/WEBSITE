@@ -1337,6 +1337,16 @@ body.pg-lock .view-page { overflow: hidden; }
 .kh-copy { padding: 8px 12px; font-size: 12px; }
 .kh-note { margin-top: 10px; font-size: 11px; line-height: 1.5; color: var(--faint, #8d87a8); }
 
+/* ========================= REDEEM CARD — expired / already-redeemed state ========================= */
+.rd-gone { display: none; padding: 14px; border-radius: 12px; border: 1px solid rgba(251, 113, 133, .38); background: rgba(251, 113, 133, .07); color: #fecdd3; font-size: 13.5px; font-weight: 600; text-align: center; }
+.rd-card.expired { border-color: rgba(251, 113, 133, .42); background: radial-gradient(460px 220px at 0% 0%, rgba(251, 113, 133, .12), transparent 70%), linear-gradient(180deg, rgba(22, 16, 26, .92), rgba(10, 8, 16, .94)); }
+.rd-card.expired .rdp-cap { color: #fda4af; }
+.rd-card.expired .rdp-badge { border-color: rgba(251, 113, 133, .45); background: rgba(251, 113, 133, .1); color: #fda4af; }
+.rd-card.expired .rdp-badge i { animation: none; background: #fb7185; }
+.rd-card.expired .rd-remain { display: none; }
+.rd-card.expired .rd-gone { display: block; }
+.rd-card.expired .rd-perm { display: none !important; }
+
 </style>
 </head>
 <body>
@@ -2013,11 +2023,11 @@ body.pg-lock .view-page { overflow: hidden; }
             <div class="rdp-top">
                 <span class="rdp-avatar" id="rdpAvatar"><span id="rdpInitial">?</span><img id="rdpAvatarImg" alt="" hidden /></span>
                 <div class="rdp-id">
-                    <span class="rdp-cap" data-en="VIP active detected">VIP aktif terdeteksi</span>
+                    <span class="rdp-cap" id="rdpCap" data-en="VIP active detected">VIP aktif terdeteksi</span>
                     <b id="rdUser">-</b>
                     <small id="rdpSub" data-en="Roblox profile">Profil Roblox</small>
                 </div>
-                <span class="rdp-badge"><i></i><span data-en="ACTIVE">AKTIF</span></span>
+                <span class="rdp-badge"><i></i><span id="rdpBadgeText" data-en="ACTIVE">AKTIF</span></span>
             </div>
             <div class="rd-grid">
                 <div class="rd-item"><span data-en="Plan">Paket</span><b id="rdPlan">-</b></div>
@@ -2035,6 +2045,7 @@ body.pg-lock .view-page { overflow: hidden; }
                 </div>
                 <div class="rd-perm" id="rdPerm" data-en="Permanent access, never expires">Akses permanen, tidak pernah kedaluwarsa</div>
             </div>
+            <div class="rd-gone" id="rdGone" data-en="This key has already been redeemed and its active period is over. The key cannot be used again.">Key ini sudah di-redeem dan masa aktifnya sudah habis. Key tidak bisa dipakai lagi.</div>
             <div class="rdp-actions">
                 <button type="button" class="btn ghost mi mi-copy" id="rdpCopyBtn" data-en="Copy key">Salin key</button>
                 <button type="button" class="btn ghost" id="rdpCheckBtn" data-view="check" data-en="Check key">Cek key</button>
@@ -4300,6 +4311,64 @@ document.getElementById('activateDeliveredKeyBtn')?.addEventListener('click', ()
 const redeemForm = document.getElementById('redeemForm');
 const redeemMsg = document.getElementById('redeemMsg');
 
+// Read-only detail for a key that already exists (already redeemed / expired): Roblox username,
+// plan, activation time, expiry. Shown on the Redeem card instead of a bare error text.
+async function fetchKeyDetailsForRedeem(keyCode) {
+    const clean = String(keyCode || '').trim().toUpperCase();
+    if (!clean) return null;
+    const cols = 'key_code,roblox_username,days,status,is_used,expires_at,redeemed_at,activated_at,paid_at';
+    let row = null;
+    try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/hanx_orders?key_code=eq.${encodeURIComponent(clean)}&select=${cols}&limit=1`, {
+            headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}` }
+        });
+        if (res.ok) {
+            const rows = await res.json().catch(() => []);
+            row = Array.isArray(rows) && rows[0] ? rows[0] : null;
+        }
+    } catch (_) {}
+    if (!row) {
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/hanx_check_key`, {
+                method: 'POST',
+                headers: { 'apikey': SUPABASE_ANON_KEY, 'Authorization': `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ p_key_code: clean })
+            });
+            if (res.ok) {
+                const d = await res.json().catch(() => null);
+                if (d && d.ok === true && d.found === true && d.row) row = d.row;
+            }
+        } catch (_) {}
+    }
+    return row;
+}
+
+async function showRedeemedKeyCard(keyCode) {
+    const row = await fetchKeyDetailsForRedeem(keyCode);
+    if (!row) return null;
+    const status = String(row.status || '').toUpperCase();
+    if (!PAID_STATES.includes(status)) return null;
+    const redeemed = row.is_used === true || row.is_used === 'true' || !!row.redeemed_at || !!row.activated_at;
+    if (!redeemed) return null;
+    const days = Math.max(1, parseInt(row.days || 1, 10) || 1);
+    const perm = days >= PERMANENT_DAYS;
+    const expiresAt = perm ? null : (row.expires_at || null);
+    const expired = !perm && (!expiresAt || new Date(expiresAt).getTime() <= Date.now());
+    const detail = {
+        key: String(row.key_code || keyCode).trim().toUpperCase(),
+        roblox: row.roblox_username || '',
+        days,
+        expiresAt,
+        activatedAt: row.activated_at || row.redeemed_at || row.paid_at || null,
+        expired,
+        fresh: true
+    };
+    if (typeof window.HANX_SHOW_REDEEM_CARD === 'function') {
+        try { window.HANX_SHOW_REDEEM_CARD(detail); } catch (_) {}
+    }
+    return detail;
+}
+
 redeemForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     forcePlayAudio();
@@ -4313,6 +4382,7 @@ redeemForm?.addEventListener('submit', async (e) => {
         redeemMsg.textContent = currentLang === 'en'
             ? 'This key has already been redeemed and cannot be redeemed again.'
             : 'Key ini sudah di-redeem dan tidak bisa di-redeem lagi.';
+        await showRedeemedKeyCard(code);
         return;
     }
 
@@ -4342,7 +4412,9 @@ redeemForm?.addEventListener('submit', async (e) => {
 
         const rpcRes = await res.json().catch(() => null);
         if (!rpcRes || rpcRes.ok !== true) {
-            throw new Error(rpcRes?.error || 'Key tidak valid atau sudah di-redeem.');
+            const msgErr = String(rpcRes?.error || 'Key tidak valid atau sudah di-redeem.');
+            if (/sudah di-redeem|kedaluwarsa|already/i.test(msgErr)) await showRedeemedKeyCard(code);
+            throw new Error(msgErr);
         }
 
         const days = Math.max(1, parseInt(rpcRes.days || 1, 10) || 1);
@@ -4745,23 +4817,39 @@ function notifyUnpaidOnReturn() {
 
     /* ---------- redeem result card ---------- */
     const rd = { data: null, timer: 0 };
+    function setI18nText(el, id, en) {
+        if (!el) return;
+        el.dataset.id = id; el.dataset.en = en;
+        el.textContent = L(id, en);
+    }
     function renderRedeem(d) {
         const card = byId('rdCard'); if (!card) return; rd.data = d;
-        const wasShown = card.classList.contains('show');
         const perm = typeof isPermanent === 'function' ? isPermanent(d.days) : d.days >= 9999;
+        const end = d.expiresAt ? new Date(d.expiresAt) : null;
+        const endOk = !!(end && !isNaN(end));
+        const expired = !perm && (d.expired === true || (endOk && end.getTime() <= Date.now()));
         byId('rdPlan').textContent = typeof planText === 'function' ? planText(d.days) : d.days + ' d';
         byId('rdUser').textContent = d.roblox || '—';
-        const end = d.expiresAt ? new Date(d.expiresAt) : null;
-        byId('rdUntil').textContent = perm ? L('Selamanya', 'Forever') : (end && !isNaN(end) ? fmtDate(end) : '—');
+        byId('rdUntil').textContent = perm ? L('Selamanya', 'Forever') : (endOk ? fmtDate(end) : '—');
         if (byId('rdKey')) byId('rdKey').textContent = d.key || '—';
         const since = d.activatedAt ? new Date(d.activatedAt) : null;
         if (byId('rdSince')) byId('rdSince').textContent = since && !isNaN(since) ? fmtDate(since) : '—';
         if (byId('rdpSub')) byId('rdpSub').textContent = d.roblox ? L('Profil Roblox • @' + d.roblox, 'Roblox profile • @' + d.roblox) : L('Profil Roblox', 'Roblox profile');
         if (typeof window.HANX_RBX_AVATAR === 'function') { try { window.HANX_RBX_AVATAR(d.roblox); } catch (e) {} }
-        card.classList.toggle('perm', perm); card.classList.add('show');
+        if (expired) {
+            setI18nText(byId('rdpCap'), 'Key sudah di-redeem', 'Key already redeemed');
+            setI18nText(byId('rdpBadgeText'), 'KEDALUWARSA', 'EXPIRED');
+        } else {
+            setI18nText(byId('rdpCap'), 'VIP aktif terdeteksi', 'VIP active detected');
+            setI18nText(byId('rdpBadgeText'), 'AKTIF', 'ACTIVE');
+        }
+        card.classList.toggle('perm', perm && !expired);
+        card.classList.toggle('expired', expired);
+        card.classList.add('show');
         if (!calm && d.fresh) setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
-        clearInterval(rd.timer);
-        if (!perm && end && !isNaN(end)) {
+        clearInterval(rd.timer); rd.timer = 0;
+        if (expired) { paint('rd', 0); return; }
+        if (!perm && endOk) {
             const tick = () => {
                 const left = end - Date.now();
                 if (left <= 0) {
@@ -4776,6 +4864,8 @@ function notifyUnpaidOnReturn() {
             tick(); rd.timer = setInterval(tick, 1000);
         }
     }
+    // Dipakai skrip lain (handler Redeem) untuk menampilkan kartu detail key yang sudah di-redeem.
+    window.HANX_SHOW_REDEEM_CARD = renderRedeem;
     const rm = byId('redeemMsg');
     addEventListener('hanx:redeemed', e => { rd.ok = true; renderRedeem(e.detail); });
     if (rm) new MutationObserver(() => {
