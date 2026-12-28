@@ -751,6 +751,9 @@ body.ui-busy .marq-row > div { animation-play-state: paused; }
 .toast-stack { position: fixed; z-index: 70; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; width: min(380px, calc(100vw - 28px)); pointer-events: none; }
 .toast { padding: 11px 16px; border-radius: 12px; border: 1px solid var(--line-strong); background: rgba(14, 10, 30, 0.96); font-size: 13px; text-align: center; box-shadow: 0 16px 36px -14px #000; animation: toastUp 0.4s var(--ease-out) both; }
 .toast.out { animation: toastOut 0.3s var(--ease) both; }
+.toast.warn { border-color: rgba(251, 191, 36, 0.55); color: #fde68a; }
+.toast.ok { border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7; }
+.toast.err { border-color: rgba(251, 113, 133, 0.55); color: #fda4af; }
 @keyframes toastUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes toastOut { to { opacity: 0; transform: translateY(8px); } }
 
@@ -3422,6 +3425,22 @@ function setPollStatus(text, color) {
     if (color) qrisPollStatus.style.color = color;
 }
 
+// Global toast for any script (bilingual text is chosen by the caller).
+let hanxToastLast = { msg: '', at: 0 };
+function hanxToast(msg, tone, ms) {
+    const stack = document.getElementById('toastStack');
+    if (!stack || !msg) return;
+    const now = Date.now();
+    if (msg === hanxToastLast.msg && now - hanxToastLast.at < 6000) return;
+    hanxToastLast = { msg, at: now };
+    const el = document.createElement('div');
+    el.className = 'toast' + (tone ? ' ' + tone : '');
+    el.setAttribute('role', 'status');
+    el.textContent = msg;
+    stack.appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, ms || 4600);
+}
+
 function savePendingOrder(draft) {
     try {
         localStorage.setItem(PENDING_ORDER_STORAGE, JSON.stringify(draft));
@@ -3563,6 +3582,12 @@ function closeTransactionModal() {
     stopPolling();
     txModalBackdrop?.classList.remove('open');
     setUIBusy(false);
+    const draft = currentDraftOrder;
+    if (draft && draft.pendingOnServer && !(sessionActiveOrder && isPaidStatus(sessionActiveOrder.status))) {
+        hanxToast(currentLang === 'en'
+            ? `Payment not completed yet — Order ${draft.order_id} is still waiting for payment.`
+            : `Pembayaran belum selesai — Order ${draft.order_id} masih menunggu pembayaran.`, 'warn', 5200);
+    }
 }
 
 function setTxStep(step) {
@@ -3898,6 +3923,7 @@ async function handleOrderPaidConfirmed(orderRow, draftSource) {
 
     renderBuyerConfirmationBanner();
     clearPendingOrder();
+    if (currentDraftOrder) currentDraftOrder.pendingOnServer = false;
     if (autoActive) {
         setPollStatus(`Status: PAID — VIP OTOMATIS AKTIF untuk ${robloxUsername || 'Username order'} • waktu langsung berjalan.`, '#6ee7b7');
     } else if (keyCode) {
@@ -4055,6 +4081,7 @@ txCreateOrderBtn?.addEventListener('click', async () => {
         return;
     }
 
+    currentDraftOrder.pendingOnServer = true;
     savePendingOrder(currentDraftOrder);
     sessionActiveOrder = {
         order_id: currentDraftOrder.order_id,
@@ -4187,10 +4214,20 @@ bindRobotCaptcha('captchaCheckRedeem', 'captchaBoxRedeem');
 async function resumePendingOrder() {
     const pending = loadPendingOrder();
     if (!pending) return;
+    pending.pendingOnServer = true;
     currentDraftOrder = pending;
     const result = await fetchOrderStatusFromBackend(pending.order_id, pending.roblox_username);
-    if (!result.ok || !result.row) return;
-    if (!isPaidStatus(result.row.status)) return;
+    const unpaid = !result.ok || !result.row || !isPaidStatus(result.row.status);
+    if (unpaid) {
+        const age = Date.now() - new Date(pending.created_at || 0).getTime();
+        const dead = result.ok && result.row && ['FAILED', 'EXPIRED', 'CANCELLED', 'BATAL'].includes(String(result.row.status || '').toUpperCase());
+        if (age < 24 * 3600000 && !dead) {
+            hanxToast(currentLang === 'en'
+                ? `Payment not completed yet — Order ${pending.order_id} is still waiting for payment.`
+                : `Pembayaran belum selesai — Order ${pending.order_id} masih menunggu pembayaran.`, 'warn', 5200);
+        }
+        return;
+    }
 
     if (txResultBox) {
         txOrderIdLabel && (txOrderIdLabel.textContent = pending.order_id);
@@ -4217,11 +4254,20 @@ resumePendingOrder();
 window.addEventListener('focus', () => {
     forcePlayAudio();
     syncAdminRepliesIntoMemberChat();
-    if (currentDraftOrder?.order_id && pollTimerId) checkOrderOnce();
+    if (currentDraftOrder?.order_id && pollTimerId) { checkOrderOnce(); notifyUnpaidOnReturn(); }
 });
 document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && currentDraftOrder?.order_id && pollTimerId) checkOrderOnce();
+    if (document.visibilityState === 'visible' && currentDraftOrder?.order_id && pollTimerId) { checkOrderOnce(); notifyUnpaidOnReturn(); }
 });
+function notifyUnpaidOnReturn() {
+    setTimeout(() => {
+        if (!(currentDraftOrder && currentDraftOrder.pendingOnServer && pollTimerId)) return;
+        if (sessionActiveOrder && isPaidStatus(sessionActiveOrder.status)) return;
+        hanxToast(currentLang === 'en'
+            ? 'Payment not completed yet — the order is still unpaid. Finish the payment to get your key.'
+            : 'Pembayaran belum selesai — order masih belum dibayar. Selesaikan pembayaran untuk dapat key.', 'warn', 5200);
+    }, 1500);
+}
 </script>
 <script>
 // HANX HUB — presentation layer. Visual behaviour only.
@@ -4745,6 +4791,7 @@ document.addEventListener('visibilitychange', () => {
 
     const setMsg = (text, tone) => { msg.textContent = text || ''; msg.className = 'free-msg' + (tone ? ' ' + tone : ''); };
     const setBtn = (label, disabled) => { btn.textContent = label; btn.disabled = !!disabled; };
+    const notify = (text, tone) => { try { if (typeof window.hanxToast === 'function') window.hanxToast(text, tone || 'err', 5200); } catch {} };
 
     const readStore = (store, key) => { try { return JSON.parse(store.getItem(key) || 'null'); } catch { return null; } };
     const writeStore = (store, key, value) => { try { store.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
@@ -4870,13 +4917,19 @@ document.addEventListener('visibilitychange', () => {
                 pendingToken = '';
                 dropStore(localStorage, PENDING_KEY);
                 setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
-                setMsg(T('Klaim kedaluwarsa. Tekan tombol untuk mulai klaim baru.', 'Claim expired. Press the button to start a new claim.'), 'err');
+                if (d.status === 'REJECTED') {
+                    setMsg(T('Misi gagal diverifikasi — iklan belum selesai atau selesai terlalu cepat. Tekan tombol untuk klaim ulang.', 'Mission failed to verify — the ad was not finished or finished too fast. Press the button to claim again.'), 'err');
+                    notify(T('Misi belum selesai — key gratis belum keluar. Coba klaim dan selesaikan iklannya lagi.', 'Mission not complete yet — your free key is not ready. Claim again and finish the ad.'), 'err');
+                } else {
+                    setMsg(T('Misi belum selesai — waktu klaim habis. Tekan tombol untuk klaim ulang.', 'Mission not complete — claim time ran out. Press the button to claim again.'), 'err');
+                    notify(T('Misi belum selesai — key gratis belum keluar. Coba klaim lagi.', 'Mission not complete yet — your free key is not ready. Please claim again.'), 'err');
+                }
                 return;
             }
             const left = Math.max(0, Number(d.expires_in_seconds) || 0) * 1000;
             setMsg(T(
-                `Menunggu iklan selesai… selesaikan tawaran di tab iklan. Sisa waktu klaim ${fmtClock(left)}.`,
-                `Waiting for the ad… complete the offer in the ad tab. Claim time left ${fmtClock(left)}.`
+                `Misi belum selesai — selesaikan iklan di tab iklan lalu klik CLAIM REWARD. Sisa waktu klaim ${fmtClock(left)}.`,
+                `Mission not complete yet — finish the ad in the ad tab, then click CLAIM REWARD. Claim time left ${fmtClock(left)}.`
             ));
         };
         pollTimer = setInterval(tick, POLL_MS);
@@ -4986,8 +5039,9 @@ document.addEventListener('visibilitychange', () => {
         if (pending && pending.token) {
             input.value = pending.roblox || '';
             setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
-            setMsg(T('Klaim iklan masih berjalan. Selesaikan iklan di tab iklan, key muncul otomatis di sini.', 'Your ad claim is still open. Complete the ad in the ad tab; the key appears here automatically.'));
+            setMsg(T('Misi belum selesai — selesaikan iklan di tab iklan lalu klik CLAIM REWARD. Key muncul otomatis di sini.', 'Mission not complete yet — finish the ad in the ad tab, then click CLAIM REWARD. The key appears here automatically.'));
             startPolling(pending.token);
+            notify(T('Iklan belum selesai — key gratis kamu belum keluar. Selesaikan misinya dulu.', 'Ad not finished yet — your free key is not ready. Complete the mission first.'), 'warn');
         }
     }
 
@@ -5007,10 +5061,19 @@ document.addEventListener('visibilitychange', () => {
     }
 
     // Poll right away when the user comes back from the ad tab.
+    let hiddenAt = 0;
     document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
         if (document.visibilityState === 'visible' && pendingToken && pollTimer) {
             const pending = readStore(localStorage, PENDING_KEY);
             if (pending && pending.token) startPolling(pending.token);
+            if (hiddenAt && Date.now() - hiddenAt > 1500) {
+                setTimeout(() => {
+                    if (pendingToken && pollTimer) {
+                        notify(T('Misi belum selesai — key gratis belum keluar. Selesaikan iklan lalu klik CLAIM REWARD.', 'Mission not complete yet — your free key is not ready. Finish the ad and click CLAIM REWARD.'), 'warn');
+                    }
+                }, 1800);
+            }
         }
     });
 
