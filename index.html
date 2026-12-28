@@ -5061,7 +5061,14 @@ function notifyUnpaidOnReturn() {
         document.body.appendChild(root);
         root.querySelector('#pgMain').addEventListener('click', onMain);
         root.querySelector('#pgCheck').addEventListener('click', onCheck);
-        root.querySelector('#pgLater').addEventListener('click', () => { if (state) hide(state.kind); });
+        root.querySelector('#pgLater').addEventListener('click', () => {
+            if (!state) return;
+            // [HANX PATCH] kalau flow (ads/payment) nyediain onLater, itu yang jalan dulu
+            // (dipakai buat reset progress claim), baru modal ditutup.
+            const fn = state.data && state.data.onLater;
+            if (typeof fn === 'function') { try { fn(); } catch (e) { console.warn('[gate]', e); } }
+            hide(state.kind);
+        });
         return root;
     }
 
@@ -5084,15 +5091,28 @@ function notifyUnpaidOnReturn() {
         el('pgCheck').disabled = false;
 
         if (state.kind === 'ads') {
-            el('pgKicker').textContent = T('MENUNGGU VERIFIKASI IKLAN', 'AWAITING AD VERIFICATION');
-            el('pgTitle').textContent = T('Verifikasi iklan belum selesai', 'Ad verification not finished yet');
-            el('pgText').textContent = T(
-                'Selesaikan SEMUA iklan di tab LootLabs lalu klik CLAIM REWARD. Key gratis kamu baru muncul di sini setelah semua iklan terverifikasi server.',
-                'Finish ALL ads in the LootLabs tab and click CLAIM REWARD. Your free key appears here only after every ad is verified by the server.'
-            );
+            // [HANX PATCH] progress 1/2 dst — diisi via hanxPendingGate.update('ads', {tasksDone, tasksNeed})
+            // dari poll tick di script free-key. tasksNeed <=1 -> teks generik lama.
+            const tasksNeed = Math.max(1, Number(d.tasksNeed) || 1);
+            const tasksDone = Math.max(0, Math.min(Number(d.tasksDone) || 0, tasksNeed));
+            el('pgKicker').textContent = tasksNeed > 1
+                ? T(`MENUNGGU VERIFIKASI IKLAN ${tasksDone}/${tasksNeed}`, `AWAITING AD VERIFICATION ${tasksDone}/${tasksNeed}`)
+                : T('MENUNGGU VERIFIKASI IKLAN', 'AWAITING AD VERIFICATION');
+            el('pgTitle').textContent = tasksNeed > 1
+                ? T(`Selesaikan ${tasksNeed} iklan (${tasksDone}/${tasksNeed} terverifikasi)`, `Finish ${tasksNeed} ads (${tasksDone}/${tasksNeed} verified)`)
+                : T('Verifikasi iklan belum selesai', 'Ad verification not finished yet');
+            el('pgText').textContent = tasksNeed > 1
+                ? T(
+                    `Selesaikan SEMUA ${tasksNeed} iklan di tab LootLabs (jangan ditutup sebelum selesai) lalu klik CLAIM REWARD. Key gratis baru muncul setelah ${tasksNeed}/${tasksNeed} iklan terverifikasi server.`,
+                    `Finish ALL ${tasksNeed} ads in the LootLabs tab (don't close it early) then click CLAIM REWARD. Your free key appears only after ${tasksNeed}/${tasksNeed} ads are verified by the server.`
+                )
+                : T(
+                    'Selesaikan SEMUA iklan di tab LootLabs lalu klik CLAIM REWARD. Key gratis kamu baru muncul di sini setelah semua iklan terverifikasi server.',
+                    'Finish ALL ads in the LootLabs tab and click CLAIM REWARD. Your free key appears here only after every ad is verified by the server.'
+                );
             fillMeta([
                 d.roblox ? T('Roblox: ', 'Roblox: ') + d.roblox : '',
-                T('Key gratis 1 hari', '1-day free key')
+                tasksNeed > 1 ? T(`Iklan ${tasksDone}/${tasksNeed}`, `Ads ${tasksDone}/${tasksNeed}`) : T('Key gratis 1 hari', '1-day free key')
             ]);
             el('pgMain').textContent = T('Lanjutkan Verifikasi Iklan →', 'Continue Ad Verification →');
             el('pgCheck').textContent = T('Cek Status Sekarang', 'Check Status Now');
@@ -5119,7 +5139,14 @@ function notifyUnpaidOnReturn() {
                 'This window stays visible until the payment is confirmed (PAID) and the key is ready.'
             );
         }
-        el('pgLater').textContent = T('Nanti saja — sembunyikan dulu', 'Not now — hide for a moment');
+        // [HANX PATCH] "nanti aja" tetap ada, tapi buat ads itu artinya BATAL — klik ini
+        // nge-reset progress klaim ke 0 (lewat onLater di showAdsGate), teksnya jujur bilang gitu.
+        const laterBtn = el('pgLater');
+        laterBtn.style.display = '';
+        laterBtn.disabled = false;
+        laterBtn.textContent = state.kind === 'ads'
+            ? T('Nanti saja — progress direset ke awal', 'Not now — progress resets to the start')
+            : T('Nanti saja — sembunyikan dulu', 'Not now — hide for a moment');
     }
 
     function onMain() {
@@ -5183,10 +5210,17 @@ function notifyUnpaidOnReturn() {
 
     function isOpen(kind) { return !!(state && (!kind || state.kind === kind)); }
 
+    // [HANX PATCH] refresh data (mis. tasksDone/tasksNeed) tanpa re-open gate / reset timer check-nya.
+    function update(kind, data) {
+        if (!state || state.kind !== kind) return;
+        state.data = Object.assign({}, state.data, data || {});
+        render();
+    }
+
     // Re-render when the language toggles while the gate is visible.
     new MutationObserver(() => { if (state) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
-    window.hanxPendingGate = { show, hide, isOpen };
+    window.hanxPendingGate = { show, hide, isOpen, update };
 })();
 </script>
 <script>
@@ -5394,6 +5428,8 @@ function notifyUnpaidOnReturn() {
     let countdownTimer = 0;
     let activeKey = '';
     let keyVerifyTimer = 0;
+    let lastToastedTasksDone = 0; // [HANX PATCH] biar toast "1/2" cuma muncul sekali per progress baru
+    let lastTasksNeed = 2;        // [HANX PATCH] fallback buat pesan reset sebelum poll pertama balik
 
     const setMsg = (text, tone) => { msg.textContent = text || ''; msg.className = 'free-msg' + (tone ? ' ' + tone : ''); };
     const setBtn = (label, disabled) => { btn.textContent = label; btn.disabled = !!disabled; };
@@ -5595,6 +5631,7 @@ function notifyUnpaidOnReturn() {
             const left = Math.max(0, Number(d.expires_in_seconds) || 0) * 1000;
             const tasksDone = Math.max(0, Number(d.tasks_done) || 0);
             const tasksNeed = Math.max(0, Number(d.tasks_required) || 0);
+            if (tasksNeed > 0) lastTasksNeed = tasksNeed;
             const progress = tasksNeed > 1
                 ? T(`Iklan terverifikasi ${Math.min(tasksDone, tasksNeed)}/${tasksNeed}. `, `Ads verified ${Math.min(tasksDone, tasksNeed)}/${tasksNeed}. `)
                 : '';
@@ -5602,6 +5639,18 @@ function notifyUnpaidOnReturn() {
                 `Misi belum selesai — selesaikan iklan di tab iklan lalu klik CLAIM REWARD. Sisa waktu klaim ${fmtClock(left)}.`,
                 `Mission not complete yet — finish the ad in the ad tab, then click CLAIM REWARD. Claim time left ${fmtClock(left)}.`
             ));
+            // [HANX PATCH] dorong progress 1/2 ke dalam gate (bukan cuma ke msg di belakang modal)
+            try { window.hanxPendingGate?.update('ads', { tasksDone, tasksNeed }); } catch {}
+            // [HANX PATCH] toast "modern" sekali tiap progress naik (1/2, lalu 2/2), gak spam tiap poll
+            if (tasksNeed > 1 && tasksDone > lastToastedTasksDone) {
+                lastToastedTasksDone = tasksDone;
+                const atMax = tasksDone >= tasksNeed;
+                notify(
+                    T(`Iklan ${tasksDone}/${tasksNeed} terverifikasi!${atMax ? ' Menyiapkan key…' : ' Lanjut ke iklan berikutnya.'}`,
+                       `Ad ${tasksDone}/${tasksNeed} verified!${atMax ? ' Preparing your key…' : ' Move on to the next ad.'}`),
+                    'ok'
+                );
+            }
         };
         pollTimer = setInterval(tick, POLL_MS);
         tick();
@@ -5611,6 +5660,21 @@ function notifyUnpaidOnReturn() {
         const base = LOOTLABS_AD_URL;
         const join = base.includes('?') ? '&' : '?';
         return `${base}${join}puid=${encodeURIComponent(token)}`;
+    }
+
+    // [HANX PATCH] "nanti aja" di gate ads = batal beneran, bukan cuma sembunyiin modal.
+    // Token lama dibuang di client; progress server utk token itu gak dipakai lagi (klaim baru
+    // = tasks_done mulai dari 0 lagi di hanx_free_claim_start berikutnya).
+    function cancelClaim() {
+        stopPolling();
+        flowOff();
+        pendingToken = '';
+        dropStore(localStorage, PENDING_KEY);
+        clearCard();
+        setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
+        setMsg(T('Klaim dibatalkan — progress iklan direset ke 0. Klik tombol untuk mulai ulang.', 'Claim cancelled — ad progress reset to 0. Press the button to start over.'), 'err');
+        notify(T(`Progress direset ke awal (0/${lastTasksNeed} iklan).`, `Progress reset to the start (0/${lastTasksNeed} ads).`), 'err');
+        lastToastedTasksDone = 0;
     }
 
     function showAdsGate(token, roblox) {
@@ -5624,7 +5688,8 @@ function notifyUnpaidOnReturn() {
                 if (win) { try { win.opener = null; } catch {} }
                 else window.location.href = url;
             },
-            onCheck: () => { startPolling(token); return true; }
+            onCheck: () => { startPolling(token); return true; },
+            onLater: cancelClaim
         });
     }
 
@@ -5694,6 +5759,7 @@ function notifyUnpaidOnReturn() {
             return;
         }
 
+        lastToastedTasksDone = 0; // [HANX PATCH] claim token baru -> hitungan toast 1/2 mulai dari 0 lagi
         openAd(d.claim_token, roblox);
     });
 
