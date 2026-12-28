@@ -3583,6 +3583,14 @@ function renderLastDeliveredBox() {
             : 'Redeem Sekarang';
     }
     box.classList.add('show');
+    setTimeout(() => {
+        try {
+            codeEl.setAttribute('tabindex', '-1');
+            codeEl.style.outline = 'none';
+            codeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            codeEl.focus({ preventScroll: true });
+        } catch {}
+    }, 150);
 }
 
 function renderBuyerConfirmationBanner() {
@@ -5524,7 +5532,17 @@ function notifyUnpaidOnReturn() {
 
         result.classList.add('show');
         setBtn(T('Key Gratis Aktif ✓', 'Free Key Active ✓'), true);
-        try { result.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch {}
+        const keyEl = $('freeKeyCode');
+        setTimeout(() => {
+            try {
+                result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (keyEl) {
+                    keyEl.setAttribute('tabindex', '-1');
+                    keyEl.style.outline = 'none';
+                    keyEl.focus({ preventScroll: true });
+                }
+            } catch {}
+        }, 150);
         keyVerifyTimer = setInterval(verifyActiveKey, 45000);
     }
 
@@ -6197,6 +6215,23 @@ function notifyUnpaidOnReturn() {
 
     // Boot: if the page opened on the redeem view, detect right away.
     if ($('view-redeem')?.classList.contains('active')) detectActive();
+})();
+</script>
+<script>
+// Always open the website on the Home view (except when returning from an active ad flow).
+(() => {
+    let flowActive = false;
+    try { flowActive = sessionStorage.getItem('hanx_flow_active') === '1'; } catch {}
+    if (flowActive) return;
+    const goHome = () => {
+        try { if (typeof setActiveView === 'function') setActiveView('home'); } catch {}
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch {}
+        const home = document.getElementById('view-home');
+        if (home) home.scrollTop = 0;
+        window.scrollTo(0, 0);
+    };
+    if (document.readyState === 'complete') setTimeout(goHome, 0);
+    else addEventListener('load', () => setTimeout(goHome, 0));
 })();
 </script>
 </body>
