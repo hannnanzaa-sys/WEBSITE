@@ -5691,7 +5691,7 @@ function notifyUnpaidOnReturn() {
                 return;
             }
             if (d.status === 'COMPLETED') {
-                try { if (window.hanxPendingGate?.isOpen('ads') && typeof setActiveView === 'function') setActiveView('buy'); } catch {}
+                try { if (typeof setActiveView === 'function') setActiveView('buy'); } catch {}
                 writeStore(localStorage, LAST_KEY, d);
                 setMsg(T('✓ Iklan terverifikasi server. Key gratis kamu sudah aktif di Roblox.', '✓ Ad verified by the server. Your free key is active on Roblox.'), 'ok');
                 renderKey(d);
@@ -5918,9 +5918,9 @@ function notifyUnpaidOnReturn() {
             setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
             setMsg(T('Misi belum selesai — selesaikan 2 iklan di tab iklan lalu klik CLAIM REWARD. Lanjutkan tahap berikutnya lewat tombol di kotak tunggu. Key muncul otomatis setelah 2/2 tahap selesai.', 'Mission not complete yet — finish 2 ads in the ad tab, then click CLAIM REWARD. Continue the next stage with the button in the waiting box. The key appears automatically after 2/2 stages are done.'));
             startPolling(pending.token, pending.at + PENDING_TTL_MS);
-            // Only resume the gate when this tab is still inside the ad flow (e.g. reload after
-            // opening the ad). Old leftover claims from earlier visits stay silent.
-            if (flowActive()) showAdsGate(pending.token, pending.roblox || input.value.trim());
+            // Resume the waiting gate for any unfinished claim (fresh < 15 min), including the tab
+            // that just came back from LootLabs. The gate updates itself from the poll ticks.
+            showAdsGate(pending.token, pending.roblox || input.value.trim());
         }
     }
 
