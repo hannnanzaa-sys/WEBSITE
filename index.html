@@ -1177,8 +1177,13 @@ html:not(.js-anim-off) body:not(.js-anim) .hm-title i { animation: sweep 5s line
 .free-flag{position:absolute;top:16px;right:16px;padding:3px 10px;border-radius:999px;background:rgba(52,211,153,.16);border:1px solid rgba(52,211,153,.5);color:#a7f3d0;font-family:var(--f-mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase}
 .free-body{display:grid;gap:12px}
 .free-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.free-steps li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted)}
-.free-steps em{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(52,211,153,.14);border:1px solid rgba(52,211,153,.4);color:#a7f3d0;font-family:var(--f-mono);font-size:10px;font-style:normal}
+.free-steps li{position:relative;display:flex;gap:11px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);font-size:12.5px;color:var(--muted);transition:border-color .2s,background .2s}
+.free-steps li em{flex:none;width:24px;height:24px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(52,211,153,.28),rgba(16,185,129,.12));border:1px solid rgba(52,211,153,.45);color:#a7f3d0;font-family:var(--f-mono);font-size:11px;font-weight:700;font-style:normal}
+.free-steps li .fs-txt{display:grid;gap:2px;min-width:0}
+.free-steps li b{color:#e9fbf3;font-size:12.5px;font-weight:700;letter-spacing:.01em}
+.free-steps li span{line-height:1.5}
+.free-steps li.hot{background:linear-gradient(135deg,rgba(52,211,153,.16),rgba(16,185,129,.05));border-color:rgba(110,231,183,.5)}
+.free-steps li.hot em{background:linear-gradient(135deg,#34d399,#10b981);border-color:transparent;color:#04130e}
 .plan-free .free-btn{border:0;color:#04130e;background:linear-gradient(135deg,#34d399,#10b981 60%,#6ee7b7);box-shadow:0 10px 28px -12px rgba(52,211,153,.8)}
 .plan-free .free-btn:hover{background:linear-gradient(135deg,#4ade80,#34d399 60%,#86efac)}
 .plan-free .free-btn::before{display:none}
@@ -1840,12 +1845,12 @@ body.pg-lock .view-page { overflow: hidden; }
             </div>
             <div class="price-tag" data-en="Rp 0">Rp 0</div>
             <p class="plan-desc" data-en="One free 1-day VIP key per 24 hours. Complete 2 ads on LootLabs. The server verifies each ad, then the key is active on Roblox right away.">Satu key VIP gratis 1 hari per 24 jam. Selesaikan 2 iklan di LootLabs. Server memverifikasi tiap iklan, lalu key langsung aktif di Roblox.</p>
-            <ul class="free-steps">
-                <li><em>1</em><span data-en="Enter your Roblox username, then press Claim Free Key via Ads.">Isi Username Roblox kamu, lalu tekan tombol Klaim Key Gratis via Iklan.</span></li>
-                <li><em>2</em><span data-en="A new LootLabs ad tab opens. Finish ad 1 completely, then press CLAIM REWARD.">Tab iklan LootLabs terbuka di tab baru. Selesaikan iklan ke-1 sampai tuntas, lalu tekan CLAIM REWARD.</span></li>
-                <li><em>3</em><span data-en="After ad 1 is done, go BACK to this site tab (the previous tab, do not close it). Progress shows 1/2 and ad 2 opens automatically.">Setelah iklan ke-1 selesai, BALIK ke tab situs ini (tab sebelumnya, jangan ditutup). Progress tampil 1/2 dan iklan ke-2 terbuka otomatis.</span></li>
-                <li><em>4</em><span data-en="Finish ad 2, then return to this site tab again. After the server verifies 2/2, the key appears here and is active right away. No redeem needed.">Selesaikan iklan ke-2, lalu balik lagi ke tab situs ini. Setelah server verifikasi 2/2, key muncul di sini dan langsung aktif. Tanpa redeem.</span></li>
-            </ul>
+            <ol class="free-steps">
+                <li><em>1</em><div class="fs-txt"><b data-en="Start the claim">Mulai klaim</b><span data-en="Enter your Roblox username, then press Claim Free Key via Ads.">Isi Username Roblox kamu, lalu tekan tombol Klaim Key Gratis via Iklan.</span></div></li>
+                <li><em>2</em><div class="fs-txt"><b data-en="Finish ad 1">Selesaikan iklan ke-1</b><span data-en="The LootLabs ad tab opens. Finish ad 1 completely, then press CLAIM REWARD.">Tab iklan LootLabs terbuka. Selesaikan iklan ke-1 sampai tuntas, lalu tekan CLAIM REWARD.</span></div></li>
+                <li class="hot"><em>3</em><div class="fs-txt"><b data-en="GO BACK to the site tab">BALIK ke tab situs ini</b><span data-en="After ad 1, return to this site tab (the previous tab, do not close it). Progress shows 1/2 and ad 2 opens automatically.">Setelah iklan ke-1 selesai, balik ke tab situs ini (tab sebelumnya, jangan ditutup). Progress tampil 1/2 dan iklan ke-2 terbuka otomatis.</span></div></li>
+                <li><em>4</em><div class="fs-txt"><b data-en="Finish ad 2 &amp; get the key">Selesaikan iklan ke-2 &amp; ambil key</b><span data-en="Finish ad 2, then return to this site tab again. After the server verifies 2/2, the key appears here and is active right away. No redeem needed.">Selesaikan iklan ke-2, lalu balik lagi ke tab situs ini. Setelah server verifikasi 2/2, key muncul di sini dan langsung aktif. Tanpa redeem.</span></div></li>
+            </ol>
             <form class="free-body" id="freeKeyForm" autocomplete="off">
                 <div class="field">
                     <label for="freeRobloxUsername" data-en="Roblox username">Username Roblox</label>
