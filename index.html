@@ -5582,8 +5582,8 @@ function notifyUnpaidOnReturn() {
     const POLL_MS = 3000;
     // LootLabs mengirim 1 konfirmasi per iklan (task). 1 iklan = 1 tahap, total 2 iklan.
     const TASKS_PER_AD = 1;
-    // Unfinished claim is only detected for 15 minutes; after that its cache is cleared.
-    const PENDING_TTL_MS = 15 * 60 * 1000;
+    // Server menyimpan klaim iklan selama 20 menit. Samakan batas lokal dengan server.
+    const PENDING_TTL_MS = 20 * 60 * 1000;
     const MAX_POLL_MS = PENDING_TTL_MS;
     const PENDING_KEY = 'hanx_free_pending_v2';
     const LAST_KEY = 'hanx_free_last_v2';
@@ -5787,7 +5787,18 @@ function notifyUnpaidOnReturn() {
         const tick = async () => {
             if (!pendingToken || pollBusy) return;
             if (Date.now() > pollDeadline) {
+                // Cek sekali lagi ke server: siapa tahu iklan baru selesai dan key sudah keluar.
+                const tok = pendingToken;
                 stopPolling();
+                const fin = await rpc('hanx_free_claim_status', { p_claim_token: tok });
+                const dd = fin && fin.ok && fin.data;
+                if (dd && dd.ok === true && dd.status === 'COMPLETED') {
+                    try { if (typeof setActiveView === 'function') setActiveView('buy'); } catch {}
+                    writeStore(localStorage, LAST_KEY, Object.assign({}, dd, { at: Date.now() }));
+                    setMsg(T('✓ Iklan terverifikasi server. Key gratis kamu sudah aktif di Roblox.', '✓ Ad verified by the server. Your free key is active on Roblox.'), 'ok');
+                    renderKey(dd);
+                    return;
+                }
                 flowOff();
                 try { window.hanxPendingGate?.hide('ads'); } catch {}
                 pendingToken = '';
@@ -6084,7 +6095,19 @@ function notifyUnpaidOnReturn() {
                 showAdsGate(pending.token, pending.roblox || input.value.trim());
                 return;
             }
-            dropPending(); // older than 15 minutes: clear cache completely
+            // Token lama: tanya server sekali. Kalau ternyata iklan sudah selesai dan key keluar,
+            // tampilkan key-nya; kalau belum, baru bersihkan.
+            const r = await rpc('hanx_free_claim_status', { p_claim_token: pending.token });
+            const d = r && r.ok && r.data;
+            if (d && d.ok === true && d.status === 'COMPLETED') {
+                flowOn();
+                try { if (typeof setActiveView === 'function') setActiveView('buy'); } catch {}
+                writeStore(localStorage, LAST_KEY, Object.assign({}, d, { at: Date.now() }));
+                setMsg(T('✓ Iklan terverifikasi server. Key gratis kamu sudah aktif di Roblox.', '✓ Ad verified by the server. Your free key is active on Roblox.'), 'ok');
+                renderKey(d);
+                return;
+            }
+            dropPending(); // older than 20 minutes: clear cache completely
         }
         const last = readStore(localStorage, LAST_KEY);
         if (last && last.key_code && last.expires_at) {
@@ -6494,10 +6517,12 @@ function notifyUnpaidOnReturn() {
     // Klaim iklan yang belum selesai juga menahan halaman di Buy Key (termasuk tab baru dari LootLabs).
     try {
         const p = JSON.parse(localStorage.getItem('hanx_free_pending_v2') || 'null');
-        if (p && p.token && p.at && (Date.now() - p.at) < 15 * 60 * 1000) flowActive = true;
+        // Selama token klaim masih tersimpan, tetap di Buy Key; script klaim yang membersihkannya
+        // kalau ternyata sudah kedaluwarsa.
+        if (p && p.token) flowActive = true;
         // Key iklan yang baru saja keluar juga ditampilkan di tab baru.
         const k = JSON.parse(localStorage.getItem('hanx_free_last_v2') || 'null');
-        if (k && k.key_code && k.at && (Date.now() - k.at) < 15 * 60 * 1000) flowActive = true;
+        if (k && k.key_code && k.at && (Date.now() - k.at) < 20 * 60 * 1000) flowActive = true;
     } catch {}
     if (flowActive) return;
     const goHome = () => {
