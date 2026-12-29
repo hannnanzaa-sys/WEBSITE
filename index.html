@@ -1844,7 +1844,10 @@ body.pg-lock .view-page { overflow: hidden; }
         <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span data-en="One key, every script">Satu key, semua script</span></li>
     </ul>
 
-    <button type="button" class="btn ghost redeem-link" id="haveKeyBtn" data-view="redeem">Sudah punya key? Redeem</button>
+    <div class="actions" style="justify-content:center;flex-wrap:wrap;gap:10px;">
+        <a class="btn primary redeem-link" id="buyWaBtn" href="https://wa.me/message/GHAJ47AMS3HTH1" target="_blank" rel="noopener">Beli via WhatsApp</a>
+        <button type="button" class="btn ghost redeem-link" id="haveKeyBtn" data-view="redeem">Sudah punya key? Redeem</button>
+    </div>
 
     <div class="delivered-box" id="webDeliveredBox">
         <div class="delivered-header">
@@ -1977,7 +1980,8 @@ body.pg-lock .view-page { overflow: hidden; }
                 </div>
             </div>
             <div class="actions cs-actions">
-                <button type="button" class="btn primary mi mi-copy" id="copyOrderInfoBtn">Salin Detail Order</button>
+                <a class="btn primary" id="contactWaBtn" href="https://wa.me/message/GHAJ47AMS3HTH1" target="_blank" rel="noopener">Chat WhatsApp Owner</a>
+                <button type="button" class="btn ghost mi mi-copy" id="copyOrderInfoBtn">Salin Detail Order</button>
                 <button type="button" class="btn ghost" data-view="buy" data-en="Buy Key">Beli Key</button>
                 <button type="button" class="btn ghost" data-view="redeem">Redeem Key</button>
             </div>
@@ -2219,8 +2223,9 @@ body.pg-lock .view-page { overflow: hidden; }
 
         <div class="modal-cs-note" id="modalCsBox">
             <div><b id="modalCsTitle">Butuh Bantuan Customer Service?</b></div>
-            <div id="modalCsDesc">Jika lupa tempel Order ID atau status belum PAID, salin detail order lalu buka Customer Service.</div>
+            <div id="modalCsDesc">Jika lupa tempel Order ID atau status belum PAID, salin detail order lalu buka Customer Service atau WhatsApp Owner.</div>
             <div class="modal-cs-actions">
+                <a class="btn primary" id="modalWaBtn" href="https://wa.me/message/GHAJ47AMS3HTH1" target="_blank" rel="noopener">WhatsApp Owner</a>
                 <button type="button" class="btn ghost" id="modalCopyOrderBtn">Salin Order</button>
                 <button type="button" class="btn ghost" id="modalOpenCsBtn">Customer Service</button>
             </div>
@@ -2406,7 +2411,7 @@ const I18N = {
         csSendSubmitBtn: 'Kirim',
         copyOrderInfoBtn: 'Salin Detail Order',
         modalCsTitle: 'Butuh Bantuan Customer Service?',
-        modalCsDesc: 'Jika lupa tempel Order ID atau status belum PAID, salin detail order lalu buka Customer Service.',
+        modalCsDesc: 'Jika lupa tempel Order ID atau status belum PAID, salin detail order lalu buka Customer Service atau WhatsApp Owner.',
         modalCopyOrderBtn: 'Salin Order',
         modalOpenCsBtn: 'Customer Service',
         redeemKicker: 'HANX HUB KEY',
@@ -2456,6 +2461,9 @@ const I18N = {
         passPayLbl: 'Bayar lewat',
         customTitle: 'Atur sendiri',
         dayWord: 'hari',
+        buyWaBtn: 'Beli via WhatsApp',
+        contactWaBtn: 'Chat WhatsApp Owner',
+        modalWaBtn: 'WhatsApp Owner',
         haveKeyBtn: 'Sudah punya key? Redeem',
         payTimerLabel: 'Selesaikan pembayaran dalam',
         payExpTitle: 'Waktu bayar habis',
@@ -2525,7 +2533,7 @@ const I18N = {
         csSendSubmitBtn: 'Send',
         copyOrderInfoBtn: 'Copy Order Info',
         modalCsTitle: 'Need Customer Service Help?',
-        modalCsDesc: 'If payment detection takes a while or you encounter an issue, copy your order info and open Customer Service.',
+        modalCsDesc: 'If payment detection takes a while or you encounter an issue, copy your order info and open Customer Service or WhatsApp the Owner.',
         modalCopyOrderBtn: 'Copy Order',
         modalOpenCsBtn: 'Customer Service',
         redeemKicker: 'HANX HUB KEY',
@@ -2575,6 +2583,9 @@ const I18N = {
         passPayLbl: 'Pay with',
         customTitle: 'Custom',
         dayWord: 'days',
+        buyWaBtn: 'Buy via WhatsApp',
+        contactWaBtn: 'Chat the Owner on WhatsApp',
+        modalWaBtn: 'WhatsApp Owner',
         haveKeyBtn: 'Have a key? Redeem',
         payTimerLabel: 'Complete your payment in',
         payExpTitle: 'Payment time is up',
