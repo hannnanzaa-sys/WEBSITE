@@ -6070,6 +6070,8 @@ function notifyUnpaidOnReturn() {
         const pending = readStore(localStorage, PENDING_KEY);
         if (pending && pending.token) {
             if (pendingFresh(pending)) {
+                flowOn();
+                try { if (typeof setActiveView === 'function') setActiveView('buy'); } catch {}
                 input.value = pending.roblox || '';
                 setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
                 setMsg(T('Misi belum selesai — selesaikan iklan yang terbuka di tab iklan lalu klik CLAIM REWARD. Iklan berikutnya terbuka otomatis. Key muncul otomatis setelah 2/2 iklan selesai.', 'Mission not complete yet — finish the open ad in the ad tab, then click CLAIM REWARD. The next ad opens automatically. The key appears automatically after 2/2 ads are done.'));
@@ -6484,6 +6486,11 @@ function notifyUnpaidOnReturn() {
 (() => {
     let flowActive = false;
     try { flowActive = sessionStorage.getItem('hanx_flow_active') === '1'; } catch {}
+    // Klaim iklan yang belum selesai juga menahan halaman di Buy Key (termasuk tab baru dari LootLabs).
+    try {
+        const p = JSON.parse(localStorage.getItem('hanx_free_pending_v2') || 'null');
+        if (p && p.token && p.at && (Date.now() - p.at) < 15 * 60 * 1000) flowActive = true;
+    } catch {}
     if (flowActive) return;
     const goHome = () => {
         try { if (typeof setActiveView === 'function') setActiveView('home'); } catch {}
