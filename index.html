@@ -713,10 +713,27 @@ body:has(.tx-modal-backdrop.open) .tx-modal-backdrop { background: rgba(3, 2, 9,
 .qris-box.expired .pay-steps li { padding-left: 0; }
 .order-code-copy-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 8px 8px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.42); border: 1px dashed var(--line-strong); }
 .order-code-copy-box span { font-family: var(--f-mono); font-size: 12.5px; word-break: break-all; }
-.pay-example { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.08); font-size: 12.5px; color: var(--muted); }
-.pay-example b { color: var(--text); font-size: 12px; }
-.pay-example .mono { font-family: var(--f-mono); font-size: 13px; color: var(--purple-bright); word-break: break-all; }
-.qris-box.expired .pay-example { display: none; }
+.pay-guide { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; border: 1px solid rgba(168, 85, 247, 0.42); background: linear-gradient(160deg, rgba(139, 92, 246, 0.16), rgba(56, 189, 248, 0.05) 55%, rgba(5, 3, 14, 0.4)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 40px -28px rgba(139, 92, 246, 0.8); }
+.pg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 1px dashed rgba(196, 170, 255, 0.25); }
+.pg-head b { font-size: 12.5px; color: var(--text); font-weight: 600; }
+.pg-badge { padding: 4px 10px; border-radius: 999px; background: linear-gradient(135deg, #7c3aed, #38bdf8); color: #fff; font-family: var(--f-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; box-shadow: 0 6px 18px -8px #7c3aed; }
+.pg-step { display: flex; gap: 12px; align-items: flex-start; padding: 11px 12px; border-radius: 13px; background: rgba(5, 3, 14, 0.5); border: 1px solid rgba(190, 160, 255, 0.16); }
+.pg-num { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px; background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(168, 85, 247, 0.55); color: #e9d5ff; font-family: var(--f-mono); font-size: 12px; font-weight: 700; }
+.pg-step.is-key { border-color: rgba(52, 211, 153, 0.38); background: rgba(52, 211, 153, 0.06); }
+.pg-step.is-key .pg-num { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.55); color: #6ee7b7; }
+.pg-body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.pg-body > b { font-size: 13px; line-height: 1.35; color: var(--text); }
+.pg-hint { font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+.pg-hint-warn { padding: 7px 9px; border-radius: 8px; background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.3); color: #fde68a; }
+.pg-saweria-mock { width: 100%; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.4); border: 1px dashed rgba(196, 170, 255, 0.35); }
+.pg-saweria-mock small { display: block; margin-bottom: 4px; font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+.pg-mock-field { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; background: rgba(139, 92, 246, 0.14); border: 1px solid rgba(168, 85, 247, 0.45); }
+.pg-mock-field::before { content: "PESAN"; flex: none; padding: 2px 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); font-family: var(--f-mono); font-size: 8.5px; letter-spacing: 0.08em; color: #d9d2f5; }
+.pg-mock-field .mono { font-family: var(--f-mono); font-size: 12.5px; color: var(--purple-bright); word-break: break-all; }
+.pg-body .order-code-copy-box { padding: 6px 8px 6px 12px; }
+.pg-body .order-code-copy-box span { font-size: 12.5px; color: var(--purple-bright); }
+.pg-body .btn { width: 100%; justify-content: center; }
+.qris-box.expired .pay-guide { display: none; }
 .pay-user { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
 .pay-user span { color: var(--muted); }
 .tx-status-line { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(190, 160, 255, 0.05); font-size: 12.8px; color: var(--muted); }
@@ -2189,29 +2206,45 @@ body.pg-lock .view-page { overflow: hidden; }
 
             <div class="pay-amount"><span id="payAmountLbl">Bayar pas</span><b id="qrisPayAmount">-</b></div>
 
-            <div class="pay-example" id="payExampleBox">
-                <b id="payExampleTitle">Contoh isi kolom PESAN di Saweria:</b>
-                <span class="mono" id="payExampleOrderId">HXORD-MY80UQZK-6RDV</span>
-                <small id="payExampleHint">Tempel persis Order ID di atas. Jangan bayar tanpa Order ID — pembayaran tidak bisa dilacak.</small>
-            </div>
+            <div class="pay-guide" id="payExampleBox">
+                <div class="pg-head">
+                    <span class="pg-badge" id="payGuideBadge">TUTORIAL BAYAR</span>
+                    <b id="payGuideTitle">3 langkah mudah, selesai &lt; 1 menit</b>
+                </div>
 
-            <ol class="pay-steps">
-                <li>
-                    <p id="payStep1">Salin Order ID (tekan tombol Salin)</p>
-                    <div class="order-code-copy-box">
-                        <span id="saweriaOrderCodeBox">-</span>
-                        <button type="button" class="btn ghost mi mi-copy" id="saweriaCopyOrderIdBtn" data-en="Copy" style="min-height:36px;padding:6px 12px;font-size:12px;">Salin</button>
+                <div class="pg-step">
+                    <span class="pg-num">1</span>
+                    <div class="pg-body">
+                        <b id="payStep1">Salin Order ID kamu</b>
+                        <div class="order-code-copy-box">
+                            <span id="saweriaOrderCodeBox">-</span>
+                            <button type="button" class="btn ghost mi mi-copy" id="saweriaCopyOrderIdBtn" data-en="Copy ID" style="min-height:36px;padding:6px 12px;font-size:12px;">Salin ID</button>
+                        </div>
                     </div>
-                </li>
-                <li>
-                    <p id="payStep2">Buka Saweria, tempel Order ID di kolom PESAN, lalu bayar PAS sesuai nominal</p>
-                    <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary">Buka Saweria</a>
-                </li>
-                <li>
-                    <p id="payStep3">Kembali ke sini. Key muncul otomatis setelah pembayaran terdeteksi (biasanya &lt; 1 menit).</p>
-                    <button type="button" class="btn ghost" id="txManualCheckBtn">Sudah bayar? Cek status</button>
-                </li>
-            </ol>
+                </div>
+
+                <div class="pg-step">
+                    <span class="pg-num">2</span>
+                    <div class="pg-body">
+                        <b id="payStep2">Tempel Order ID di kolom PESAN Saweria, lalu bayar PAS</b>
+                        <div class="pg-saweria-mock">
+                            <small id="payExampleTitle">Tampilan kolom PESAN di Saweria</small>
+                            <div class="pg-mock-field"><span class="mono" id="payExampleOrderId">HXORD-MY80UQZK-6RDV</span></div>
+                        </div>
+                        <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary">Buka Saweria &amp; Salin Order ID</a>
+                        <small class="pg-hint pg-hint-warn" id="payExampleHint">Penting: Order ID disalin otomatis. Tempel di kolom PESAN — jangan bayar kalau kolom itu masih kosong.</small>
+                    </div>
+                </div>
+
+                <div class="pg-step is-key">
+                    <span class="pg-num">3</span>
+                    <div class="pg-body">
+                        <b id="payStep3">Kembali ke sini — key muncul otomatis</b>
+                        <small class="pg-hint" id="payStep3Note">Status dicek otomatis. Tidak perlu kirim bukti bayar atau chat admin.</small>
+                        <button type="button" class="btn ghost" id="txManualCheckBtn">Sudah bayar? Cek status</button>
+                    </div>
+                </div>
+            </div>
 
             <div class="pay-user"><span id="payUserLbl">Akun Roblox</span><b id="qrisRobloxUsernameLabel">-</b></div>
 
@@ -2470,11 +2503,14 @@ const I18N = {
         payExpDesc: 'Buat tagihan baru. Kalau sudah terlanjur bayar, jangan bayar lagi: tekan cek status di bawah.',
         payRenewBtn: 'Buat tagihan baru',
         payAmountLbl: 'Bayar pas',
-        payStep1: 'Salin Order ID (tekan tombol Salin)',
-        payStep2: 'Buka Saweria, tempel Order ID di kolom PESAN, lalu bayar PAS sesuai nominal',
-        payStep3: 'Kembali ke sini. Key muncul otomatis setelah pembayaran terdeteksi (biasanya < 1 menit).',
-        payExampleTitle: 'Contoh isi kolom PESAN di Saweria:',
-        payExampleHint: 'Tempel persis Order ID di atas. Jangan bayar tanpa Order ID — pembayaran tidak bisa dilacak.',
+        payGuideBadge: 'TUTORIAL BAYAR',
+        payGuideTitle: '3 langkah mudah, selesai < 1 menit',
+        payStep1: 'Salin Order ID kamu',
+        payStep2: 'Tempel Order ID di kolom PESAN Saweria, lalu bayar PAS',
+        payStep3: 'Kembali ke sini — key muncul otomatis',
+        payStep3Note: 'Status dicek otomatis. Tidak perlu kirim bukti bayar atau chat admin.',
+        payExampleTitle: 'Tampilan kolom PESAN di Saweria',
+        payExampleHint: 'Penting: Order ID disalin otomatis. Tempel di kolom PESAN — jangan bayar kalau kolom itu masih kosong.',
         txManualCheckBtn: 'Sudah bayar? Cek status',
         saweriaPayLinkBtn: 'Buka Saweria',
         payUserLbl: 'Akun Roblox',
@@ -2592,11 +2628,14 @@ const I18N = {
         payExpDesc: 'Create a new invoice. If you already paid, do not pay again: check the status below.',
         payRenewBtn: 'New invoice',
         payAmountLbl: 'Pay exactly',
-        payStep1: 'Copy the Order ID (press Copy)',
-        payStep2: 'Open Saweria, paste the Order ID in the MESSAGE box, then pay the EXACT amount',
-        payStep3: 'Come back here. Your key appears automatically once payment is detected (usually < 1 minute).',
-        payExampleTitle: 'Example of the MESSAGE box on Saweria:',
-        payExampleHint: 'Paste the exact Order ID above. Do not pay without the Order ID — the payment cannot be traced.',
+        payGuideBadge: 'PAYMENT TUTORIAL',
+        payGuideTitle: '3 easy steps, done in < 1 minute',
+        payStep1: 'Copy your Order ID',
+        payStep2: 'Paste the Order ID in the Saweria MESSAGE box, then pay EXACTLY',
+        payStep3: 'Come back here — your key appears automatically',
+        payStep3Note: 'Status is checked automatically. No need to send proof or chat the admin.',
+        payExampleTitle: 'How the MESSAGE box looks on Saweria',
+        payExampleHint: 'Important: the Order ID is copied automatically. Paste it in the MESSAGE box — do not pay if that box is still empty.',
         txManualCheckBtn: 'Paid? Check status',
         saweriaPayLinkBtn: 'Open Saweria',
         payUserLbl: 'Roblox account',
@@ -2876,7 +2915,7 @@ function applyLanguage(lang) {
 
     document.querySelectorAll('.buy-lbl').forEach(el => { el.textContent = currentLang === 'en' ? 'Buy' : 'Beli'; });
     const copyOrdBtn = document.getElementById('saweriaCopyOrderIdBtn');
-    if (copyOrdBtn) copyOrdBtn.textContent = currentLang === 'en' ? 'Copy' : 'Salin';
+    if (copyOrdBtn) copyOrdBtn.textContent = currentLang === 'en' ? 'Copy ID' : 'Salin ID';
     const psm = document.querySelector('.pay-state .ps-main');
     if (psm) {
         const payMap = currentLang === 'en'
@@ -3880,8 +3919,18 @@ txModalBackdrop?.addEventListener('click', (e) => {
 });
 
 saweriaCopyOrderIdBtn?.addEventListener('click', () => {
-    const note = currentDraftOrder ? buildSaweriaNote(currentDraftOrder) : '';
-    if (note) copyText(note, saweriaCopyOrderIdBtn, currentLang === 'en' ? 'Copy' : 'Salin');
+    const oid = currentDraftOrder ? currentDraftOrder.order_id : '';
+    if (oid) copyText(oid, saweriaCopyOrderIdBtn, currentLang === 'en' ? 'Copy ID' : 'Salin ID');
+});
+
+// Tombol buka Saweria: Order ID otomatis tersalin, lalu tab Saweria terbuka.
+saweriaPayLinkBtn?.addEventListener('click', () => {
+    const oid = currentDraftOrder ? currentDraftOrder.order_id : '';
+    if (!oid) return;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(oid); } catch (_) {}
+    hanxToast(currentLang === 'en'
+        ? 'Order ID copied. Paste it in the Saweria MESSAGE box.'
+        : 'Order ID disalin. Tempel di kolom PESAN Saweria.', 'ok', 5200);
 });
 
 document.getElementById('payRenewBtn')?.addEventListener('click', () => {
