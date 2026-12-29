@@ -5814,7 +5814,7 @@ function notifyUnpaidOnReturn() {
             }
             if (d.status === 'COMPLETED') {
                 try { if (typeof setActiveView === 'function') setActiveView('buy'); } catch {}
-                writeStore(localStorage, LAST_KEY, d);
+                writeStore(localStorage, LAST_KEY, Object.assign({}, d, { at: Date.now() }));
                 setMsg(T('✓ Iklan terverifikasi server. Key gratis kamu sudah aktif di Roblox.', '✓ Ad verified by the server. Your free key is active on Roblox.'), 'ok');
                 renderKey(d);
                 return;
@@ -6091,6 +6091,11 @@ function notifyUnpaidOnReturn() {
             if (new Date(last.expires_at).getTime() > Date.now()) {
                 const alive = await keyAliveOnServer(last.key_code);
                 if (alive !== false) {
+                    // Key yang baru saja keluar (dalam 15 menit): buka Buy Key supaya kartu key kelihatan,
+                    // termasuk di tab baru yang dibuka LootLabs setelah iklan selesai.
+                    if (last.at && (Date.now() - last.at) < PENDING_TTL_MS) {
+                        try { if (typeof setActiveView === 'function') setActiveView('buy'); } catch {}
+                    }
                     renderKey(last);
                     return;
                 }
@@ -6490,6 +6495,9 @@ function notifyUnpaidOnReturn() {
     try {
         const p = JSON.parse(localStorage.getItem('hanx_free_pending_v2') || 'null');
         if (p && p.token && p.at && (Date.now() - p.at) < 15 * 60 * 1000) flowActive = true;
+        // Key iklan yang baru saja keluar juga ditampilkan di tab baru.
+        const k = JSON.parse(localStorage.getItem('hanx_free_last_v2') || 'null');
+        if (k && k.key_code && k.at && (Date.now() - k.at) < 15 * 60 * 1000) flowActive = true;
     } catch {}
     if (flowActive) return;
     const goHome = () => {
