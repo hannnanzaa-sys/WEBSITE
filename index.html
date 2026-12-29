@@ -1841,9 +1841,10 @@ body.pg-lock .view-page { overflow: hidden; }
             <div class="price-tag" data-en="Rp 0">Rp 0</div>
             <p class="plan-desc" data-en="One free 1-day VIP key per 24 hours. Complete 2 ads on LootLabs. The server verifies each ad, then the key is active on Roblox right away.">Satu key VIP gratis 1 hari per 24 jam. Selesaikan 2 iklan di LootLabs. Server memverifikasi tiap iklan, lalu key langsung aktif di Roblox.</p>
             <ul class="free-steps">
-                <li><em>1</em><span data-en="Enter your Roblox username.">Isi Username Roblox kamu.</span></li>
-                <li><em>2</em><span data-en="Finish ad 1 in the new tab, then ad 2 opens automatically. The key comes out right after ad 2.">Selesaikan iklan ke-1 di tab baru, lalu iklan ke-2 terbuka otomatis. Key langsung keluar setelah iklan ke-2.</span></li>
-                <li><em>3</em><span data-en="The key appears here after the ad is verified. No redeem needed.">Key muncul di sini setelah iklan terverifikasi. Tanpa redeem.</span></li>
+                <li><em>1</em><span data-en="Enter your Roblox username, then press Claim Free Key via Ads.">Isi Username Roblox kamu, lalu tekan tombol Klaim Key Gratis via Iklan.</span></li>
+                <li><em>2</em><span data-en="A new LootLabs ad tab opens. Finish ad 1 completely, then press CLAIM REWARD.">Tab iklan LootLabs terbuka di tab baru. Selesaikan iklan ke-1 sampai tuntas, lalu tekan CLAIM REWARD.</span></li>
+                <li><em>3</em><span data-en="After ad 1 is done, go BACK to this site tab (the previous tab, do not close it). Progress shows 1/2 and ad 2 opens automatically.">Setelah iklan ke-1 selesai, BALIK ke tab situs ini (tab sebelumnya, jangan ditutup). Progress tampil 1/2 dan iklan ke-2 terbuka otomatis.</span></li>
+                <li><em>4</em><span data-en="Finish ad 2, then return to this site tab again. After the server verifies 2/2, the key appears here and is active right away. No redeem needed.">Selesaikan iklan ke-2, lalu balik lagi ke tab situs ini. Setelah server verifikasi 2/2, key muncul di sini dan langsung aktif. Tanpa redeem.</span></li>
             </ul>
             <form class="free-body" id="freeKeyForm" autocomplete="off">
                 <div class="field">
@@ -5279,8 +5280,8 @@ function notifyUnpaidOnReturn() {
                 : T('Verifikasi iklan belum selesai', 'Ad verification not finished yet');
             el('pgText').textContent = tasksNeed > 1
                 ? T(
-                    `Selesaikan iklan di tab LootLabs sampai tuntas lalu klik CLAIM REWARD (jangan ditutup). Setelah iklan ke-1 selesai, halaman ini kembali dan menampilkan 1/2, lalu iklan ke-2 terbuka otomatis. Key gratis muncul di halaman ini setelah ${tasksNeed}/${tasksNeed} iklan terverifikasi server.`,
-                    `Finish the ad in the LootLabs tab completely, then click CLAIM REWARD (do not close it). After ad 1 is done, you return to this page with 1/2 shown, then ad 2 opens automatically. Your free key appears on this page after ${tasksNeed}/${tasksNeed} ads are verified by the server.`
+                    `Selesaikan iklan di tab LootLabs sampai tuntas lalu klik CLAIM REWARD (jangan ditutup). Setelah iklan ke-1 selesai, BALIK ke tab situs ini (tab sebelumnya): progress tampil 1/2 dan iklan ke-2 terbuka otomatis. Setelah iklan ke-2 selesai, balik lagi ke tab situs ini. Key gratis muncul di halaman ini setelah ${tasksNeed}/${tasksNeed} iklan terverifikasi server.`,
+                    `Finish the ad in the LootLabs tab completely, then click CLAIM REWARD (do not close it). After ad 1 is done, GO BACK to this site tab (the previous tab): progress shows 1/2 and ad 2 opens automatically. After ad 2 is done, return to this site tab again. Your free key appears on this page after ${tasksNeed}/${tasksNeed} ads are verified by the server.`
                 )
                 : T(
                     'Selesaikan SEMUA iklan di tab LootLabs lalu klik CLAIM REWARD. Key gratis kamu baru muncul di sini setelah semua iklan terverifikasi server.',
@@ -5320,7 +5321,7 @@ function notifyUnpaidOnReturn() {
         laterBtn.style.display = '';
         laterBtn.disabled = false;
         laterBtn.textContent = state.kind === 'ads'
-            ? T('Nanti saja — batalkan & reset ke 0', 'Not now — cancel & reset to 0')
+            ? T('Sembunyikan dulu — klaim tetap berjalan', 'Hide for now — claim stays active')
             : T('Nanti saja — sembunyikan dulu', 'Not now — hide for now');
     }
 
@@ -5966,14 +5967,33 @@ function notifyUnpaidOnReturn() {
         if (!gate) return;
         gate.show('ads', {
             roblox: roblox || input.value.trim(),
-            onResume: () => {
-                const url = adUrlFor(token);
-                const win = window.open(url, '_blank');
-                if (win) { try { win.opener = null; } catch {} }
-                else window.location.href = url;
+            onResume: async () => {
+                // Cek dulu klaim masih aktif di server; kalau sudah mati, jangan buka iklan.
+                const chk = await rpc('hanx_free_claim_status', { p_claim_token: token });
+                const cd = chk && chk.ok && chk.data;
+                if (cd && cd.ok === true && cd.status === 'COMPLETED') { startPolling(token); return; }
+                if (cd && cd.ok === true && cd.status !== 'EXPIRED' && cd.status !== 'REJECTED') {
+                    const url = adUrlFor(token);
+                    const win = window.open(url, '_blank');
+                    if (win) { try { win.opener = null; } catch {} }
+                    else window.location.href = url;
+                    return;
+                }
+                const notFound = chk && chk.ok && cd && cd.ok !== true;
+                if (notFound || (cd && (cd.status === 'EXPIRED' || cd.status === 'REJECTED'))) {
+                    setMsg(T('Klaim sebelumnya sudah tidak berlaku di server. Tekan tombol Klaim Key Gratis untuk mulai klaim baru.', 'The previous claim is no longer valid on the server. Press Claim Free Key to start a new claim.'), 'err');
+                    notify(T('Klaim sebelumnya sudah tidak berlaku — mulai klaim baru.', 'The previous claim is no longer valid — start a new claim.'), 'err');
+                    dropPending();
+                    setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
+                    return;
+                }
             },
             onCheck: () => { startPolling(token); return true; },
-            onLater: cancelClaim
+            // "Nanti saja" hanya menyembunyikan gate; klaim TIDAK dibatalkan supaya progress tidak hilang.
+            onLater: () => {
+                setMsg(T('Gate ditutup. Klaim masih berjalan — tekan tombol untuk membuka halaman iklan atau cek status lagi.', 'Gate closed. The claim is still active — press the button to reopen the ad page or check status again.'));
+                return false;
+            }
         });
     }
 
@@ -6011,10 +6031,25 @@ function notifyUnpaidOnReturn() {
         const pending = readStore(localStorage, PENDING_KEY);
         if (pending && pending.token) {
             if (pendingFresh(pending)) {
-                openAd(pending.token, pending.roblox || input.value.trim());
-                return;
+                // Pastikan klaim lama masih hidup di server sebelum membuka iklan lagi.
+                // Klaim yang sudah dibatalkan/kedaluwarsa di server tidak boleh dipakai lagi.
+                const chk = await rpc('hanx_free_claim_status', { p_claim_token: pending.token });
+                const cd = chk && chk.ok && chk.data;
+                if (cd && cd.ok === true && cd.status === 'COMPLETED') {
+                    try { if (typeof setActiveView === 'function') setActiveView('buy'); } catch {}
+                    writeStore(localStorage, LAST_KEY, Object.assign({}, cd, { at: Date.now() }));
+                    setMsg(T('✓ Iklan terverifikasi server. Key gratis kamu sudah aktif di Roblox.', '✓ Ad verified by the server. Your free key is active on Roblox.'), 'ok');
+                    renderKey(cd);
+                    return;
+                }
+                if (cd && cd.ok === true && cd.status !== 'EXPIRED' && cd.status !== 'REJECTED') {
+                    openAd(pending.token, pending.roblox || input.value.trim());
+                    return;
+                }
+                dropPending(); // klaim sudah mati di server: mulai klaim baru di bawah
+            } else {
+                dropPending(); // older than 20 minutes: clear cache, never reuse it
             }
-            dropPending(); // older than 15 minutes: clear cache, never reuse it
         }
 
         const roblox = input.value.trim();
