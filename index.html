@@ -1839,10 +1839,10 @@ body.pg-lock .view-page { overflow: hidden; }
                 <h3 data-en="Free Key — 1 Day">Key Gratis — 1 Hari</h3>
             </div>
             <div class="price-tag" data-en="Rp 0">Rp 0</div>
-            <p class="plan-desc" data-en="One free 1-day VIP key per 24 hours. Complete 2 stages on LootLabs. The server verifies each stage, then the key is active on Roblox right away.">Satu key VIP gratis 1 hari per 24 jam. Selesaikan 2 tahap di LootLabs. Server memverifikasi tiap tahap, lalu key langsung aktif di Roblox.</p>
+            <p class="plan-desc" data-en="One free 1-day VIP key per 24 hours. Complete 2 ads on LootLabs. The server verifies each ad, then the key is active on Roblox right away.">Satu key VIP gratis 1 hari per 24 jam. Selesaikan 2 iklan di LootLabs. Server memverifikasi tiap iklan, lalu key langsung aktif di Roblox.</p>
             <ul class="free-steps">
                 <li><em>1</em><span data-en="Enter your Roblox username.">Isi Username Roblox kamu.</span></li>
-                <li><em>2</em><span data-en="Complete 2 ads in the new tab, then repeat for stage 2.">Selesaikan 2 iklan di tab baru, lalu ulangi untuk tahap ke-2.</span></li>
+                <li><em>2</em><span data-en="Finish ad 1 in the new tab, then ad 2 opens automatically. The key comes out right after ad 2.">Selesaikan iklan ke-1 di tab baru, lalu iklan ke-2 terbuka otomatis. Key langsung keluar setelah iklan ke-2.</span></li>
                 <li><em>3</em><span data-en="The key appears here after the ad is verified. No redeem needed.">Key muncul di sini setelah iklan terverifikasi. Tanpa redeem.</span></li>
             </ul>
             <form class="free-body" id="freeKeyForm" autocomplete="off">
@@ -5272,15 +5272,15 @@ function notifyUnpaidOnReturn() {
             const tasksNeed = Math.max(1, Number(d.tasksNeed) || 1);
             const tasksDone = Math.max(0, Math.min(Number(d.tasksDone) || 0, tasksNeed));
             el('pgKicker').textContent = tasksNeed > 1
-                ? T(`MENUNGGU VERIFIKASI TAHAP ${tasksDone}/${tasksNeed}`, `AWAITING STAGE VERIFICATION ${tasksDone}/${tasksNeed}`)
+                ? T(`MENUNGGU VERIFIKASI IKLAN ${tasksDone}/${tasksNeed}`, `AWAITING AD VERIFICATION ${tasksDone}/${tasksNeed}`)
                 : T('MENUNGGU VERIFIKASI IKLAN', 'AWAITING AD VERIFICATION');
             el('pgTitle').textContent = tasksNeed > 1
-                ? T(`Selesaikan ${tasksNeed} tahap (${tasksDone}/${tasksNeed} terverifikasi)`, `Finish ${tasksNeed} stages (${tasksDone}/${tasksNeed} verified)`)
+                ? T(`Selesaikan ${tasksNeed} iklan (${tasksDone}/${tasksNeed} terverifikasi)`, `Finish ${tasksNeed} ads (${tasksDone}/${tasksNeed} verified)`)
                 : T('Verifikasi iklan belum selesai', 'Ad verification not finished yet');
             el('pgText').textContent = tasksNeed > 1
                 ? T(
-                    `Selesaikan tahap di tab LootLabs sampai tuntas (jangan ditutup) — iklan berikutnya lanjut otomatis di tab itu. Setelah tahap 1 selesai, halaman ini kembali dan menampilkan 1/2, lalu tahap 2 terbuka otomatis. Key gratis muncul di halaman ini setelah ${tasksNeed}/${tasksNeed} tahap terverifikasi server.`,
-                    `Finish the stage in the LootLabs tab completely (do not close it) — the next ad continues automatically in that tab. After stage 1 is done, you return to this page with 1/2 shown, then stage 2 opens automatically. Your free key appears on this page after ${tasksNeed}/${tasksNeed} stages are verified by the server.`
+                    `Selesaikan iklan di tab LootLabs sampai tuntas lalu klik CLAIM REWARD (jangan ditutup). Setelah iklan ke-1 selesai, halaman ini kembali dan menampilkan 1/2, lalu iklan ke-2 terbuka otomatis. Key gratis muncul di halaman ini setelah ${tasksNeed}/${tasksNeed} iklan terverifikasi server.`,
+                    `Finish the ad in the LootLabs tab completely, then click CLAIM REWARD (do not close it). After ad 1 is done, you return to this page with 1/2 shown, then ad 2 opens automatically. Your free key appears on this page after ${tasksNeed}/${tasksNeed} ads are verified by the server.`
                 )
                 : T(
                     'Selesaikan SEMUA iklan di tab LootLabs lalu klik CLAIM REWARD. Key gratis kamu baru muncul di sini setelah semua iklan terverifikasi server.',
@@ -5288,7 +5288,7 @@ function notifyUnpaidOnReturn() {
                 );
             fillMeta([
                 d.roblox ? T('Roblox: ', 'Roblox: ') + d.roblox : '',
-                tasksNeed > 1 ? T(`Tahap ${tasksDone}/${tasksNeed}`, `Stage ${tasksDone}/${tasksNeed}`) : T('Key gratis 1 hari', '1-day free key')
+                tasksNeed > 1 ? T(`Iklan ${tasksDone}/${tasksNeed}`, `Ad ${tasksDone}/${tasksNeed}`) : T('Key gratis 1 hari', '1-day free key')
             ]);
             el('pgMain').textContent = T('Lanjutkan Verifikasi Iklan →', 'Continue Ad Verification →');
             el('pgCheck').textContent = T('Cek Status Sekarang', 'Check Status Now');
@@ -5576,12 +5576,12 @@ function notifyUnpaidOnReturn() {
     'use strict';
 
     // Ganti dengan link publisher LootLabs kamu (boleh tanpa &puid, script menambahkannya).
-    const LOOTLABS_AD_URL = 'https://loot-link.com/s?mz6qfAVm&data=fqPK8Ezv4%2B%2BexbFHXYv1rw27j%2BecslF16M2Iu2lQays%3D';
-    // Link LootLabs untuk tahap 2. Kosong = pakai link tahap 1.
-    const LOOTLABS_AD_URL_2 = 'https://lootdest.org/s?gn6n5fcp';
+    const LOOTLABS_AD_URL = 'https://loot-link.com/s?YTTGA9nN';
+    // Link LootLabs untuk iklan ke-2.
+    const LOOTLABS_AD_URL_2 = 'https://loot-link.com/s?qDuXOkfK';
     const POLL_MS = 3000;
-    // LootLabs mengirim 1 konfirmasi per iklan (task). 2 iklan = 1 tahap.
-    const TASKS_PER_AD = 2;
+    // LootLabs mengirim 1 konfirmasi per iklan (task). 1 iklan = 1 tahap, total 2 iklan.
+    const TASKS_PER_AD = 1;
     // Unfinished claim is only detected for 15 minutes; after that its cache is cleared.
     const PENDING_TTL_MS = 15 * 60 * 1000;
     const MAX_POLL_MS = PENDING_TTL_MS;
@@ -5675,7 +5675,7 @@ function notifyUnpaidOnReturn() {
 
     function stopPolling() { clearInterval(pollTimer); pollTimer = 0; pollBusy = false; }
 
-    // Ubah jumlah iklan (task) dari server menjadi jumlah tahap. 2 task = 1 tahap.
+    // Ubah jumlah iklan (task) dari server menjadi jumlah tahap. 1 task = 1 tahap.
     const toAdUnits = (rawDone, rawNeed) => {
         const need = Math.max(1, Math.ceil(rawNeed / TASKS_PER_AD));
         const done = Math.min(need, Math.floor(rawDone / TASKS_PER_AD));
@@ -5849,7 +5849,7 @@ function notifyUnpaidOnReturn() {
                 writeStore(localStorage, PENDING_KEY, { token: pendingToken, roblox: (pendingStore && pendingStore.roblox) || input.value.trim(), at: Date.now(), adsDone: rawDone, autoStageDone: (pendingStore && Number(pendingStore.autoStageDone)) || 0 });
             }
             const progress = tasksNeed > 1
-                ? T(`Tahap terverifikasi ${Math.min(tasksDone, tasksNeed)}/${tasksNeed}. `, `Stage verified ${Math.min(tasksDone, tasksNeed)}/${tasksNeed}. `)
+                ? T(`Iklan terverifikasi ${Math.min(tasksDone, tasksNeed)}/${tasksNeed}. `, `Ad verified ${Math.min(tasksDone, tasksNeed)}/${tasksNeed}. `)
                 : '';
             setMsg(progress + T(
                 `Misi belum selesai — selesaikan iklan di tab iklan lalu klik CLAIM REWARD. Sisa waktu klaim ${fmtClock(left)}.`,
@@ -5862,8 +5862,8 @@ function notifyUnpaidOnReturn() {
                 lastToastedTasksDone = tasksDone;
                 const atMax = tasksDone >= tasksNeed;
                 notify(
-                    T(`Tahap ${tasksDone}/${tasksNeed} terverifikasi!${atMax ? ' Menyiapkan key…' : ' Lanjut ke tahap berikutnya.'}`,
-                       `Stage ${tasksDone}/${tasksNeed} verified!${atMax ? ' Preparing your key…' : ' Move on to the next stage.'}`),
+                    T(`Iklan ${tasksDone}/${tasksNeed} terverifikasi!${atMax ? ' Menyiapkan key…' : ' Lanjut ke iklan berikutnya.'}`,
+                       `Ad ${tasksDone}/${tasksNeed} verified!${atMax ? ' Preparing your key…' : ' Move on to the next ad.'}`),
                     'ok'
                 );
             }
@@ -5874,7 +5874,7 @@ function notifyUnpaidOnReturn() {
         tick();
     }
 
-    // Buka tahap iklan berikutnya otomatis setelah 1 tahap (2 iklan) terverifikasi.
+    // Buka iklan berikutnya otomatis setelah 1 iklan (1/2) terverifikasi.
     // Kalau tab baru diblokir browser, lanjut di tab yang sama.
     function openStageAuto(url) {
         const win = window.open(url, '_blank');
@@ -5895,15 +5895,15 @@ function notifyUnpaidOnReturn() {
         writeStore(localStorage, PENDING_KEY, { token: pendingToken, roblox: robloxNow, at: Date.now(), adsDone: pendingAdsDone, autoStageDone: tasksDone });
         const nextStage = Math.min(tasksNeed, tasksDone + 1);
         setMsg(T(
-            `Tahap ${tasksDone}/${tasksNeed} terverifikasi. Tahap ${nextStage}/${tasksNeed} dibuka otomatis — selesaikan iklan di tab itu lalu klik CLAIM REWARD.`,
-            `Stage ${tasksDone}/${tasksNeed} verified. Stage ${nextStage}/${tasksNeed} opened automatically — finish the ads in that tab then click CLAIM REWARD.`
+            `Iklan ${tasksDone}/${tasksNeed} terverifikasi. Iklan ${nextStage}/${tasksNeed} dibuka otomatis — selesaikan iklan di tab itu lalu klik CLAIM REWARD.`,
+            `Ad ${tasksDone}/${tasksNeed} verified. Ad ${nextStage}/${tasksNeed} opened automatically — finish the ad in that tab then click CLAIM REWARD.`
         ));
         openStageAuto(adUrlFor(pendingToken));
     }
 
     function adUrlFor(token) {
-        // Link 2 (iklan ke-3 & ke-4) hanya dipakai setelah 1 tahap penuh (2 iklan) selesai.
-        // Kalau baru 1 iklan (masih 0/2), tetap balik ke link 1 supaya iklan ke-2 selesai dulu.
+        // Link 2 dipakai untuk iklan ke-2, setelah iklan ke-1 terverifikasi.
+        // Kalau belum ada iklan selesai, pakai link 1.
         const rawDone = Math.max(pendingAdsDone, currentAdsDone * TASKS_PER_AD);
         const stageIdx = Math.floor(rawDone / TASKS_PER_AD);
         const base = (stageIdx >= 1 && LOOTLABS_AD_URL_2) ? LOOTLABS_AD_URL_2 : LOOTLABS_AD_URL;
@@ -5915,8 +5915,8 @@ function notifyUnpaidOnReturn() {
         const en = document.documentElement.lang === 'en';
         const need = Math.max(1, Number(lastTasksNeed) || 2);
         const warning = en
-            ? `Cancel this claim?\n\nAd progress will be reset to 0. You will need to complete all ${need} stages (${need * TASKS_PER_AD} ads in total) again from the start.`
-            : `Batalkan klaim ini?\n\nProgress iklan akan direset ke 0. Kamu harus menyelesaikan ${need} tahap lagi dari awal (total ${need * TASKS_PER_AD} iklan).`;
+            ? `Cancel this claim?\n\nAd progress will be reset to 0. You will need to complete all ${need * TASKS_PER_AD} ads again from the start.`
+            : `Batalkan klaim ini?\n\nProgress iklan akan direset ke 0. Kamu harus menyelesaikan ${need * TASKS_PER_AD} iklan lagi dari awal.`;
         if (!window.confirm(warning)) return true;
 
         const pending = readStore(localStorage, PENDING_KEY);
@@ -5944,7 +5944,7 @@ function notifyUnpaidOnReturn() {
         clearCard();
         setBtn(T('Klaim Key Gratis via Iklan', 'Claim Free Key via Ads'), false);
         setMsg(T('Klaim dibatalkan — progress iklan direset ke 0. Klik tombol untuk mulai dari awal.', 'Claim cancelled — ad progress reset to 0. Press the button to start from the start.'), 'err');
-        notify(T(`Progress direset ke awal (0/${need} tahap).`, `Progress reset to the start (0/${need} stages).`), 'err');
+        notify(T(`Progress direset ke awal (0/${need * TASKS_PER_AD} iklan).`, `Progress reset to the start (0/${need * TASKS_PER_AD} ads).`), 'err');
         lastToastedTasksDone = 0;
         lastTasksNeed = need;
         return false;
@@ -5979,8 +5979,8 @@ function notifyUnpaidOnReturn() {
         autoStageOpened = prevAuto;
         const url = adUrlFor(token);
         setMsg(T(
-            'Selesaikan tahap 1 di tab iklan sampai tuntas — iklan berikutnya lanjut otomatis di tab itu. Setelah tahap 1 selesai, kamu kembali ke halaman ini (1/2) lalu tahap 2 terbuka otomatis. Key muncul otomatis setelah 2/2 tahap selesai.',
-            'Complete stage 1 in the ad tab fully — the next ad continues automatically in that tab. After stage 1 is done, you return to this page (1/2) and stage 2 opens automatically. The key appears automatically after 2/2 stages are done.'
+            'Selesaikan iklan ke-1 di tab iklan sampai tuntas lalu klik CLAIM REWARD. Setelah iklan ke-1 terverifikasi, kamu kembali ke halaman ini (1/2) lalu iklan ke-2 terbuka otomatis. Key muncul otomatis setelah 2/2 iklan selesai.',
+            'Complete ad 1 in the ad tab fully, then click CLAIM REWARD. After ad 1 is verified, you return to this page (1/2) and ad 2 opens automatically. The key appears automatically after 2/2 ads are done.'
         ));
         const win = window.open(url, '_blank');
         if (win) { try { win.opener = null; } catch {} }
@@ -6072,7 +6072,7 @@ function notifyUnpaidOnReturn() {
             if (pendingFresh(pending)) {
                 input.value = pending.roblox || '';
                 setBtn(T('Buka Halaman Iklan Lagi', 'Reopen Ad Page'), false);
-                setMsg(T('Misi belum selesai — selesaikan tahap yang terbuka di tab iklan lalu klik CLAIM REWARD. Tahap berikutnya terbuka otomatis. Key muncul otomatis setelah 2/2 tahap selesai.', 'Mission not complete yet — finish the open stage in the ad tab, then click CLAIM REWARD. The next stage opens automatically. The key appears automatically after 2/2 stages are done.'));
+                setMsg(T('Misi belum selesai — selesaikan iklan yang terbuka di tab iklan lalu klik CLAIM REWARD. Iklan berikutnya terbuka otomatis. Key muncul otomatis setelah 2/2 iklan selesai.', 'Mission not complete yet — finish the open ad in the ad tab, then click CLAIM REWARD. The next ad opens automatically. The key appears automatically after 2/2 ads are done.'));
                 pendingAdsDone = Math.max(0, Number(pending.adsDone) || 0);
                 currentAdsDone = Math.floor(pendingAdsDone / TASKS_PER_AD);
                 autoStageOpened = Number(pending.autoStageDone) || 0;
