@@ -1251,6 +1251,7 @@ body.has-cursor .glow-cursor { opacity: 1; }
 .footer { margin-top: 56px; padding: 20px clamp(16px, 3vw, 24px); border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(180deg, rgba(16, 13, 38, .7), rgba(7, 6, 18, .7)); display: grid; grid-template-columns: 1fr; gap: 16px; align-items: center; }
 .ft-brand { display: flex; align-items: center; gap: 12px; }
 .ft-mark { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-family: var(--f-display); font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #fff; background: linear-gradient(135deg, #7c3aed, #a855f7 55%, #38bdf8); box-shadow: 0 10px 24px -12px rgba(168, 85, 247, .9); }
+.ft-logo { width: 40px; height: 40px; border-radius: 12px; box-shadow: 0 10px 24px -12px rgba(168, 85, 247, .9); }
 .ft-brand b { display: block; font-family: var(--f-display); font-size: 13px; letter-spacing: .14em; }
 .ft-brand small { display: block; margin-top: 3px; font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .ft-links { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -1643,7 +1644,15 @@ body.pg-lock .view-page { overflow: hidden; }
 
         <footer class="footer rv">
             <div class="ft-brand">
-                <span class="ft-mark">HX</span>
+                <div class="hx-logo ft-logo">
+                    <span class="hx-fallback">HX</span>
+                    <img
+                        src="assets/logo.png"
+                        alt="HANX HUB Logo"
+                        data-alt="deploy/assets/logo.png"
+                        onerror="if(!this.dataset.altTried){this.dataset.altTried='1';this.src=this.dataset.alt;}else{this.style.display='none';}"
+                    />
+                </div>
                 <div><b>HANX HUB</b><small data-en="VIP script &amp; key hub">VIP script &amp; key hub</small></div>
             </div>
             <div class="ft-links">
