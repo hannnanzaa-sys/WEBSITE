@@ -713,6 +713,10 @@ body:has(.tx-modal-backdrop.open) .tx-modal-backdrop { background: rgba(3, 2, 9,
 .qris-box.expired .pay-steps li { padding-left: 0; }
 .order-code-copy-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 8px 8px 8px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.42); border: 1px dashed var(--line-strong); }
 .order-code-copy-box span { font-family: var(--f-mono); font-size: 12.5px; word-break: break-all; }
+.pay-example { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(139, 92, 246, 0.4); background: rgba(139, 92, 246, 0.08); font-size: 12.5px; color: var(--muted); }
+.pay-example b { color: var(--text); font-size: 12px; }
+.pay-example .mono { font-family: var(--f-mono); font-size: 13px; color: var(--purple-bright); word-break: break-all; }
+.qris-box.expired .pay-example { display: none; }
 .pay-user { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
 .pay-user span { color: var(--muted); }
 .tx-status-line { display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(190, 160, 255, 0.05); font-size: 12.8px; color: var(--muted); }
@@ -1672,7 +1676,7 @@ body.pg-lock .view-page { overflow: hidden; }
             </dl>
             <details>
                 <summary data-en="Execution info">Info eksekusi</summary>
-                <div class="sc-code">loadstring(game:HttpGet("https://raw.githubusercontent.com/hannnanzaa-sys/asddd/refs/heads/main/vd.lua"))()</div>
+                <div class="sc-code">loadstring(game:HttpGet("https://flowauth.net/v1/loaders/hanxhub-vd.lua"))()</div>
                 <ol class="sc-steps">
                     <li data-en="Open Roblox and join Violence District.">Buka Roblox dan masuk ke Violence District.</li>
                     <li data-en="Paste the loader into your executor (Delta, Arceus, Fluxus, or a PC executor) and run it.">Tempel loader ke executor (Delta, Arceus, Fluxus, atau executor PC) lalu jalankan.</li>
@@ -1680,7 +1684,7 @@ body.pg-lock .view-page { overflow: hidden; }
                 </ol>
             </details>
             <div class="row">
-                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://raw.githubusercontent.com/hannnanzaa-sys/asddd/refs/heads/main/vd.lua"))()'>Salin</button>
+                <button type="button" class="btn ghost copy-script" data-script='loadstring(game:HttpGet("https://flowauth.net/v1/loaders/hanxhub-vd.lua"))()'>Salin</button>
                 <button type="button" class="btn primary" data-view="buy" data-en="Buy Key">Beli Key</button>
             </div>
         </div>
@@ -2181,20 +2185,26 @@ body.pg-lock .view-page { overflow: hidden; }
 
             <div class="pay-amount"><span id="payAmountLbl">Bayar pas</span><b id="qrisPayAmount">-</b></div>
 
+            <div class="pay-example" id="payExampleBox">
+                <b id="payExampleTitle">Contoh isi kolom PESAN di Saweria:</b>
+                <span class="mono" id="payExampleOrderId">HXORD-MY80UQZK-6RDV</span>
+                <small id="payExampleHint">Tempel persis Order ID di atas. Jangan bayar tanpa Order ID — pembayaran tidak bisa dilacak.</small>
+            </div>
+
             <ol class="pay-steps">
                 <li>
-                    <p id="payStep1">Salin Order ID</p>
+                    <p id="payStep1">Salin Order ID (tekan tombol Salin)</p>
                     <div class="order-code-copy-box">
                         <span id="saweriaOrderCodeBox">-</span>
                         <button type="button" class="btn ghost mi mi-copy" id="saweriaCopyOrderIdBtn" data-en="Copy" style="min-height:36px;padding:6px 12px;font-size:12px;">Salin</button>
                     </div>
                 </li>
                 <li>
-                    <p id="payStep2">Tempel di kolom pesan Saweria, lalu bayar sesuai nominal</p>
+                    <p id="payStep2">Buka Saweria, tempel Order ID di kolom PESAN, lalu bayar PAS sesuai nominal</p>
                     <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary">Buka Saweria</a>
                 </li>
                 <li>
-                    <p id="payStep3">Kembali ke sini, key muncul otomatis</p>
+                    <p id="payStep3">Kembali ke sini. Key muncul otomatis setelah pembayaran terdeteksi (biasanya &lt; 1 menit).</p>
                     <button type="button" class="btn ghost" id="txManualCheckBtn">Sudah bayar? Cek status</button>
                 </li>
             </ol>
@@ -2315,7 +2325,7 @@ function isKeyAlreadyUsedInSession(code) {
 }
 
 const SCRIPT_LOADERS = {
-    'Violence District': 'loadstring(game:HttpGet("https://raw.githubusercontent.com/hannnanzaa-sys/asddd/refs/heads/main/vd.lua"))()',
+    'Violence District': 'loadstring(game:HttpGet("https://flowauth.net/v1/loaders/hanxhub-vd.lua"))()',
     'HANX Hub V5': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/v5/raw/"))()',
     'Auto Parry Pro': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/autoparry/raw/"))()',
     'Script Games': 'loadstring(game:HttpGet("https://paste.gg/p/hanxhub/scriptgames/raw/"))()'
@@ -2452,9 +2462,11 @@ const I18N = {
         payExpDesc: 'Buat tagihan baru. Kalau sudah terlanjur bayar, jangan bayar lagi: tekan cek status di bawah.',
         payRenewBtn: 'Buat tagihan baru',
         payAmountLbl: 'Bayar pas',
-        payStep1: 'Salin Order ID',
-        payStep2: 'Tempel di kolom pesan Saweria, lalu bayar sesuai nominal',
-        payStep3: 'Kembali ke sini, key muncul otomatis',
+        payStep1: 'Salin Order ID (tekan tombol Salin)',
+        payStep2: 'Buka Saweria, tempel Order ID di kolom PESAN, lalu bayar PAS sesuai nominal',
+        payStep3: 'Kembali ke sini. Key muncul otomatis setelah pembayaran terdeteksi (biasanya < 1 menit).',
+        payExampleTitle: 'Contoh isi kolom PESAN di Saweria:',
+        payExampleHint: 'Tempel persis Order ID di atas. Jangan bayar tanpa Order ID — pembayaran tidak bisa dilacak.',
         txManualCheckBtn: 'Sudah bayar? Cek status',
         saweriaPayLinkBtn: 'Buka Saweria',
         payUserLbl: 'Akun Roblox',
@@ -2569,9 +2581,11 @@ const I18N = {
         payExpDesc: 'Create a new invoice. If you already paid, do not pay again: check the status below.',
         payRenewBtn: 'New invoice',
         payAmountLbl: 'Pay exactly',
-        payStep1: 'Copy the Order ID',
-        payStep2: 'Paste it in the Saweria message box, then pay the exact amount',
-        payStep3: 'Come back here, your key appears automatically',
+        payStep1: 'Copy the Order ID (press Copy)',
+        payStep2: 'Open Saweria, paste the Order ID in the MESSAGE box, then pay the EXACT amount',
+        payStep3: 'Come back here. Your key appears automatically once payment is detected (usually < 1 minute).',
+        payExampleTitle: 'Example of the MESSAGE box on Saweria:',
+        payExampleHint: 'Paste the exact Order ID above. Do not pay without the Order ID — the payment cannot be traced.',
         txManualCheckBtn: 'Paid? Check status',
         saweriaPayLinkBtn: 'Open Saweria',
         payUserLbl: 'Roblox account',
@@ -3500,6 +3514,7 @@ const txCreateOrderBtn = document.getElementById('txCreateOrderBtn');
 const step1Box = document.getElementById('step1Box');
 const qrisDanaBox = document.getElementById('qrisDanaBox');
 const saweriaOrderCodeBox = document.getElementById('saweriaOrderCodeBox');
+const payExampleOrderId = document.getElementById('payExampleOrderId');
 const saweriaCopyOrderIdBtn = document.getElementById('saweriaCopyOrderIdBtn');
 const saweriaPayLinkBtn = document.getElementById('saweriaPayLinkBtn');
 const qrisRobloxUsernameLabel = document.getElementById('qrisRobloxUsernameLabel');
@@ -3702,6 +3717,7 @@ function openTransactionModal(days) {
 
     if (txOrderIdLabel) txOrderIdLabel.textContent = orderId;
     if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = orderId;
+    if (payExampleOrderId) payExampleOrderId.textContent = orderId;
     if (saweriaPayLinkBtn) saweriaPayLinkBtn.href = buildSaweriaPayUrl(currentDraftOrder);
     if (txPlanLabel) txPlanLabel.textContent = planText(calc.days);
     if (txNormalLabel) txNormalLabel.textContent = formatRp(calc.normalTotal);
@@ -3783,6 +3799,7 @@ function reopenPendingPaymentModal(draft) {
     draft.pendingOnServer = true;
     if (txOrderIdLabel) txOrderIdLabel.textContent = draft.order_id;
     if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = draft.order_id;
+    if (payExampleOrderId) payExampleOrderId.textContent = draft.order_id;
     if (txPlanLabel) txPlanLabel.textContent = planText(draft.days);
     if (txNormalLabel) txNormalLabel.textContent = formatRp(draft.normalTotal || draft.finalTotal);
     if (txTotalLabel) txTotalLabel.textContent = formatRp(draft.finalTotal);
@@ -4358,6 +4375,7 @@ txCreateOrderBtn?.addEventListener('click', async () => {
     if (step1Box) step1Box.style.display = 'none';
     setTxStep(2);
     if (saweriaOrderCodeBox) saweriaOrderCodeBox.textContent = currentDraftOrder.order_id;
+    if (payExampleOrderId) payExampleOrderId.textContent = currentDraftOrder.order_id;
     if (qrisRobloxUsernameLabel) qrisRobloxUsernameLabel.textContent = robloxUsername;
     if (saweriaPayLinkBtn) saweriaPayLinkBtn.href = buildSaweriaPayUrl(currentDraftOrder);
     if (qrisDanaBox) qrisDanaBox.classList.add('show');
@@ -5185,8 +5203,8 @@ function notifyUnpaidOnReturn() {
             el('pgKicker').textContent = T('MENUNGGU PEMBAYARAN', 'AWAITING PAYMENT');
             el('pgTitle').textContent = T('Pembayaran belum selesai', 'Payment not completed yet');
             el('pgText').textContent = T(
-                `Order ${d.orderId || '-'} masih menunggu pembayaran. Selesaikan pembayaran di Saweria dalam 15 menit, lalu halaman ini lanjut otomatis setelah status PAID masuk.`,
-                `Order ${d.orderId || '-'} is still waiting for payment. Finish the payment on Saweria within 15 minutes, then this page continues automatically once the PAID status arrives.`
+                `Order ${d.orderId || '-'} masih menunggu pembayaran. Buka Saweria, tempel Order ID di kolom PESAN, bayar PAS sesuai nominal dalam 15 menit. Halaman ini lanjut otomatis setelah status PAID masuk.`,
+                `Order ${d.orderId || '-'} is still waiting for payment. Open Saweria, paste the Order ID in the MESSAGE box, and pay the EXACT amount within 15 minutes. This page continues automatically once the PAID status arrives.`
             );
             fillMeta([
                 d.plan ? T('Paket: ', 'Plan: ') + d.plan : '',
