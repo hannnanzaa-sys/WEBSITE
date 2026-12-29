@@ -728,8 +728,13 @@ body:has(.tx-modal-backdrop.open) .tx-modal-backdrop { background: rgba(3, 2, 9,
 .pg-saweria-mock { width: 100%; padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.4); border: 1px dashed rgba(196, 170, 255, 0.35); }
 .pg-saweria-mock small { display: block; margin-bottom: 4px; font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
 .pg-mock-field { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 8px; background: rgba(139, 92, 246, 0.14); border: 1px solid rgba(168, 85, 247, 0.45); }
-.pg-mock-field::before { content: "PESAN"; flex: none; padding: 2px 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); font-family: var(--f-mono); font-size: 8.5px; letter-spacing: 0.08em; color: #d9d2f5; }
+.pg-mock-field::before { content: "Pesan"; flex: none; padding: 2px 6px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); font-family: var(--f-mono); font-size: 8.5px; letter-spacing: 0.08em; color: #d9d2f5; }
 .pg-mock-field .mono { font-family: var(--f-mono); font-size: 12.5px; color: var(--purple-bright); word-break: break-all; }
+.pg-mock-field.is-nominal { justify-content: space-between; }
+.pg-mock-field.is-nominal::before { content: "Rp"; background: transparent; padding: 0; color: #fff; font-size: 11px; letter-spacing: 0; }
+.pg-mock-field.is-nominal .mono { flex: 1; font-size: 15px; font-weight: 700; color: #fff; }
+.pg-pay-methods { display: flex; flex-wrap: wrap; gap: 5px; }
+.pg-pay-methods span { padding: 3px 8px; border-radius: 999px; background: rgba(190, 160, 255, 0.12); border: 1px solid rgba(190, 160, 255, 0.22); font-family: var(--f-mono); font-size: 9px; letter-spacing: 0.04em; color: #d9d2f5; }
 .pg-body .order-code-copy-box { padding: 6px 8px 6px 12px; }
 .pg-body .order-code-copy-box span { font-size: 12.5px; color: var(--purple-bright); }
 .pg-body .btn { width: 100%; justify-content: center; }
@@ -2209,38 +2214,52 @@ body.pg-lock .view-page { overflow: hidden; }
             <div class="pay-guide" id="payExampleBox">
                 <div class="pg-head">
                     <span class="pg-badge" id="payGuideBadge">TUTORIAL BAYAR</span>
-                    <b id="payGuideTitle">3 langkah mudah, selesai &lt; 1 menit</b>
+                    <b id="payGuideTitle">4 langkah mudah, selesai &lt; 1 menit</b>
                 </div>
 
                 <div class="pg-step">
                     <span class="pg-num">1</span>
                     <div class="pg-body">
-                        <b id="payStep1">Salin Order ID kamu</b>
-                        <div class="order-code-copy-box">
-                            <span id="saweriaOrderCodeBox">-</span>
-                            <button type="button" class="btn ghost mi mi-copy" id="saweriaCopyOrderIdBtn" data-en="Copy ID" style="min-height:36px;padding:6px 12px;font-size:12px;">Salin ID</button>
+                        <b id="payStep1">Ketik nominal pembelian di kolom Nominal</b>
+                        <div class="pg-saweria-mock">
+                            <small id="payNominalTitle">Kolom Nominal di Saweria</small>
+                            <div class="pg-mock-field is-nominal"><span class="mono" id="payGuideNominal">-</span></div>
                         </div>
+                        <small class="pg-hint" id="payStep1Note">Ketik PAS sesuai nominal di atas. Jangan lebih, jangan kurang.</small>
                     </div>
                 </div>
 
                 <div class="pg-step">
                     <span class="pg-num">2</span>
                     <div class="pg-body">
-                        <b id="payStep2">Tempel Order ID di kolom PESAN Saweria, lalu bayar PAS</b>
+                        <b id="payStep2">Isi kolom Pesan dengan Order ID yang disalin</b>
+                        <div class="order-code-copy-box">
+                            <span id="saweriaOrderCodeBox">-</span>
+                            <button type="button" class="btn ghost mi mi-copy" id="saweriaCopyOrderIdBtn" data-en="Copy ID" style="min-height:36px;padding:6px 12px;font-size:12px;">Salin ID</button>
+                        </div>
                         <div class="pg-saweria-mock">
-                            <small id="payExampleTitle">Tampilan kolom PESAN di Saweria</small>
+                            <small id="payExampleTitle">Kolom Pesan di Saweria</small>
                             <div class="pg-mock-field"><span class="mono" id="payExampleOrderId">HXORD-MY80UQZK-6RDV</span></div>
                         </div>
                         <a id="saweriaPayLinkBtn" href="https://saweria.co/HANXHUB" target="_blank" rel="noopener" class="btn primary">Buka Saweria &amp; Salin Order ID</a>
-                        <small class="pg-hint pg-hint-warn" id="payExampleHint">Penting: Order ID disalin otomatis. Tempel di kolom PESAN — jangan bayar kalau kolom itu masih kosong.</small>
+                        <small class="pg-hint pg-hint-warn" id="payExampleHint">Penting: tempel Order ID persis seperti di atas. Jangan bayar kalau kolom Pesan masih kosong.</small>
+                    </div>
+                </div>
+
+                <div class="pg-step">
+                    <span class="pg-num">3</span>
+                    <div class="pg-body">
+                        <b id="payStep3">Lakukan pembayaran</b>
+                        <small class="pg-hint" id="payStep3Note">Pilih QRIS, e-wallet, atau VA bank, lalu bayar PAS sesuai nominal.</small>
+                        <div class="pg-pay-methods"><span>QRIS</span><span>GoPay</span><span>DANA</span><span>OVO</span><span>ShopeePay</span><span>VA Bank</span></div>
                     </div>
                 </div>
 
                 <div class="pg-step is-key">
-                    <span class="pg-num">3</span>
+                    <span class="pg-num">4</span>
                     <div class="pg-body">
-                        <b id="payStep3">Kembali ke sini — key muncul otomatis</b>
-                        <small class="pg-hint" id="payStep3Note">Status dicek otomatis. Tidak perlu kirim bukti bayar atau chat admin.</small>
+                        <b id="payStep4">Kembali ke web — key otomatis aktif tanpa redeem</b>
+                        <small class="pg-hint" id="payStep4Note">Jika sudah bayar, key langsung aktif. Status dicek otomatis, tidak perlu kirim bukti atau chat admin.</small>
                         <button type="button" class="btn ghost" id="txManualCheckBtn">Sudah bayar? Cek status</button>
                     </div>
                 </div>
@@ -2504,15 +2523,19 @@ const I18N = {
         payRenewBtn: 'Buat tagihan baru',
         payAmountLbl: 'Bayar pas',
         payGuideBadge: 'TUTORIAL BAYAR',
-        payGuideTitle: '3 langkah mudah, selesai < 1 menit',
-        payStep1: 'Salin Order ID kamu',
-        payStep2: 'Tempel Order ID di kolom PESAN Saweria, lalu bayar PAS',
-        payStep3: 'Kembali ke sini — key muncul otomatis',
-        payStep3Note: 'Status dicek otomatis. Tidak perlu kirim bukti bayar atau chat admin.',
-        payExampleTitle: 'Tampilan kolom PESAN di Saweria',
-        payExampleHint: 'Penting: Order ID disalin otomatis. Tempel di kolom PESAN — jangan bayar kalau kolom itu masih kosong.',
+        payGuideTitle: '4 langkah mudah, selesai < 1 menit',
+        payStep1: 'Ketik nominal pembelian di kolom Nominal',
+        payStep1Note: 'Ketik PAS sesuai nominal di atas. Jangan lebih, jangan kurang.',
+        payNominalTitle: 'Kolom Nominal di Saweria',
+        payStep2: 'Isi kolom Pesan dengan Order ID yang disalin',
+        payStep3: 'Lakukan pembayaran',
+        payStep3Note: 'Pilih QRIS, e-wallet, atau VA bank, lalu bayar PAS sesuai nominal.',
+        payStep4: 'Kembali ke web — key otomatis aktif tanpa redeem',
+        payStep4Note: 'Jika sudah bayar, key langsung aktif. Status dicek otomatis, tidak perlu kirim bukti atau chat admin.',
+        payExampleTitle: 'Kolom Pesan di Saweria',
+        payExampleHint: 'Penting: tempel Order ID persis seperti di atas. Jangan bayar kalau kolom Pesan masih kosong.',
         txManualCheckBtn: 'Sudah bayar? Cek status',
-        saweriaPayLinkBtn: 'Buka Saweria',
+        saweriaPayLinkBtn: 'Buka Saweria & Salin Order ID',
         payUserLbl: 'Akun Roblox',
         permTitle: 'Key Permanen',
         permDesc: 'Sekali bayar, VIP selamanya. Harga akan naik bertahap.'
@@ -2629,15 +2652,19 @@ const I18N = {
         payRenewBtn: 'New invoice',
         payAmountLbl: 'Pay exactly',
         payGuideBadge: 'PAYMENT TUTORIAL',
-        payGuideTitle: '3 easy steps, done in < 1 minute',
-        payStep1: 'Copy your Order ID',
-        payStep2: 'Paste the Order ID in the Saweria MESSAGE box, then pay EXACTLY',
-        payStep3: 'Come back here — your key appears automatically',
-        payStep3Note: 'Status is checked automatically. No need to send proof or chat the admin.',
-        payExampleTitle: 'How the MESSAGE box looks on Saweria',
-        payExampleHint: 'Important: the Order ID is copied automatically. Paste it in the MESSAGE box — do not pay if that box is still empty.',
+        payGuideTitle: '4 easy steps, done in < 1 minute',
+        payStep1: 'Type the purchase amount in the Nominal field',
+        payStep1Note: 'Type EXACTLY the amount shown above. Not more, not less.',
+        payNominalTitle: 'Nominal field on Saweria',
+        payStep2: 'Fill the Pesan field with the copied Order ID',
+        payStep3: 'Make the payment',
+        payStep3Note: 'Choose QRIS, e-wallet, or bank VA, then pay EXACTLY the amount.',
+        payStep4: 'Return to the website — your key activates automatically, no redeem',
+        payStep4Note: 'Once paid, your key activates right away. Status is checked automatically, no need to send proof or chat the admin.',
+        payExampleTitle: 'Pesan field on Saweria',
+        payExampleHint: 'Important: paste the exact Order ID above. Do not pay if the Pesan field is still empty.',
         txManualCheckBtn: 'Paid? Check status',
-        saweriaPayLinkBtn: 'Open Saweria',
+        saweriaPayLinkBtn: 'Open Saweria & Copy Order ID',
         payUserLbl: 'Roblox account',
         permTitle: 'Lifetime Key',
         permDesc: 'Pay once, VIP forever. The price will rise over time.'
@@ -3569,6 +3596,7 @@ const saweriaCopyOrderIdBtn = document.getElementById('saweriaCopyOrderIdBtn');
 const saweriaPayLinkBtn = document.getElementById('saweriaPayLinkBtn');
 const qrisRobloxUsernameLabel = document.getElementById('qrisRobloxUsernameLabel');
 const qrisPayAmount = document.getElementById('qrisPayAmount');
+const payGuideNominal = document.getElementById('payGuideNominal');
 const qrisPollStatus = document.getElementById('qrisPollStatus');
 const txManualCheckBtn = document.getElementById('txManualCheckBtn');
 const txResultBox = document.getElementById('txResultBox');
@@ -3775,6 +3803,7 @@ function openTransactionModal(days) {
     if (txBuyerRobloxUsername) txBuyerRobloxUsername.value = '';
     if (txBuyerEmail) txBuyerEmail.value = '';
     if (qrisPayAmount) qrisPayAmount.textContent = formatRp(calc.finalTotal);
+    if (payGuideNominal) payGuideNominal.textContent = formatRp(calc.finalTotal);
     setPollStatus('Status: PENDING — Menunggu konfirmasi PAID dari Saweria...', 'var(--purple-bright)');
     pollTicks = 0;
     manualReportPromptShown = false;
@@ -3854,6 +3883,7 @@ function reopenPendingPaymentModal(draft) {
     if (txNormalLabel) txNormalLabel.textContent = formatRp(draft.normalTotal || draft.finalTotal);
     if (txTotalLabel) txTotalLabel.textContent = formatRp(draft.finalTotal);
     if (qrisPayAmount) qrisPayAmount.textContent = formatRp(draft.finalTotal);
+    if (payGuideNominal) payGuideNominal.textContent = formatRp(draft.finalTotal);
     if (qrisRobloxUsernameLabel) qrisRobloxUsernameLabel.textContent = draft.roblox_username || '-';
     if (saweriaPayLinkBtn) saweriaPayLinkBtn.href = buildSaweriaPayUrl(draft);
     if (step1Box) step1Box.style.display = 'none';
@@ -4440,6 +4470,7 @@ txCreateOrderBtn?.addEventListener('click', async () => {
     if (saweriaPayLinkBtn) saweriaPayLinkBtn.href = buildSaweriaPayUrl(currentDraftOrder);
     if (qrisDanaBox) qrisDanaBox.classList.add('show');
     if (qrisPayAmount) qrisPayAmount.textContent = formatRp(currentDraftOrder.finalTotal);
+    if (payGuideNominal) payGuideNominal.textContent = formatRp(currentDraftOrder.finalTotal);
     setPollStatus('Status: PENDING — Tempel Order ID di pesan Saweria & tunggu konfirmasi PAID...', 'var(--purple-bright)');
 
     startRealtimeAndPolling(currentDraftOrder.order_id);
