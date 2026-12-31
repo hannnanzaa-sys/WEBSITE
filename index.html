@@ -292,6 +292,22 @@ body.ui-busy .grid-mesh { opacity: 0.2; }
     outline: none; border-color: var(--purple-bright); box-shadow: 0 0 0 4px rgba(168, 85, 247, 0.16); background: rgba(8, 5, 20, 0.85);
 }
 .field-hint { color: var(--faint); font-size: 12px; }
+.uname-row { display: flex; gap: 8px; align-items: stretch; }
+.uname-row input { flex: 1; min-width: 0; }
+.uname-check-btn { flex: none; padding: 0 18px; min-height: 46px; border-radius: var(--r); border: 1px solid rgba(168, 85, 247, 0.55); background: rgba(139, 92, 246, 0.18); color: #e9e2ff; font-family: var(--f-body); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: background 0.2s, border-color 0.2s, opacity 0.2s; }
+.uname-check-btn:hover { background: rgba(139, 92, 246, 0.32); border-color: var(--purple-bright); }
+.uname-check-btn:disabled { opacity: 0.55; cursor: wait; }
+.uname-result { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08); animation: fadeUp 0.3s var(--ease-out) both; }
+.uname-result[hidden] { display: none; }
+.uname-result.is-bad { border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.08); }
+.uname-result.is-loading { border-color: var(--line-strong); background: rgba(139, 92, 246, 0.08); }
+.uname-avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; flex: none; background: rgba(139, 92, 246, 0.25); border: 1px solid var(--line-strong); }
+.uname-info { flex: 1; min-width: 0; }
+.uname-info b { display: block; font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.uname-info small { display: block; font-family: var(--f-mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+.uname-result.is-bad .uname-info small, .uname-result.is-loading .uname-info small { color: inherit; }
+.uname-open { flex: none; padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.1); color: #6ee7b7; font-size: 11.5px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.uname-open:hover { background: rgba(52, 211, 153, 0.22); }
 .auth-msg { min-height: 20px; margin-top: 10px; font-size: 13px; color: var(--muted); }
 .disc { display: inline-block; padding: 2px 8px; border-radius: 6px; background: rgba(168, 85, 247, 0.16); color: var(--purple-soft); font-size: 11px; font-weight: 600; }
 
@@ -2183,8 +2199,12 @@ body.pg-lock .view-page { overflow: hidden; }
             <span class="step-pill" id="txStep1Pill">LANGKAH 1 • DATA PEMBELI</span>
             <div class="field">
                 <label for="txBuyerRobloxUsername" id="lblTxRobloxUsername">Username Roblox</label>
-                <input type="text" id="txBuyerRobloxUsername" placeholder="Contoh: HanxPlayer123" autocomplete="off" spellcheck="false" required />
+                <div class="uname-row">
+                    <input type="text" id="txBuyerRobloxUsername" placeholder="Contoh: HanxPlayer123" autocomplete="off" spellcheck="false" maxlength="20" required />
+                    <button type="button" class="uname-check-btn" id="txCheckUsernameBtn">Check</button>
+                </div>
                 <small class="field-hint" id="txRobloxHint">Key hanya bisa dipakai di username ini.</small>
+                <div class="uname-result" id="txUsernameResult" hidden></div>
             </div>
 
             <div class="field">
@@ -2938,6 +2958,8 @@ function applyLanguage(lang) {
     document.getElementById('redeemCodeInput').placeholder = t.phRedeem;
     const robInp = document.getElementById('txBuyerRobloxUsername');
     if (robInp) robInp.placeholder = t.phRobloxUsername;
+    const unameCheckBtn = document.getElementById('txCheckUsernameBtn');
+    if (unameCheckBtn && !unameCheckBtn.disabled) unameCheckBtn.textContent = currentLang === 'en' ? 'Check' : 'Cek';
 
     if (!csChatClosed) {
         document.getElementById('csChatInput').placeholder = t.phCsChat;
@@ -3612,6 +3634,103 @@ const payGuideNominal = document.getElementById('payGuideNominal');
 const qrisPollStatus = document.getElementById('qrisPollStatus');
 const txManualCheckBtn = document.getElementById('txManualCheckBtn');
 const txResultBox = document.getElementById('txResultBox');
+const txCheckUsernameBtn = document.getElementById('txCheckUsernameBtn');
+const txUsernameResult = document.getElementById('txUsernameResult');
+
+// ===== CEK USERNAME ROBLOX + TAMPILKAN PROFIL =====
+// Browser tidak bisa memanggil API Roblox langsung (CORS), jadi lewat Edge Function roblox-profile milik situs ini.
+async function lookupRobloxUser(username) {
+    try {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/roblox-profile?username=${encodeURIComponent(username)}`);
+        if (!res.ok) return null;
+        const j = await res.json();
+        if (!j || j.ok !== true || j.found !== true) return null;
+        return {
+            id: j.id,
+            name: j.name || username,
+            displayName: j.displayName || j.name || username,
+            avatarUrl: j.avatarUrl || ''
+        };
+    } catch (_) {
+        return null;
+    }
+}
+
+function renderUsernameResult(kind, user, avatarUrl) {
+    if (!txUsernameResult) return;
+    txUsernameResult.innerHTML = '';
+    txUsernameResult.hidden = false;
+    txUsernameResult.className = 'uname-result' + (kind === 'ok' ? '' : kind === 'loading' ? ' is-loading' : ' is-bad');
+    if (kind === 'ok' && user) {
+        const img = document.createElement('img');
+        img.className = 'uname-avatar';
+        img.alt = 'Avatar ' + user.name;
+        img.referrerPolicy = 'no-referrer';
+        if (avatarUrl) img.src = avatarUrl;
+        const info = document.createElement('div');
+        info.className = 'uname-info';
+        const b = document.createElement('b');
+        b.textContent = user.displayName || user.name;
+        const s = document.createElement('small');
+        s.textContent = '@' + user.name + ' · ID ' + user.id;
+        info.appendChild(b); info.appendChild(s);
+        const a = document.createElement('a');
+        a.className = 'uname-open';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.href = 'https://www.roblox.com/users/' + user.id + '/profile';
+        a.textContent = 'Profile';
+        txUsernameResult.appendChild(img);
+        txUsernameResult.appendChild(info);
+        txUsernameResult.appendChild(a);
+    } else {
+        const info = document.createElement('div');
+        info.className = 'uname-info';
+        const s = document.createElement('small');
+        s.style.color = kind === 'loading' ? 'var(--muted)' : '#fda4af';
+        s.textContent = kind === 'loading'
+            ? (currentLang === 'en' ? 'Checking username...' : 'Mengecek username...')
+            : (currentLang === 'en' ? 'Username not found on Roblox.' : 'Username tidak ditemukan di Roblox.');
+        info.appendChild(s);
+        txUsernameResult.appendChild(info);
+    }
+}
+
+async function checkRobloxUsername() {
+    const username = (txBuyerRobloxUsername?.value || '').trim();
+    if (!isValidRobloxUsername(username)) {
+        if (txUsernameResult) {
+            txUsernameResult.innerHTML = '';
+            txUsernameResult.hidden = false;
+            txUsernameResult.className = 'uname-result is-bad';
+            const info = document.createElement('div');
+            info.className = 'uname-info';
+            const s = document.createElement('small');
+            s.style.color = '#fda4af';
+            s.textContent = currentLang === 'en'
+                ? 'Username must be 3-20 letters, numbers, or _.'
+                : 'Username harus 3-20 huruf, angka, atau _.';
+            info.appendChild(s);
+            txUsernameResult.appendChild(info);
+        }
+        txBuyerRobloxUsername?.focus();
+        return;
+    }
+    if (txCheckUsernameBtn) txCheckUsernameBtn.disabled = true;
+    renderUsernameResult('loading');
+    const user = await lookupRobloxUser(username);
+    renderUsernameResult(user ? 'ok' : 'bad', user, user && user.avatarUrl);
+    if (txCheckUsernameBtn) txCheckUsernameBtn.disabled = false;
+}
+
+txCheckUsernameBtn?.addEventListener('click', (e) => { e.preventDefault(); checkRobloxUsername(); });
+txBuyerRobloxUsername?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); checkRobloxUsername(); }
+});
+txBuyerRobloxUsername?.addEventListener('input', () => {
+    if (txCheckUsernameBtn) txCheckUsernameBtn.disabled = false;
+    if (txUsernameResult && !txUsernameResult.hidden) txUsernameResult.hidden = true;
+});
 
 function generateOrderId() {
     return 'HXORD-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
